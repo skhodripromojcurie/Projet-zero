@@ -41,6 +41,11 @@ export function createLandingShot(canvas, config, cast) {
     material("#3c4342", 0.8),
   );
 
+  // What was left of the dawn from the bedroom, behind him.
+  const dawn = new THREE.PointLight("#79b2e2", 1, 6, 1.2);
+  dawn.position.set(0.9, 1.9, 4.1);
+  scene.add(dawn);
+
   const people = {
     father: createPlayer(scene, father),
     son: createPlayer(scene, son),

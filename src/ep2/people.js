@@ -569,9 +569,9 @@ const horde = [
     points: above(8.32, 5.05, WALL, 2.3, 9.2),
     pace: [
       [H - 3.6, 0],
-      [H - 1.1, 2.32],
-      [H + 0.8, 2.45],
-      [H + 2, 3.05],
+      [H - 1.1, 2.52],
+      [H + 0.8, 2.64],
+      [H + 2, 3.1],
       [CUES.cry, 4.0],
       [CUES.cry + 1.2, 4.3],
       [74, 6.0],
@@ -643,9 +643,9 @@ export function railHand(t, state) {
       L: [
         {
           weight: w,
-          target: [x - 0.09, y + 0.075 + 0.006 * noise(t * 7, 80), z - 0.03],
-          fingers: [0.9, -0.25, 0.3],
-          palm: [-0.2, -1, 0.1],
+          target: [x - 0.02, y + 0.085 + 0.006 * noise(t * 7, 80), z + 0.08],
+          fingers: [0.45, -0.55, 0.7],
+          palm: [-0.3, -0.8, -0.5],
           curl: 0.35 + 0.6 * smooth(CUES.hand + 0.1, CUES.hand + 0.6, t),
           elbow: [-0.2, -1, -0.5],
         },

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Modèles de la série — Projet Zéro</title>
+    <link rel="stylesheet" href="/src/pov/style.css" />
+  </head>
+  <body>
+    <main>
+      <nav class="episodes" id="choice" aria-label="Modèles"></nav>
+      <div class="frame">
+        <canvas id="scene" aria-label="Le modèle choisi, en 3D"></canvas>
+        <p id="status" role="status">Chargement…</p>
+      </div>
+      <div class="controls">
+        <button data-turn="0">Face</button>
+        <button data-turn="0.785">Trois quarts</button>
+        <button data-turn="1.571">Profil</button>
+        <button data-turn="3.1416">Dos</button>
+        <button id="near" aria-pressed="false">Visage</button>
+      </div>
+      <nav class="episodes" aria-label="Épisodes">
+        <a href="./episode-1.html">Épisode 1</a>
+        <a href="./episode-2.html">Épisode 2</a>
+        <a href="./index.html">Studio</a>
+      </nav>
+    </main>
+    <script type="module" src="/src/models/main.js"></script>
+  </body>
+</html>

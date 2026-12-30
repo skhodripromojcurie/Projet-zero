@@ -729,5 +729,10 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
     root.add(fill);
     dawn.push(light, fill);
   }
+  // Reflected by the pale wall opposite the stairs: hands and faces only.
+  const turn = new THREE.PointLight("#a9bccb", 0.8, 2.8, 1.1);
+  turn.position.set(3.6, 2.6, 9.15);
+  root.add(turn);
+  dawn.push(turn);
   return { root, doors, cart, emergency, bounce, dawn, glow, inside };
 }
