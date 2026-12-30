@@ -1,51 +1,90 @@
 import * as THREE from "three";
 import { canvasTexture } from "../environments/objects.js";
 
-// The System, seen by Adam: a pane of light at arm's length.
-export function createPanel(config) {
-  const texture = canvasTexture(1024, 900, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(10,60,84,0.42)";
-    ctx.fillRect(30, 30, w - 60, h - 60);
-    ctx.strokeStyle = "rgba(120,220,255,0.55)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(30, 30, w - 60, h - 60);
-    ctx.strokeStyle = "#bff2ff";
-    ctx.lineWidth = 9;
-    for (const [x, y, sx, sy] of [
-      [30, 30, 1, 1],
-      [w - 30, 30, -1, 1],
-      [30, h - 30, 1, -1],
-      [w - 30, h - 30, -1, -1],
-    ]) {
-      ctx.beginPath();
-      ctx.moveTo(x + sx * 70, y);
-      ctx.lineTo(x, y);
-      ctx.lineTo(x, y + sy * 70);
-      ctx.stroke();
-    }
-    const line = (text, y, size, color, weight = 400, align = "left") => {
-      ctx.font = `${weight} ${size}px Inter, "Segoe UI", Arial, sans-serif`;
-      ctx.fillStyle = color;
-      ctx.textAlign = align;
-      ctx.fillText(text, align === "right" ? w - 90 : 90, y);
-    };
-    line("◈  SYSTÈME", 120, 34, "#7fdcff", 500);
-    line("CONNEXION ÉTABLIE", 120, 28, "#7fdcff", 400, "right");
-    line(config.title, 250, 58, "#f0fcff", 500);
-    line(config.message, 325, 40, "#c4ecf8");
-    ctx.fillStyle = "rgba(127,220,255,0.5)";
-    ctx.fillRect(90, 385, w - 180, 3);
-    line("ADAM MOREL", 460, 40, "#f0fcff", 600);
-    line("NIVEAU 1", 460, 40, "#f0fcff", 500, "right");
+// The System, seen by Adam: a pane of light at arm's length. The XP needed for
+// the next level is never shown: the bible keeps thresholds hidden.
+export const PAGES = {
+  welcome: {
+    head: "CONNEXION ÉTABLIE",
+    title: "INITIALISATION TERMINÉE",
+    lines: ["Bienvenue, survivant."],
+  },
+  profile: {
+    head: "IDENTIFICATION",
+    title: "ADAM MOREL",
+    rows: [
+      ["Niveau", "1"],
+      ["Classe", "Aucune"],
+      ["Profession", "Aucune"],
+    ],
+  },
+  quest: {
+    head: "QUÊTE PRINCIPALE",
+    title: "LES 72 PREMIÈRES HEURES",
+    lines: [
+      "•  Survivre pendant 72 heures.",
+      "•  Trouver des objets de",
+      "    premiers secours.",
+    ],
+    countdown: true,
+  },
+};
+const W = 1024;
+const H = 900;
+
+const clock = (seconds) =>
+  [seconds / 3600, (seconds / 60) % 60, seconds % 60]
+    .map((n) => String(Math.floor(n)).padStart(2, "0"))
+    .join(":");
+
+function paint(ctx, page, countdown) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(10,60,84,0.42)";
+  ctx.fillRect(30, 30, W - 60, H - 60);
+  ctx.strokeStyle = "rgba(120,220,255,0.55)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+  ctx.strokeStyle = "#bff2ff";
+  ctx.lineWidth = 9;
+  for (const [x, y, sx, sy] of [
+    [30, 30, 1, 1],
+    [W - 30, 30, -1, 1],
+    [30, H - 30, 1, -1],
+    [W - 30, H - 30, -1, -1],
+  ]) {
+    ctx.beginPath();
+    ctx.moveTo(x + sx * 70, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + sy * 70);
+    ctx.stroke();
+  }
+  const line = (text, y, size, color, weight = 400, align = "left") => {
+    ctx.font = `${weight} ${size}px Inter, "Segoe UI", Arial, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    const x = { left: 90, right: W - 90, center: W / 2 }[align];
+    ctx.fillText(text, x, y, W - 180);
+  };
+  line("◈  SYSTÈME", 125, 36, "#7fdcff", 500);
+  line(page.head, 125, 32, "#7fdcff", 400, "right");
+  ctx.fillStyle = "rgba(127,220,255,0.5)";
+  ctx.fillRect(90, 165, W - 180, 3);
+  line(page.title, 280, 66, "#f0fcff", 600);
+  page.lines?.forEach((text, i) => line(text, 400 + i * 78, 56, "#c4ecf8"));
+  page.rows?.forEach(([label, value], i) => {
+    line(label, 430 + i * 130, 56, "#9bdcf0");
+    line(value, 430 + i * 130, 64, "#f0fcff", 600, "right");
     ctx.fillStyle = "rgba(127,220,255,0.25)";
-    ctx.fillRect(90, 495, w - 180, 12);
-    ctx.fillStyle = "#9fe8ff";
-    ctx.fillRect(90, 495, 14, 12);
-    line("NOUVELLE QUÊTE", 620, 30, "#7fdcff", 500);
-    line(config.quest, 690, 46, "#f0fcff", 500);
-    line(`Récompense : ${config.reward} XP`, 770, 36, "#d9c48f");
+    ctx.fillRect(90, 462 + i * 130, W - 180, 2);
   });
+  if (page.countdown)
+    line(clock(countdown), 780, 150, "#f0fcff", 300, "center");
+}
+
+export function createPanel() {
+  const texture = canvasTexture(W, H, () => {});
+  const ctx = texture.image.getContext("2d");
+  let painted = "";
   const material = new THREE.MeshBasicMaterial({
     map: texture,
     transparent: true,
@@ -54,7 +93,7 @@ export function createPanel(config) {
     fog: false,
   });
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.36, 0.36 * (900 / 1024)),
+    new THREE.PlaneGeometry(0.36, 0.36 * (H / W)),
     material,
   );
   mesh.name = "Interface du Système";
@@ -65,7 +104,14 @@ export function createPanel(config) {
   mesh.add(light);
   return {
     mesh,
-    set(visibility, burst) {
+    set(name, visibility, burst, countdown) {
+      const page = PAGES[name];
+      const key = page.countdown ? `${name}${countdown}` : name;
+      if (key !== painted) {
+        paint(ctx, page, countdown);
+        texture.needsUpdate = true;
+        painted = key;
+      }
       mesh.visible = visibility > 0.001;
       material.opacity = visibility;
       material.color.setScalar(1.05 + 2.2 * burst);

@@ -1,19 +1,20 @@
-// Filme l'essai « Le réveil par ses yeux » image par image, avec le son.
-//   npm run dev -- --port 5173   puis   node tools/video/filmer-reveil.mjs sortie.mp4
+// Filme l'épisode 1 image par image, avec le son.
+//   npm run dev -- --port 5173   puis   node tools/video/filmer-episode.mjs sortie.mp4
 // Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, en PNG).
 // Le flou de mouvement est réel : plusieurs instants moyennés par image.
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import { DURATION } from "../../src/pov/timeline.js";
 
-const output = path.resolve(process.argv[2] ?? "artifacts/essai-reveil.mp4");
+const output = path.resolve(process.argv[2] ?? "artifacts/episode-1.mp4");
 const width = Number(process.env.LARGEUR ?? 720);
 const height = (width * 16) / 9;
 const stills = process.env.INSTANTS?.split(",").map(Number);
 const FPS = 24;
 const url =
-  process.env.ADRESSE ?? "http://127.0.0.1:5173/Projet-zero/essai-reveil.html";
+  process.env.ADRESSE ?? "http://127.0.0.1:5173/Projet-zero/episode-1.html";
 const launch = () =>
   chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -35,7 +36,7 @@ async function open(browser) {
   await page.evaluate(
     async ([w, h]) => {
       const { gazeAt } = await import("/Projet-zero/src/pov/timeline.js");
-      const { shot, drawCaptions } = window.essaiReveil;
+      const { shot, drawCaptions } = window.episode;
       const scene = document.getElementById("scene");
       Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
       await new Promise((done) => setTimeout(done, 300));
@@ -53,8 +54,15 @@ async function open(browser) {
         const a = gazeAt(t);
         const b = gazeAt(t + exposure);
         const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
-        // Hands move fastest around the scream: never fewer than six there.
-        const least = t > 4.9 && t < 8.4 ? 6 : 2;
+        // Hands move faster than his gaze here: never fewer than six.
+        const fast = [
+          [4.9, 8.4],
+          [31, 33],
+          [49, 50.6],
+          [61.5, 64],
+          [72.2, 75.5],
+        ];
+        const least = fast.some(([a, b]) => t > a && t < b) ? 6 : 2;
         const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));
         for (let i = 0; i < n; i++) {
           shot.render(t + (exposure * i) / n);
@@ -72,7 +80,7 @@ async function open(browser) {
   return page;
 }
 
-const count = stills ? stills.length : 16 * FPS;
+const count = stills ? stills.length : Math.round(DURATION * FPS);
 const workers = Math.min(count, Number(process.env.PROCESSUS ?? 3));
 await Promise.all(
   Array.from({ length: workers }, async (_, worker) => {
@@ -89,7 +97,7 @@ await Promise.all(
     }
     if (worker === 0 && !stills) {
       const wav = await page.evaluate(async () => {
-        const sound = await window.essaiReveil.renderSoundtrack();
+        const sound = await window.episode.renderSoundtrack();
         const left = sound.getChannelData(0);
         const right = sound.getChannelData(1);
         const pcm = new Int16Array(left.length * 2);

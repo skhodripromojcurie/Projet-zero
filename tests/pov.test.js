@@ -1,30 +1,79 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CUES, DURATION, captionAt, samplePov } from "../src/pov/timeline.js";
+import {
+  CAPTIONS,
+  CUES,
+  DURATION,
+  SHOTS,
+  captionAt,
+  samplePov,
+  shotAt,
+  walkedAt,
+} from "../src/pov/timeline.js";
+import { PAGES } from "../src/pov/panel.js";
 
-test("l’essai est une fonction pure du temps", () => {
-  const first = samplePov(6.3);
-  samplePov(12);
-  assert.deepEqual(samplePov(6.3), first);
+test("l’épisode est une fonction pure du temps", () => {
+  for (const t of [6.3, 37, 73]) {
+    const first = samplePov(t);
+    samplePov(12);
+    assert.deepEqual(samplePov(t), first);
+  }
 });
 
-test("le regard tourne sans saut d’une image à l’autre", () => {
+test("un seul plan : ni le regard ni les pas ne sautent", () => {
   const step = 1 / 48;
   for (let t = step; t < DURATION; t += step) {
     const a = samplePov(t - step).camera;
     const b = samplePov(t).camera;
     for (const key of ["yaw", "pitch", "roll"])
       assert.ok(Math.abs(a[key] - b[key]) < 0.09, `${key} à ${t.toFixed(2)} s`);
+    a.path.forEach((value, i) =>
+      assert.ok(Math.abs(value - b.path[i]) < 0.06, `pas à ${t.toFixed(2)} s`),
+    );
   }
+  assert.ok(walkedAt(DURATION) > walkedAt(CUES.push));
 });
 
-test("les temps forts : cri, coupure, Système, noir final", () => {
+test("les neuf plans du storyboard se suivent sur 80 secondes", () => {
+  assert.equal(DURATION, 80);
+  assert.deepEqual(
+    SHOTS.map(({ id }) => id),
+    ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09"],
+  );
+  assert.equal(shotAt(0).id, "A01");
+  assert.equal(shotAt(45).id, "A05");
+  assert.equal(shotAt(DURATION).id, "A09");
+});
+
+test("les temps forts : cri, coupure, Système, poignée, noir final", () => {
   assert.equal(samplePov(0).lids, 1);
   assert.ok(samplePov(4).lids < 0.01);
   assert.equal(samplePov(CUES.blackout - 1).power, 1);
   assert.equal(samplePov(CUES.blackout + 0.1).power, 0);
   assert.equal(samplePov(CUES.system - 0.1).system, 0);
-  assert.equal(samplePov(CUES.system + 1).system, 1);
+  assert.equal(samplePov(CUES.system + 1).page, "welcome");
+  assert.equal(samplePov(18).page, "profile");
+  assert.equal(samplePov(55).page, "quest");
+  assert.ok(samplePov(CUES.shut + 0.8).inner);
+  assert.equal(samplePov(70).system, 0);
+  assert.ok(samplePov(CUES.handle - 0.5).hall.handle < 0.01);
+  assert.ok(samplePov(CUES.end - 0.05).hall.handle > 0.7);
   assert.equal(samplePov(CUES.end).lids, 1);
+});
+
+test("les phares se rallument sur une rue vide", () => {
+  assert.ok(samplePov(CUES.stare).street.passerby);
+  assert.equal(samplePov(CUES.dark + 0.1).street.beam, 0);
+  const after = samplePov(CUES.dark + 1).street;
+  assert.equal(after.beam, 1);
+  assert.equal(after.passerby, null);
+});
+
+test("chaque texte reste lisible et respecte la bible", () => {
+  for (const { start, end } of CAPTIONS) assert.ok(end - start >= 1.5);
   assert.equal(captionAt(6), null);
+  const shown = JSON.stringify(PAGES);
+  assert.match(shown, /LES 72 PREMIÈRES HEURES/);
+  // Level thresholds stay hidden, and nobody names a zombie in episode 1.
+  assert.doesNotMatch(shown + JSON.stringify(CAPTIONS), /XP|zombie|infecté/i);
 });

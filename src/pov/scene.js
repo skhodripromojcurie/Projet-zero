@@ -2,6 +2,10 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { createApartment } from "../environments/apartment.js";
+import { facadeTexture } from "../environments/exterior.js";
+import { box } from "../environments/objects.js";
+import { createStreet, STREET_Y } from "../environments/street.js";
+import { createHallway } from "../environments/hallway.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
 import { createArms } from "./arms.js";
 import { createPanel } from "./panel.js";
@@ -38,6 +42,10 @@ const EyeShader = {
     }`,
 };
 
+// The facade is pushed back to make room for a real street, and enlarged by as
+// much: from the bed the view is unchanged.
+const FACADE = 1.24;
+
 /** Someone stands still in the lit window across the street, facing Adam. */
 function createWatcher() {
   const body = new THREE.Shape();
@@ -54,12 +62,15 @@ function createWatcher() {
     new THREE.MeshBasicMaterial({ color: "#0c0f12", fog: false }),
   );
   mesh.name = "Silhouette d’en face";
-  mesh.position.set(-11.93, -1.72, 2.92);
+  mesh.position.set(-14.9, -2.48, 3.86);
+  mesh.scale.setScalar(FACADE);
   mesh.rotation.y = Math.PI / 2;
   return mesh;
 }
 
-export function createPovShot(canvas, config, character) {
+const EYE_HEIGHT = 1.63;
+
+export function createPovShot(canvas, config, character, stranger) {
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0e151b");
@@ -70,7 +81,55 @@ export function createPovShot(canvas, config, character) {
   // The near plane also clears what is left of his neck under the view.
   const camera = new THREE.PerspectiveCamera(80, 9 / 16, 0.17, 45);
   const apartment = createApartment(scene);
-  const street = scene.getObjectByName("Immeuble d’en face").material;
+  const facade = scene.getObjectByName("Immeuble d’en face");
+  const facadeLit = facade.material.map;
+  const facadeDark = facadeTexture(false);
+  facade.position.set(-14.99, 0.27, 0.24);
+  facade.scale.setScalar(FACADE);
+  scene.getObjectByName("Toits").position.set(-14.95, 12.5, 0);
+  const street = createStreet(scene);
+  const beam = scene.getObjectByName("Faisceau des phares");
+  const headlights = scene.getObjectByName("Phare").material;
+  const beamPower = beam.intensity;
+  const hall = createHallway(scene);
+  // The bedroom door gets hinges (on his left) and a handle on both sides.
+  const { door } = apartment.objects;
+  const hinge = new THREE.Group();
+  hinge.position.set(0.59, 0, 0);
+  door.add(hinge);
+  for (const name of ["Porte fermée", "Poignée"]) {
+    const part = door.children.find((child) => child.name === name);
+    part.position.x -= 0.59;
+    hinge.add(part);
+  }
+  const latch = hinge.children[1];
+  latch.geometry = new THREE.CapsuleGeometry(0.012, 0.1, 6, 16).rotateZ(
+    Math.PI / 2,
+  );
+  latch.castShadow = true;
+  const moulding = hinge.children[0].material.clone();
+  moulding.color.multiplyScalar(1.18);
+  for (const [y, h] of [
+    [0.6, 0.8],
+    [1.68, 0.92],
+  ])
+    for (const z of [-0.036, 0.036])
+      box(hinge, "Moulure", [0.8, h, 0.014], [-0.59, y, z], moulding);
+
+  // The other person: same skeleton, kept too dark to be recognised.
+  if (stranger) {
+    stranger.root.traverse((object) => {
+      if (!object.isMesh) return;
+      object.castShadow = true;
+      object.material = [object.material].flat().map((material) => {
+        const cloth = material.clone();
+        cloth.color.multiplyScalar(0.3);
+        return cloth;
+      });
+      if (object.material.length === 1) object.material = object.material[0];
+    });
+    scene.add(stranger.root);
+  }
   const watcher = createWatcher();
   scene.add(watcher);
   const shade = apartment.lamp.parent.getObjectByName("Table de chevet");
@@ -78,7 +137,7 @@ export function createPovShot(canvas, config, character) {
   const arms = createArms(character.root);
   // Seen from inside: his own head is folded away, or it would hide the view.
   const skull = character.root.getObjectByName("head");
-  const panel = createPanel(config);
+  const panel = createPanel();
   scene.add(panel.mesh);
   const eyes = new ShaderPass(EyeShader);
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
@@ -110,25 +169,60 @@ export function createPovShot(canvas, config, character) {
     render(time) {
       const s = samplePov(time);
       if (skull) skull.scale.setScalar(1);
+      character.root.rotation.y = 0;
       character.applyPose(s.pose, config, time);
+      const [px, py, pz] = s.camera.path;
+      if (s.standing) {
+        // Feet on the floor, shoulders just behind the eyes.
+        const { yaw } = s.standing;
+        character.root.rotation.y = yaw;
+        character.root.position.set(
+          px - 0.13 * Math.sin(yaw),
+          py - EYE_HEIGHT,
+          pz - 0.13 * Math.cos(yaw),
+        );
+      }
+      const other = s.street.passerby;
+      if (stranger) {
+        stranger.root.visible = Boolean(other);
+        if (other) {
+          stranger.applyPose(other.pose, config, time);
+          const [x, y, z] = other.position;
+          stranger.root.position.set(x, STREET_Y + y, z);
+          stranger.root.rotation.y = other.yaw;
+        }
+      }
+      hinge.rotation.y = s.door;
+      latch.rotation.z = -s.latch;
+      street.update(time, s.street.on && time > 9);
+      beam.intensity = beamPower * s.street.beam;
+      headlights.color
+        .set("#fff3d8")
+        .multiplyScalar(0.06 + 0.94 * s.street.beam);
+      hall.update({ time, ...s.hall });
       scene.updateMatrixWorld(true);
       character.jointPosition("head", head);
 
       // Eyes sit above and in front of the head joint, whatever he looks at.
       aim(s.camera);
       const eye = head.clone().add(place([0, 0.075, 0.085]));
+      eye.lerp(new THREE.Vector3(px, py, pz), s.camera.free);
       eye.y += s.camera.lift;
       if (arms)
         for (const side of ["L", "R"]) {
           arms.curl(side, 0.3);
-          for (const goal of s.hands[side])
+          for (const goal of s.hands[side]) {
+            // Goals are given in his gaze, or in the room when he touches it.
+            const turn = goal.world ? (v) => new THREE.Vector3(...v) : place;
+            const target = turn(goal.target);
             arms.reach(side, {
               ...goal,
-              target: place(goal.target).add(eye),
-              fingers: place(goal.fingers),
-              palm: place(goal.palm),
-              elbow: place(goal.elbow),
+              target: goal.world ? target : target.add(eye),
+              fingers: turn(goal.fingers),
+              palm: turn(goal.palm),
+              elbow: turn(goal.elbow),
             });
+          }
         }
       if (skull) skull.scale.setScalar(0.0001);
 
@@ -136,32 +230,43 @@ export function createPovShot(canvas, config, character) {
       camera.position.copy(eye);
       camera.quaternion.copy(gaze.quaternion);
       camera.fov = s.camera.fov;
+      // Standing, his own collar is the nearest thing to clear.
+      camera.near = s.standing ? 0.26 : 0.17;
       camera.updateProjectionMatrix();
 
       aim(s.anchor);
       panel.mesh.position.copy(eye).add(place([0, 0.015, 0.56]));
       panel.mesh.quaternion.copy(gaze.quaternion);
-      panel.set(s.system, s.pulse);
+      panel.set(s.page, s.system, s.pulse, s.countdown);
+      // Eyes shut: everything goes but the panel.
+      for (const object of scene.children)
+        if (object !== panel.mesh) object.visible = !s.inner;
+      if (stranger && !other) stranger.root.visible = false;
+      if (!s.hall.on) hall.root.visible = false;
+      scene.background.set(s.inner ? "#000000" : "#0e151b");
 
       const dawn = config.coldLight;
-      renderer.toneMappingExposure = config.exposure * (1.45 + 0.1 * s.power);
+      renderer.toneMappingExposure =
+        config.exposure * (1.45 + 0.1 * s.power) * s.adapt;
       scene.environmentIntensity = 0.05 + 0.07 * s.power;
       apartment.cold.intensity = dawn * (1.5 + 0.9 * s.power);
       apartment.windowGlow.intensity = dawn * 0.45;
       apartment.shaft.update(time, dawn);
       apartment.lamp.intensity = config.lampLight * 0.5 * s.power;
       apartment.sodium.intensity = 18 * s.power;
-      street.emissiveIntensity = 0.1 + 0.22 * s.power;
+      const lit = s.power > 0.5 ? facadeLit : facadeDark;
+      facade.material.map = facade.material.emissiveMap = lit;
+      facade.material.emissiveIntensity = 0.1 + 0.22 * s.power;
       for (const [material, base] of glowing)
         material.emissiveIntensity = base * s.power;
       watcher.visible = s.power > 0.5;
       bulb.visible = clock.visible = s.power > 0.5;
       if (clockLight) clockLight.intensity = clockGlow * s.power;
-      apartment.duvet.update(character);
+      apartment.duvet.update(s.standing ? null : character);
       // From above, the slack hides the jumper that would show through.
       apartment.duvet.mesh.position.y = 0.045;
       eyes.uniforms.uBlur.value = s.blur;
-      eyes.uniforms.uLids.value = s.lids;
+      eyes.uniforms.uLids.value = s.inner ? 0 : s.lids;
       pipeline.render(time);
     },
     setSize(width, height) {

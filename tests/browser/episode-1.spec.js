@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("l’essai par les yeux d’Adam se charge et revient à la même image", async ({
+test("l’épisode 1 par les yeux d’Adam se charge et revient à la même image", async ({
   page,
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("./essai-reveil.html");
+  await page.goto("./episode-1.html");
   await expect(page.locator("body")).toHaveAttribute("data-ready", "true", {
     timeout: 90000,
   });
@@ -17,7 +17,7 @@ test("l’essai par les yeux d’Adam se charge et revient à la même image", a
   const frame = page.locator(".frame");
   await seek(4);
   const hands = await frame.screenshot();
-  await seek(12.5);
+  await seek(70);
   expect((await frame.screenshot()).equals(hands)).toBe(false);
   await seek(4);
   expect((await frame.screenshot()).equals(hands)).toBe(true);

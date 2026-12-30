@@ -1,29 +1,108 @@
-import { CUES, DURATION } from "./timeline.js";
 import { seeded } from "../characters/adam-parts.js";
+import { noise } from "../animations/curves.js";
+import {
+  CUES,
+  DURATION,
+  STRIDE,
+  gazeAt,
+  walkedAt,
+  samplePov,
+} from "./timeline.js";
 
 // Whole soundtrack synthesised offline: no sample, no download, no licence.
+// Outside sounds are placed in space around Adam: they turn when he turns.
+const WINDOW = [-1, 0.1];
+const FRONT_DOOR = [0.05, 1];
+
 export async function renderSoundtrack(rate = 44100) {
   const ctx = new OfflineAudioContext(2, DURATION * rate, rate);
-  const master = ctx.createDynamicsCompressor();
-  master.threshold.value = -14;
-  master.ratio.value = 4;
-  master.connect(ctx.destination);
-
   const random = seeded(77);
-  const noiseBuffer = ctx.createBuffer(1, rate * 4, rate);
-  const data = noiseBuffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = random() * 2 - 1;
+
+  // Master: gentle glue, then a ceiling. Everything stops dead at the cut.
+  const master = ctx.createGain();
+  const glue = ctx.createDynamicsCompressor();
+  glue.threshold.value = -20;
+  glue.ratio.value = 2.5;
+  glue.attack.value = 0.012;
+  const ceiling = ctx.createDynamicsCompressor();
+  ceiling.threshold.value = -5;
+  ceiling.ratio.value = 20;
+  ceiling.attack.value = 0.001;
+  ceiling.release.value = 0.08;
+  // Soft saturation: gives thumps and heartbeats harmonics a phone can play.
+  const warmth = ctx.createWaveShaper();
+  warmth.curve = Float32Array.from({ length: 4097 }, (_, i) => {
+    const x = (i / 2048 - 1) * 2;
+    return Math.tanh(x + 0.18 * x * x) / 1.1;
+  });
+  warmth.oversample = "4x";
+  const clean = ctx.createBiquadFilter();
+  clean.type = "highpass";
+  clean.frequency.value = 28;
+  master
+    .connect(glue)
+    .connect(warmth)
+    .connect(clean)
+    .connect(ceiling)
+    .connect(ctx.destination);
+
+  const buffer = (seconds, fill, channels = 1) => {
+    const result = ctx.createBuffer(channels, Math.ceil(seconds * rate), rate);
+    for (let c = 0; c < channels; c++) fill(result.getChannelData(c), c);
+    return result;
+  };
+  const white = buffer(5, (d) => {
+    for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
+  });
+  // Pink-ish noise: closer to air and cloth than white noise.
+  const pink = buffer(7, (d) => {
+    let a = 0,
+      b = 0,
+      c = 0;
+    for (let i = 0; i < d.length; i++) {
+      const w = random() * 2 - 1;
+      a = 0.997 * a + 0.03 * w;
+      b = 0.96 * b + 0.09 * w;
+      c = 0.6 * c + 0.25 * w;
+      d[i] = (a + b + c) * 1.2;
+    }
+  });
+  const reverb = (seconds, power, cutoff, delay = 0) => {
+    const node = ctx.createConvolver();
+    node.buffer = buffer(
+      seconds,
+      (d) => {
+        let low = 0;
+        const skip = delay * rate;
+        for (let i = 0; i < d.length; i++) {
+          if (i < skip) continue;
+          low += cutoff * (random() * 2 - 1 - low);
+          d[i] = low * (1 - i / d.length) ** power;
+        }
+      },
+      2,
+    );
+    return node;
+  };
+  const bus = (impulse, level) => {
+    const input = ctx.createGain();
+    const wet = ctx.createGain();
+    wet.gain.value = level;
+    input.connect(impulse).connect(wet).connect(master);
+    return input;
+  };
+  const room = bus(reverb(0.55, 4, 0.5), 0.5);
+  const street = bus(reverb(2.8, 2.6, 0.22, 0.05), 0.5);
+  const stairs = bus(reverb(3.2, 2.2, 0.3, 0.02), 0.9);
+  const space = bus(reverb(4, 1.8, 0.6), 0.55);
 
   const envelope = (points) => {
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(points[0][1], 0);
-    for (const [at, value] of points)
+    gain.gain.setValueAtTime(0, 0);
+    gain.gain.setValueAtTime(points[0][1], Math.max(0, points[0][0]));
+    for (const [at, value] of points.slice(1))
       gain.gain.linearRampToValueAtTime(value, at);
     return gain;
-  };
-  const chain = (...nodes) => {
-    nodes.reduce((a, b) => (a.connect(b), b));
-    nodes.at(-1).connect(master);
   };
   const filter = (type, frequency, q = 0.7) => {
     const node = ctx.createBiquadFilter();
@@ -32,11 +111,11 @@ export async function renderSoundtrack(rate = 44100) {
     node.Q.value = q;
     return node;
   };
-  const hiss = (at, stop) => {
+  const air = (source, at, stop, offset = (at * 0.37) % 3) => {
     const node = ctx.createBufferSource();
-    node.buffer = noiseBuffer;
+    node.buffer = source;
     node.loop = true;
-    node.start(at, (at * 0.37) % 3);
+    node.start(at, offset);
     node.stop(stop);
     return node;
   };
@@ -48,198 +127,724 @@ export async function renderSoundtrack(rate = 44100) {
     node.stop(stop);
     return node;
   };
+  const chain = (...nodes) => nodes.reduce((a, b) => (a.connect(b), b));
+  const send = (node, ...outputs) => outputs.forEach((o) => node.connect(o));
 
-  // Room tone, and the mains hum that dies with the power cut.
-  chain(
-    hiss(0, DURATION),
-    filter("lowpass", 240),
-    envelope([
-      [0, 0],
-      [1.5, 0.1],
-      [CUES.end, 0.12],
-      [CUES.end + 0.05, 0],
-    ]),
+  // A place in the world, heard from where he is looking.
+  const placed = ([x, z]) => {
+    const node = ctx.createPanner();
+    node.panningModel = "HRTF";
+    node.distanceModel = "linear";
+    node.refDistance = 1;
+    node.rolloffFactor = 0;
+    const count = Math.round(DURATION * 20) + 1;
+    const xs = new Float32Array(count);
+    const zs = new Float32Array(count);
+    const bearing = Math.atan2(x, z);
+    for (let i = 0; i < count; i++) {
+      // yaw < 0 looks right: a source further right than his gaze is at +x.
+      const angle = gazeAt((i / (count - 1)) * DURATION).yaw - bearing;
+      xs[i] = Math.sin(angle);
+      zs[i] = -Math.cos(angle);
+    }
+    node.positionX.setValueCurveAtTime(xs, 0, DURATION);
+    node.positionZ.setValueCurveAtTime(zs, 0, DURATION);
+    node.positionY.value = 0;
+    node.connect(master);
+    return node;
+  };
+  // The window muffles the street; it opens up when he leans on the glass.
+  const pane = filter("lowpass", 1500, 0.5);
+  pane.frequency.setValueAtTime(1500, 0);
+  pane.frequency.setValueAtTime(1500, 29);
+  pane.frequency.linearRampToValueAtTime(3400, 33);
+  pane.frequency.setValueAtTime(3400, 49.3);
+  pane.frequency.linearRampToValueAtTime(1200, 50.3);
+  pane.frequency.linearRampToValueAtTime(500, 66);
+  const outdoors = placed(WINDOW);
+  pane.connect(outdoors);
+  const outside = ctx.createGain();
+  outside.connect(pane);
+  outside.connect(street);
+  const landing = placed(FRONT_DOOR);
+
+  /* ---- Rooms --------------------------------------------------------- */
+  // The city at rest, the wind on the pane, the corridor's hollow air.
+  send(
+    chain(
+      air(pink, 0, DURATION),
+      filter("lowpass", 170),
+      envelope([
+        [0, 0],
+        [1.5, 0.05],
+        [30, 0.045],
+        [34, 0.075],
+        [50, 0.045],
+        [66, 0.03],
+        [72, 0.016],
+        [CUES.end, 0.014],
+        [CUES.end + 0.03, 0],
+      ]),
+    ),
+    master,
   );
+  const wind = filter("bandpass", 420, 2.2);
+  for (let t = 0; t <= DURATION; t += 0.5)
+    wind.frequency.linearRampToValueAtTime(420 + 160 * noise(t * 0.4, 5), t);
+  send(
+    chain(
+      air(pink, 0, CUES.end),
+      wind,
+      envelope([
+        [0, 0],
+        [4, 0.05],
+        [30, 0.08],
+        [34, 0.2],
+        [49, 0.18],
+        [52, 0.07],
+        [CUES.end, 0.02],
+      ]),
+    ),
+    outdoors,
+  );
+  // Mains: a fridge and a transformer, gone with the power cut.
   for (const [f, level] of [
-    [100, 0.02],
-    [200, 0.009],
+    [50, 0.05],
+    [100, 0.035],
+    [150, 0.012],
+    [200, 0.012],
   ])
-    chain(
-      tone("sine", f, 0, CUES.blackout),
-      envelope([
-        [0, 0],
-        [1.5, level],
-        [CUES.blackout - 0.02, level],
-        [CUES.blackout, 0],
-      ]),
-    );
-
-  // Breathing: in, out. Slow in bed, short after the scream.
-  const breaths = [
-    [0.5, 1.9],
-    [2.8, 1.8],
-    [5.62, 0.6],
-    [6.45, 0.75],
-    [7.4, 0.8],
-    [8.4, 0.9],
-    [9.5, 0.8],
-    [10.45, 0.7],
-    [11.4, 1],
-    [12.7, 1.1],
-  ];
-  for (const [at, length] of breaths) {
-    const strong = at > CUES.scream && at < 8 ? 0.2 : 0.1;
-    const air = filter("bandpass", 1500, 0.9);
-    air.frequency.setValueAtTime(1900, at);
-    air.frequency.linearRampToValueAtTime(850, at + length);
-    chain(
-      hiss(at, at + length),
-      air,
-      envelope([
-        [0, 0],
-        [at, 0],
-        [at + length * 0.3, strong * 0.7],
-        [at + length * 0.46, strong * 0.08],
-        [at + length * 0.62, strong],
-        [at + length, 0],
-      ]),
-    );
-  }
-
-  // Heartbeat, faster and louder after the scream.
-  for (let at = CUES.scream + 0.35; at < CUES.end - 0.2;) {
-    const calm = Math.min(1, (at - CUES.scream) / 7);
-    for (const [offset, level] of [
-      [0, 0.42],
-      [0.17, 0.26],
-    ]) {
-      const beat = tone("sine", 72, at + offset, at + offset + 0.2);
-      beat.frequency.exponentialRampToValueAtTime(38, at + offset + 0.16);
+    send(
       chain(
-        beat,
+        tone("sine", f, 0, CUES.blackout + 0.3),
         envelope([
           [0, 0],
-          [at + offset, 0],
-          [at + offset + 0.012, level * (1 - 0.45 * calm)],
-          [at + offset + 0.18, 0],
+          [1.5, level],
+          [CUES.blackout - 0.42, level],
+          [CUES.blackout - 0.36, level * 0.2],
+          [CUES.blackout - 0.3, level],
+          [CUES.blackout, level],
+          [CUES.blackout + 0.25, 0],
         ]),
+      ),
+      master,
+    );
+  // A drone that only grows: two close low notes, and one that never resolves.
+  for (const [f, level] of [
+    [41.2, 0.2],
+    [41.9, 0.18],
+    [61.9, 0.06],
+    [87.8, 0.04],
+  ])
+    send(
+      chain(
+        tone("sawtooth", f, 40, CUES.end),
+        filter("lowpass", 190, 1.2),
+        envelope([
+          [40, 0],
+          [46, level * 0.35],
+          [48.2, level * 0.8],
+          [51, level * 0.2],
+          [58.5, level * 0.2],
+          [66, level * 0.45],
+          [71.5, level * 0.4],
+          [CUES.handle, level * 0.55],
+          [CUES.end - 0.02, level * 1.7],
+          [CUES.end, 0],
+        ]),
+      ),
+      master,
+      space,
+    );
+
+  /* ---- Adam ---------------------------------------------------------- */
+  // Breath in through the nose, out through the mouth; [start, length, force].
+  const breaths = [
+    [0.5, 1.9, 0.5],
+    [2.8, 1.9, 0.5],
+    [5.6, 0.62, 1.5],
+    [6.4, 0.75, 1.3],
+    [7.3, 0.85, 1.1],
+    [8.35, 1, 0.8],
+    [9.6, 0.8, 0.8],
+    [10.55, 0.6, 1],
+    [11.6, 1.3, 0.8],
+    [13.1, 1.3, 0.6],
+    [14.6, 1.5, 0.6],
+    [16.4, 1.7, 0.6],
+    [18.4, 1.9, 0.55],
+    [20.4, 1.3, 0.8],
+    [22.2, 1.7, 0.7],
+    [24.2, 1.2, 1],
+    [25.6, 1.1, 0.9],
+    [27, 1.4, 0.65],
+    [28.7, 1.5, 0.6],
+    [30.6, 1.7, 0.55],
+    [32.6, 1.8, 0.55],
+    [34.8, 1.7, 0.5],
+    [37, 1.2, 0.8],
+    [38.5, 1.4, 0.7],
+    [40.3, 1.6, 0.55],
+    [42.4, 1.7, 0.5],
+    [44.5, 1.6, 0.5],
+    [47.2, 0.5, 1.5],
+    [49.35, 0.6, 1.5],
+    [50.15, 0.75, 1.2],
+    [51.4, 1.1, 0.9],
+    [52.9, 1.4, 0.7],
+    [54.7, 1.6, 0.65],
+    [56.7, 1.5, 0.6],
+    [58.72, 0.45, 1.5],
+    [59.6, 0.8, 1],
+    [60.7, 0.9, 0.9],
+    [61.9, 1.1, 0.75],
+    [63.5, 1.1, 0.7],
+    [65.85, 0.5, 1.3],
+    [66.7, 0.9, 0.9],
+    [67.9, 1, 0.75],
+    [69.4, 1, 0.8],
+    [70.8, 1.0, 0.65],
+  ];
+  for (const [at, length, force] of breaths) {
+    const jitter = 1 + 0.1 * noise(at, 3);
+    for (const [from, to, f0, f1, q, level] of [
+      [0, 0.42, 1500, 2300, 1.6, 0.16],
+      [0.5, 1, 1050, 620, 1.1, 0.26],
+      [0.5, 1, 2500, 1700, 2, 0.09],
+    ]) {
+      const a = at + from * length;
+      const b = at + to * length;
+      const throat = filter("bandpass", f0 * jitter, q);
+      throat.frequency.setValueAtTime(f0 * jitter, a);
+      throat.frequency.linearRampToValueAtTime(f1 * jitter, b);
+      send(
+        chain(
+          air(pink, a, b),
+          throat,
+          envelope([
+            [a, 0],
+            [a + 0.35 * (b - a), level * force * 1.5],
+            [a + 0.6 * (b - a), level * force],
+            [b, 0],
+          ]),
+        ),
+        master,
+        room,
       );
     }
-    at += 0.55 + 0.3 * calm;
+  }
+  // Cloth and mattress; bare feet on the parquet, one per stride.
+  const rustle = (at, length, level, f = 2600) =>
+    send(
+      chain(
+        air(white, at, at + length),
+        filter("bandpass", f, 0.6),
+        envelope([
+          [at, 0],
+          [at + length * 0.18, level],
+          [at + length * 0.45, level * 0.35],
+          [at + length * 0.65, level * 0.7],
+          [at + length, 0],
+        ]),
+      ),
+      master,
+      room,
+    );
+  rustle(2.8, 0.8, 0.03);
+  rustle(5.55, 1.2, 0.12);
+  rustle(6.6, 0.6, 0.05, 1800);
+  rustle(12.6, 0.8, 0.03);
+  rustle(24.1, 1.3, 0.13, 2100);
+  rustle(25.6, 0.7, 0.07, 1700);
+  rustle(49.3, 0.5, 0.1);
+  rustle(58.9, 0.4, 0.07);
+  rustle(72.4, 1.2, 0.025);
+  rustle(74.75, 0.35, 0.07);
+  const creak = (at, length, f0, f1, level, output = [master, room]) => {
+    // Stick and slip: a rough pulse train through a wooden body.
+    const saw = tone("sawtooth", f0, at, at + length);
+    for (let i = 1; i <= 12; i++)
+      saw.frequency.linearRampToValueAtTime(
+        (f0 + ((f1 - f0) * i) / 12) * (1 + 0.16 * noise(i * 1.7, at)),
+        at + (length * i) / 12,
+      );
+    const out = envelope([
+      [at, 0],
+      [at + length * 0.2, level],
+      [at + length * 0.55, level * 0.45],
+      [at + length * 0.8, level * 0.9],
+      [at + length, 0],
+    ]);
+    for (const [f, q] of [
+      [430, 7],
+      [980, 9],
+      [1900, 10],
+    ])
+      chain(saw, filter("bandpass", f, q), out);
+    send(out, ...output);
+  };
+  creak(24.5, 0.5, 38, 62, 0.1);
+  creak(25.7, 0.3, 70, 48, 0.08);
+  for (let step = 0, t = 0; t < DURATION; t += 1 / 60) {
+    if (Math.floor(walkedAt(t) / STRIDE) <= step) continue;
+    step = Math.floor(walkedAt(t) / STRIDE);
+    const soft = 0.75 + 0.25 * noise(step, 9);
+    const heel = tone("triangle", 105, t, t + 0.16);
+    heel.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    send(
+      chain(
+        heel,
+        envelope([
+          [t, 0],
+          [t + 0.008, 0.34 * soft],
+          [t + 0.15, 0],
+        ]),
+      ),
+      master,
+      room,
+    );
+    send(
+      chain(
+        air(pink, t, t + 0.13),
+        filter("bandpass", 900, 0.8),
+        envelope([
+          [t, 0],
+          [t + 0.012, 0.16 * soft],
+          [t + 0.12, 0],
+        ]),
+      ),
+      master,
+      room,
+    );
+    if (step % 4 === 2) creak(t + 0.05, 0.22, 60, 95, 0.05);
+  }
+  // Heart, driven by the same fear as the picture.
+  for (let at = CUES.scream + 0.35; at < CUES.end - 0.15;) {
+    const fear = heartAt(at);
+    for (const [offset, level] of [
+      [0, 1],
+      [0.17 - 0.04 * fear, 0.6],
+    ]) {
+      const beat = tone("triangle", 74, at + offset, at + offset + 0.24);
+      beat.frequency.exponentialRampToValueAtTime(34, at + offset + 0.18);
+      send(
+        chain(
+          beat,
+          envelope([
+            [at + offset, 0],
+            [at + offset + 0.014, level * (0.05 + 0.5 * fear)],
+            [at + offset + 0.21, 0],
+          ]),
+        ),
+        master,
+      );
+    }
+    at += 0.95 - 0.42 * fear;
   }
 
-  // The scream: a strained voice through vowel formants, muffled by the
-  // window, with the echo of the street.
-  const voice = ctx.createGain();
-  const start = CUES.scream - 0.08;
-  for (const detune of [0, 9]) {
-    const cord = tone("sawtooth", 430, start, start + 1.8);
-    cord.detune.value = detune;
-    cord.frequency.linearRampToValueAtTime(860, start + 0.22);
-    cord.frequency.linearRampToValueAtTime(790, start + 0.9);
-    cord.frequency.exponentialRampToValueAtTime(360, start + 1.7);
-    const wobble = tone("sine", 27, start, start + 1.8);
-    const depth = ctx.createGain();
-    depth.gain.value = 38;
-    wobble.connect(depth).connect(cord.frequency);
-    cord.connect(voice);
-  }
-  const mouth = ctx.createGain();
-  for (const [f, q, level] of [
-    [950, 7, 1],
-    [1500, 9, 0.7],
-    [2900, 10, 0.35],
-  ]) {
-    const formant = filter("bandpass", f, q);
-    const amount = ctx.createGain();
-    amount.gain.value = level;
-    voice.connect(formant).connect(amount).connect(mouth);
-  }
-  const dry = envelope([
-    [0, 0],
-    [start, 0],
-    [start + 0.1, 0.34],
-    [start + 1.0, 0.24],
-    [start + 1.7, 0],
+  /* ---- The street ---------------------------------------------------- */
+  // Voices: vocal cords with jitter, breath noise, and moving vowels.
+  const cry = ({ at, length, pitch, vowels, level, rough, output }) => {
+    const cords = ctx.createGain();
+    const steps = 40;
+    for (const [detune, gain] of [
+      [0, 1],
+      [14, 0.5],
+      [-1200, rough],
+    ]) {
+      const cord = tone("sawtooth", pitch[0][1], at, at + length);
+      cord.detune.value = detune;
+      const curve = new Float32Array(steps + 1);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const k = pitch.findIndex(([p]) => p >= u) || 1;
+        const [p0, v0] = pitch[k - 1];
+        const [p1, v1] = pitch[k];
+        const base = v0 + ((v1 - v0) * (u - p0)) / (p1 - p0);
+        curve[i] =
+          base * (1 + 0.035 * noise(i * 1.3, at) + 0.02 * Math.sin(i * 1.9));
+      }
+      cord.frequency.setValueCurveAtTime(curve, at, length);
+      const amount = ctx.createGain();
+      amount.gain.value = gain * 0.4;
+      cord.connect(amount).connect(cords);
+    }
+    // A voice that breaks: fast, irregular amplitude.
+    const broken = ctx.createGain();
+    const rasp = new Float32Array(400);
+    for (let i = 0; i < rasp.length; i++)
+      rasp[i] = 1 - rough * 0.55 * (0.5 + 0.5 * noise(i * 0.9, at + 1));
+    broken.gain.setValueCurveAtTime(rasp, at, length);
+    const breathy = ctx.createGain();
+    breathy.gain.value = 0.25 + 0.5 * rough;
+    chain(air(white, at, at + length), breathy, cords);
+    cords.connect(broken);
+    const out = envelope([
+      [at, 0],
+      [at + 0.07 * length, level],
+      [at + 0.55 * length, level * 0.75],
+      [at + length, 0],
+    ]);
+    vowels.forEach(([from, to, q, gain]) => {
+      const formant = filter("bandpass", from, q);
+      formant.frequency.setValueAtTime(from, at);
+      formant.frequency.linearRampToValueAtTime(to, at + length * 0.8);
+      const amount = ctx.createGain();
+      amount.gain.value = gain;
+      chain(broken, formant, amount, out);
+    });
+    send(out, ...output);
+  };
+  const scream = [
+    [780, 980, 5, 1.6],
+    [1250, 1500, 7, 1.3],
+    [2800, 3100, 8, 0.9],
+    [3900, 3700, 9, 0.5],
+  ];
+  // 06:42. Human, then not quite.
+  cry({
+    at: CUES.scream - 0.08,
+    length: 2.1,
+    pitch: [
+      [0, 380],
+      [0.12, 820],
+      [0.45, 900],
+      [0.62, 640],
+      [0.8, 300],
+      [1, 150],
+    ],
+    vowels: scream,
+    level: 1.5,
+    rough: 0.7,
+    output: [outside],
+  });
+  cry({
+    at: 26.9,
+    length: 1.1,
+    pitch: [
+      [0, 420],
+      [0.3, 700],
+      [1, 560],
+    ],
+    vowels: scream,
+    level: 0.35,
+    rough: 0.4,
+    output: [outside],
+  });
+  // What the silhouette breathes out when it lifts its head.
+  cry({
+    at: CUES.stare + 0.35,
+    length: 1.15,
+    pitch: [
+      [0, 74],
+      [0.4, 98],
+      [1, 58],
+    ],
+    vowels: [
+      [380, 620, 5, 1.6],
+      [900, 760, 6, 1.2],
+      [2300, 2000, 7, 0.35],
+    ],
+    level: 0.75,
+    rough: 1,
+    output: [outside],
+  });
+  // A dog, a car alarm, a siren that gives up.
+  for (const at of [3.4, 3.75, 14.4, 14.75, 15.3, 28.2, 28.5, 29.1])
+    cry({
+      at,
+      length: 0.17,
+      pitch: [
+        [0, 300],
+        [0.3, 430],
+        [1, 210],
+      ],
+      vowels: [
+        [620, 520, 4, 1.4],
+        [1300, 1000, 5, 0.9],
+      ],
+      level: 0.16,
+      rough: 0.7,
+      output: [outside],
+    });
+  const alarm = envelope([
+    [17, 0],
+    [19, 0.012],
+    [31, 0.02],
+    [34, 0.045],
+    [39.8, 0.04],
+    [40.2, 0],
   ]);
-  const muffled = filter("lowpass", 1900);
-  mouth.connect(muffled).connect(dry);
-  dry.connect(master);
-  const street = ctx.createBuffer(2, rate * 1.8, rate);
-  for (let channel = 0; channel < 2; channel++) {
-    const samples = street.getChannelData(channel);
-    for (let i = 0; i < samples.length; i++)
-      samples[i] = (random() * 2 - 1) * (1 - i / samples.length) ** 3;
+  for (let t = 17; t < 40; t += 0.56) {
+    const beep = tone("square", t % 1.12 < 0.56 ? 880 : 660, t, t + 0.3);
+    chain(beep, filter("lowpass", 1700), alarm);
   }
-  const echo = ctx.createConvolver();
-  echo.buffer = street;
-  const wet = ctx.createGain();
-  wet.gain.value = 0.5;
-  dry.connect(echo).connect(wet).connect(master);
-
-  // Sheets as he sits up.
-  chain(
-    hiss(5.6, 6.9),
-    filter("bandpass", 2600, 0.5),
-    envelope([
-      [0, 0],
-      [5.6, 0],
-      [5.85, 0.11],
-      [6.3, 0.05],
-      [6.5, 0.08],
-      [6.9, 0],
-    ]),
+  send(alarm, outside);
+  const siren = tone("sawtooth", 435, 8.2, 24);
+  for (let t = 8.2, high = false; t < 23; t += 0.62, high = !high)
+    siren.frequency.setValueAtTime(high ? 580 : 435, t);
+  siren.frequency.setValueAtTime(435, 23);
+  siren.frequency.linearRampToValueAtTime(180, 24);
+  send(
+    chain(
+      siren,
+      filter("bandpass", 900, 0.8),
+      envelope([
+        [8.2, 0],
+        [12, 0.05],
+        [20, 0.075],
+        [23, 0.06],
+        [24, 0],
+      ]),
+    ),
+    outside,
   );
+  // Shoes on asphalt: running, then one foot that drags.
+  const tap = (at, level, f = 1500) =>
+    send(
+      chain(
+        air(white, at, at + 0.07),
+        filter("bandpass", f, 1.2),
+        envelope([
+          [at, 0],
+          [at + 0.004, level],
+          [at + 0.06, 0],
+        ]),
+      ),
+      outside,
+    );
+  for (let k = 0; k < 13; k++)
+    tap(
+      CUES.runner + 0.1 + (k * Math.PI) / 9.2,
+      0.55 * Math.sin((Math.PI * (k + 2)) / 16),
+    );
+  for (const at of [41.4, 43.4]) {
+    tap(at, 0.4, 700);
+    send(
+      chain(
+        air(pink, at + 0.35, at + 1.15),
+        filter("bandpass", 1250, 0.8),
+        envelope([
+          [at + 0.35, 0],
+          [at + 0.5, 0.42],
+          [at + 0.95, 0.24],
+          [at + 1.15, 0],
+        ]),
+      ),
+      outside,
+    );
+  }
+  // Hazard relay, just audible at the window.
+  for (let k = Math.ceil(32 * 1.35); k / 1.35 < 50; k += 0.5)
+    tap(k / 1.35, 0.07, 2600);
 
-  // Power cut: two relay clicks, then a falling thud.
+  /* ---- Mains, headlights -------------------------------------------- */
+  const click = (at, level, output = [master, room]) =>
+    send(
+      chain(
+        air(white, at, at + 0.04),
+        filter("bandpass", 2600, 1.5),
+        envelope([
+          [at, 0],
+          [at + 0.001, level],
+          [at + 0.03, 0],
+        ]),
+      ),
+      ...output,
+    );
+  const thump = (at, from, to, length, level, output = [master]) => {
+    const body = tone("triangle", from, at, at + length);
+    body.frequency.exponentialRampToValueAtTime(to, at + length * 0.7);
+    send(
+      chain(
+        body,
+        envelope([
+          [at, 0],
+          [at + 0.01, level],
+          [at + length * 0.35, level * 0.45],
+          [at + length, 0],
+        ]),
+      ),
+      ...output,
+    );
+  };
   for (const at of [CUES.blackout - 0.42, CUES.blackout - 0.16, CUES.blackout])
-    chain(
-      hiss(at, at + 0.05),
-      filter("highpass", 1800),
-      envelope([
-        [0, 0],
-        [at, 0],
-        [at + 0.002, 0.3],
-        [at + 0.04, 0],
-      ]),
-    );
-  const thud = tone("sine", 110, CUES.blackout, CUES.blackout + 1.2);
-  thud.frequency.exponentialRampToValueAtTime(28, CUES.blackout + 0.9);
-  chain(
-    thud,
-    envelope([
-      [0, 0],
-      [CUES.blackout, 0],
-      [CUES.blackout + 0.02, 0.6],
-      [CUES.blackout + 1.1, 0],
-    ]),
-  );
+    click(at, 0.5);
+  thump(CUES.blackout, 105, 27, 1.5, 0.9);
+  click(CUES.dark, 0.3, [outside]);
+  thump(CUES.dark, 70, 30, 1.1, 0.5);
+  click(CUES.dark + 0.88, 0.3, [outside]);
 
-  // The System: three glass notes and a held shimmer until he touches it.
-  for (const [i, f] of [1174.7, 1568, 2349.3].entries()) {
-    const at = CUES.system + i * 0.09;
-    chain(
-      tone("sine", f, at, at + 1.6),
-      envelope([
-        [0, 0],
-        [at, 0],
-        [at + 0.01, 0.12],
-        [at + 0.25, 0.04],
-        [at + 1.5, 0],
-      ]),
-    );
+  /* ---- The System ---------------------------------------------------- */
+  // A rubbed glass: slow attack, partials slightly out of tune.
+  const glass = (at, f, level, length) => {
+    for (const [ratio, gain] of [
+      [1, 1],
+      [2.003, 0.35],
+      [2.76, 0.22],
+      [5.4, 0.08],
+    ])
+      send(
+        chain(
+          tone("sine", f * ratio, at, at + length),
+          envelope([
+            [at, 0],
+            [at + 0.02, level * gain],
+            [at + length * 0.3, level * gain * 0.35],
+            [at + length, 0],
+          ]),
+        ),
+        master,
+        space,
+      );
+  };
+  const appear = (at, notes, level) => {
+    thump(at, 60, 38, 0.9, 0.35);
+    notes.forEach((f, i) => glass(at + i * 0.1, f, level, 2.4));
+  };
+  appear(CUES.system, [587.3, 880, 1318.5], 0.11);
+  appear(CUES.profile, [659.3, 987.8], 0.08);
+  glass(CUES.touch, 1760, 0.09, 1.6);
+  appear(CUES.quest, [440, 554.4, 830.6], 0.12);
+  const hum = (from, to, level) => {
+    for (const f of [146.8, 220.3, 293.2])
+      send(
+        chain(
+          tone("sine", f, from, to),
+          envelope([
+            [from, 0],
+            [from + 0.8, level],
+            [to - 0.25, level],
+            [to, 0],
+          ]),
+        ),
+        master,
+        space,
+      );
+  };
+  hum(CUES.system, 24, 0.012);
+  hum(CUES.quest, CUES.knock + 0.15, 0.016);
+  // Eyes shut: the world goes, the System stays.
+  hum(CUES.shut + 0.2, CUES.shut + 1.5, 0.045);
+  // The countdown: one dry tick a second.
+  for (let i = 1; i < 7; i++) {
+    click(CUES.quest + 0.9 + i, 0.1, [master, space]);
+    glass(CUES.quest + 0.9 + i, 2093, 0.012, 0.25);
   }
-  for (const f of [392, 587.3, 589.5])
-    chain(
-      tone("triangle", f, CUES.system, CUES.end),
-      envelope([
-        [0, 0],
-        [CUES.system, 0],
-        [CUES.system + 1, 0.018],
-        [CUES.touch, 0.035],
-        [CUES.end - 0.02, 0.13],
-        [CUES.end, 0],
-      ]),
+
+  /* ---- Doors --------------------------------------------------------- */
+  // Someone's whole weight against a hollow door, in a stairwell.
+  const knock = (at, level) => {
+    thump(at, 88, 41, 0.5, 1.1 * level, [landing, stairs, master]);
+    for (const [f, q, gain] of [
+      [130, 5, 2.2],
+      [245, 8, 1.6],
+      [410, 9, 0.9],
+      [760, 8, 0.4],
+    ])
+      send(
+        chain(
+          air(white, at, at + 0.32),
+          filter("bandpass", f, q),
+          envelope([
+            [at, 0],
+            [at + 0.004, gain * level],
+            [at + 0.06, gain * level * 0.4],
+            [at + 0.3, 0],
+          ]),
+        ),
+        landing,
+        stairs,
+      );
+  };
+  const rattle = (at, count, level) => {
+    for (let i = 0; i < count; i++) {
+      const t = at + 0.03 + i * 0.047 + 0.02 * random();
+      const fade = level * (1 - i / count) ** 1.4;
+      for (const f of [3150, 4720, 6900])
+        send(
+          chain(
+            tone("sine", f * (1 + 0.08 * random()), t, t + 0.09),
+            envelope([
+              [t, 0],
+              [t + 0.001, fade * 0.07],
+              [t + 0.08, 0],
+            ]),
+          ),
+          landing,
+          room,
+        );
+    }
+  };
+  // From the bedroom the first one comes through two doors.
+  knock(CUES.knock, 0.7);
+  knock(CUES.knock2 - 0.02, 1.15);
+  rattle(CUES.knock2, 13, 1);
+  // Bedroom door.
+  click(62.55, 0.45);
+  click(62.8, 0.3);
+  creak(62.95, 1.15, 46, 88, 0.12);
+  // The landing: a foot that drags, then stops on the other side.
+  for (const [at, length] of [
+    [67.7, 0.5],
+    [68.75, 0.85],
+  ]) {
+    send(
+      chain(
+        air(pink, at, at + length),
+        filter("bandpass", 800, 0.7),
+        envelope([
+          [at, 0],
+          [at + length * 0.3, 0.42],
+          [at + length * 0.7, 0.25],
+          [at + length, 0],
+        ]),
+      ),
+      landing,
+      stairs,
     );
-  return ctx.startRendering();
+    thump(at + length, 80, 45, 0.25, 0.4, [landing, stairs]);
+  }
+  // Its breath against the wood.
+  for (const at of [70.9, 72.7])
+    cry({
+      at,
+      length: 1.2,
+      pitch: [
+        [0, 52],
+        [0.5, 63],
+        [1, 47],
+      ],
+      vowels: [
+        [330, 430, 4, 1.4],
+        [820, 700, 5, 0.8],
+      ],
+      level: 0.2,
+      rough: 1,
+      output: [landing, stairs],
+    });
+  // The handle: a dry spring, a stop, then all the way down.
+  creak(CUES.handle, 1.5, 24, 41, 0.3, [landing, room]);
+  creak(CUES.handle + 0.1, 1.2, 190, 260, 0.05, [landing, room]);
+  rattle(CUES.handle + 0.1, 5, 0.4);
+  creak(76.4, 0.9, 38, 66, 0.4, [landing, room]);
+  click(77.28, 0.9, [landing, room]);
+
+  /* ---- Black --------------------------------------------------------- */
+  thump(CUES.end, 74, 24, 2.4, 1.2, [master, stairs]);
+  knock(CUES.end + 0.02, 1.1);
+  const result = await ctx.startRendering();
+  // Leave a little headroom, whatever the peaks added up to.
+  const sides = [result.getChannelData(0), result.getChannelData(1)];
+  let peak = 0;
+  for (const side of sides)
+    for (const value of side) peak = Math.max(peak, Math.abs(value));
+  for (const side of sides)
+    for (let i = 0; i < side.length; i++) side[i] *= 0.84 / peak;
+  return result;
+}
+
+/** 0 calm – 1 terror: the pace of his heart. */
+function heartAt(t) {
+  return Math.min(1, Math.max(0.05, samplePov(t).fear));
 }

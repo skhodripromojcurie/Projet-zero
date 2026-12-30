@@ -70,16 +70,20 @@ $("position").addEventListener("input", (event) => {
 
 try {
   const entry = await readCharacterEntry("adam");
-  const character = await loadRiggedCharacter(entry.url, entry);
-  shot = createPovShot(scene, config, character);
+  // Twice the same file: Adam, and the person he sees in the street.
+  const [character, stranger] = await Promise.all([
+    loadRiggedCharacter(entry.url, entry),
+    loadRiggedCharacter(entry.url, entry),
+  ]);
+  shot = createPovShot(scene, config, character, stranger);
   new ResizeObserver(resize).observe(scene);
   resize();
   $("play").disabled = $("position").disabled = false;
   $("status").hidden = true;
   document.body.dataset.ready = "true";
-  // Used by tools/video/filmer-reveil.mjs to export the take image by image.
-  window.essaiReveil = { shot, drawCaptions, renderSoundtrack, DURATION };
+  // Used by tools/video/filmer-episode.mjs to export the take image by image.
+  window.episode = { shot, drawCaptions, renderSoundtrack, DURATION };
 } catch (error) {
   console.error(error);
-  $("status").textContent = `L’essai n’a pas pu démarrer. ${error.message}`;
+  $("status").textContent = `L’épisode n’a pas pu démarrer. ${error.message}`;
 }
