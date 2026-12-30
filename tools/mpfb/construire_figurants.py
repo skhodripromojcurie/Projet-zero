@@ -437,7 +437,18 @@ def dessiner_motif(objet, img, motif, epaule, coude, taille_m):
             return ton, bandes(reperer(p)[sens], pas, largeur, decalage) * force
         return f
 
+    def etiquette(p, rgb):
+        # Badge vierge : ni nom, ni marque.
+        dx, dz = np.abs(p[:, 0] * k - 0.082) - 0.03, np.abs((p[:, 2] - a[2]) * k + 0.13) - 0.016
+        d = np.where(p[:, 1] < 0, np.maximum(dx, dz), 1.0)
+        return [0.78, 0.77, 0.72], pente(-d, -0.0015, 0.0015)
+
+    def boutonnage(p, rgb):
+        haut_ = np.where((p[:, 1] < 0) & ((p[:, 2] - a[2]) * k > -0.13), np.abs(p[:, 0] * k) - 0.016, 1.0)
+        return [0.62, 0.6, 0.52], pente(-haut_, -0.0015, 0.0015) * 0.8
+
     couches = {
+        "badge": [boutonnage, carreaux([0.62, 0.6, 0.52], 0.3, 0.012, 0.05, 0.75, 0), etiquette],
         "carreaux": [
             carreaux([0.3, 0.09, 0.08], 0.085, 0.042, 0, 0.6, 0), carreaux([0.3, 0.09, 0.08], 0.085, 0.042, 0, 0.6, 1),
             carreaux([0.5, 0.46, 0.38], 0.085, 0.004, 0.04, 0.55, 0), carreaux([0.5, 0.46, 0.38], 0.085, 0.004, 0.04, 0.55, 1),

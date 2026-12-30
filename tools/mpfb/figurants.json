@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Personnages de l'épisode 2, construits par tools/mpfb/construire_figurants.py : corps MPFB (CC0), peau, cheveux et vêtements repris du candidat Adam (CC0) et retaillés sur chaque corps.",
+  "description": "Personnages des épisodes 2 et 3, construits par tools/mpfb/construire_figurants.py : corps MPFB (CC0), peau, cheveux et vêtements repris du candidat Adam (CC0) et retaillés sur chaque corps.",
   "personnages": {
     "Voisin": {
       "taille_m": 1.75,
@@ -298,6 +298,59 @@
         "motif": "jean"
       },
       "chaussures": null
+    },
+    "Infecte_Employe": {
+      "taille_m": 1.76,
+      "macros": {
+        "gender": 1.0,
+        "age": 0.7,
+        "muscle": 0.5,
+        "weight": 0.55,
+        "proportions": 0.4,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.1,
+          "caucasian": 0.9,
+          "african": 0.0
+        }
+      },
+      "visage": {
+        "head-oval": 0.4,
+        "lr-cheek-volume": -0.4,
+        "lr-eye-bag": 0.9,
+        "nose-scale-horiz": 0.3,
+        "nose-scale-vert": -0.2,
+        "chin-width": 0.3,
+        "forehead-temple": -0.3
+      },
+      "infecte": 0.9,
+      "peau": {
+        "teinte": [0.6, 0.62, 0.58],
+        "saturation": 0.32,
+        "cernes": 0.95,
+        "barbe": 0
+      },
+      "yeux": "vitreux",
+      "cheveux": {
+        "couleur": [0.75, 0.62, 0.45],
+        "gris": 0.55,
+        "gonfle": 0.99,
+        "desordre": 0.012,
+        "graine": 23
+      },
+      "sourcils": [0.8, 0.72, 0.6],
+      "haut": {
+        "manches": 0.6,
+        "motif": "badge",
+        "couleur": [0.07, 0.17, 0.12]
+      },
+      "bas": {
+        "couleur": [0.1, 0.09, 0.08],
+        "motif": "chine"
+      },
+      "chaussures": [0.03, 0.03, 0.03]
     }
   }
 }

@@ -96,6 +96,17 @@
       "clips": {},
       "morphAliases": {},
       "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "infecte-employe": {
+      "url": "assets/models/Infecte_Employe.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
     }
   }
 }

@@ -412,7 +412,11 @@ function storey(parent, level, look) {
   return root;
 }
 
-export function createLanding(scene, { from = -1, to = 1 } = {}) {
+/**
+ * `street`: the stairwell goes on down to the ground-floor hall, whose end wall
+ * is left open for the way out (see entrance.js).
+ */
+export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   const root = group(scene, "Cage d’escalier");
   const plaster = plasterTexture();
   const granite = graniteTexture();
@@ -486,12 +490,13 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
     [doorX, -0.012, front - 0.05],
     trim,
   );
+  const foot = street ? from * FLOOR + CEILING : low;
   box(
     root,
     "Mur du fond",
-    [0.12, tall, back - front],
-    [right - 0.06, centreY, (front + back) / 2],
-    wall(back - front, tall),
+    [0.12, high - foot, back - front],
+    [right - 0.06, (high + foot) / 2, (front + back) / 2],
+    wall(back - front, high - foot),
   );
 
   // End wall: a window at each half-landing, the only daylight there is.
@@ -637,6 +642,12 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
       mat: "#3d3a4a",
     }),
   };
+  if (street)
+    for (const [number, at, turn] of [
+      ["13", [doorX, -FLOOR, back - 0.03], 0],
+      ["11", [doorX, -FLOOR, front + 0.04], Math.PI],
+    ])
+      flatDoor(root, { number, at, turn, colour: "#5b3c2b", brass });
   // What shows of the neighbour's flat when he opens: a dark entrance.
   const inside = group(root, "Entrée du voisin", [doorX, 0, back + 0.05]);
   box(inside, "Fond", [1.0, 2.2, 0.02], [0, 1.1, 0.9], material("#2b2a28", 1));
@@ -715,6 +726,7 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
   for (const [level, power] of [
     [0, 15],
     [1, 17],
+    ...(street ? [[-1, 15]] : []),
   ]) {
     const y = level * FLOOR - FLOOR / 2 + pane.y + 0.75;
     const light = new THREE.SpotLight("#8fb4e0", power, 12, 0.95, 0.9, 1.25);
@@ -734,5 +746,6 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
   turn.position.set(3.6, 2.6, 9.15);
   root.add(turn);
   dawn.push(turn);
-  return { root, doors, cart, emergency, bounce, dawn, glow, inside };
+  const walls = { wall, floor: look.floor, ceiling: look.ceiling, trim, brass };
+  return { root, doors, cart, walls, emergency, bounce, dawn, glow, inside };
 }
