@@ -4,4 +4,9 @@ import { defineConfig } from "vite";
 // Use the same base in development, preview and production checks.
 export default defineConfig({
   base: "/Projet-zero/",
+  build: {
+    rolldownOptions: {
+      input: ["index.html", "essai-reveil.html"],
+    },
+  },
 });

@@ -1,0 +1,119 @@
+// Filme l'essai « Le réveil par ses yeux » image par image, avec le son.
+//   npm run dev -- --port 5173   puis   node tools/video/filmer-reveil.mjs sortie.mp4
+// Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, en PNG).
+// Le flou de mouvement est réel : plusieurs instants moyennés par image.
+import { mkdir, writeFile, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { chromium } from "@playwright/test";
+
+const output = path.resolve(process.argv[2] ?? "artifacts/essai-reveil.mp4");
+const width = Number(process.env.LARGEUR ?? 720);
+const height = (width * 16) / 9;
+const stills = process.env.INSTANTS?.split(",").map(Number);
+const FPS = 24;
+const url =
+  process.env.ADRESSE ?? "http://127.0.0.1:5173/Projet-zero/essai-reveil.html";
+const launch = () =>
+  chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+const frames = `${output}.images`;
+await rm(frames, { recursive: true, force: true });
+await mkdir(frames, { recursive: true });
+
+async function open(browser) {
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => console.error(error.message));
+  await page.goto(url);
+  await page.waitForSelector("body[data-ready=true]", { timeout: 180000 });
+  await page.evaluate(
+    async ([w, h]) => {
+      const { gazeAt } = await import("/Projet-zero/src/pov/timeline.js");
+      const { shot, drawCaptions } = window.essaiReveil;
+      const scene = document.getElementById("scene");
+      Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
+      await new Promise((done) => setTimeout(done, 300));
+      shot.setSize(w, h);
+      const sum = Object.assign(document.createElement("canvas"), {
+        width: w,
+        height: h,
+      });
+      const text = Object.assign(document.createElement("canvas"), {
+        width: w,
+        height: h,
+      });
+      const ctx = sum.getContext("2d");
+      window.film = async (t, exposure) => {
+        const a = gazeAt(t);
+        const b = gazeAt(t + exposure);
+        const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
+        // Hands move fastest around the scream: never fewer than six there.
+        const least = t > 4.9 && t < 8.4 ? 6 : 2;
+        const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));
+        for (let i = 0; i < n; i++) {
+          shot.render(t + (exposure * i) / n);
+          ctx.globalAlpha = 1 / (i + 1);
+          ctx.drawImage(scene, 0, 0, w, h);
+        }
+        ctx.globalAlpha = 1;
+        drawCaptions(text, t);
+        ctx.drawImage(text, 0, 0);
+        return sum.toDataURL("image/jpeg", 0.95).split(",")[1];
+      };
+    },
+    [width, height],
+  );
+  return page;
+}
+
+const count = stills ? stills.length : 16 * FPS;
+const workers = Math.min(count, Number(process.env.PROCESSUS ?? 3));
+await Promise.all(
+  Array.from({ length: workers }, async (_, worker) => {
+    const browser = await launch();
+    const page = await open(browser);
+    for (let i = worker; i < count; i += workers) {
+      const t = stills ? stills[i] : i / FPS;
+      const image = await page.evaluate(
+        ([at, exposure]) => window.film(at, exposure),
+        [t, 0.55 / FPS],
+      );
+      const name = stills ? t.toFixed(2) : String(i).padStart(4, "0");
+      await writeFile(`${frames}/${name}.jpg`, Buffer.from(image, "base64"));
+    }
+    if (worker === 0 && !stills) {
+      const wav = await page.evaluate(async () => {
+        const sound = await window.essaiReveil.renderSoundtrack();
+        const left = sound.getChannelData(0);
+        const right = sound.getChannelData(1);
+        const pcm = new Int16Array(left.length * 2);
+        for (let i = 0; i < left.length; i++) {
+          pcm[2 * i] = Math.max(-1, Math.min(1, left[i])) * 32767;
+          pcm[2 * i + 1] = Math.max(-1, Math.min(1, right[i])) * 32767;
+        }
+        const blob = new Blob([pcm]);
+        return new Promise((done) => {
+          const reader = new FileReader();
+          reader.onload = () => done(reader.result.split(",")[1]);
+          reader.readAsDataURL(blob);
+        });
+      });
+      await writeFile(`${frames}/son.pcm`, Buffer.from(wav, "base64"));
+    }
+    await browser.close();
+  }),
+);
+if (!stills)
+  execFileSync(
+    "ffmpeg",
+    `-loglevel error -y -framerate ${FPS} -i ${frames}/%04d.jpg -f s16le -ar 44100 -ac 2 -i ${frames}/son.pcm -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest`
+      .split(" ")
+      .concat(output),
+  );
+console.log(stills ? frames : output);
