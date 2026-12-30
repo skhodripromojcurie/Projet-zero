@@ -6,9 +6,11 @@ import { facadeTexture } from "../environments/exterior.js";
 import { box } from "../environments/objects.js";
 import { createStreet, STREET_Y } from "../environments/street.js";
 import { createHallway } from "../environments/hallway.js";
+import { createBelongings } from "../environments/belongings.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
 import { createArms } from "./arms.js";
 import { detailHands } from "./skin.js";
+import { dressStranger } from "./stranger.js";
 import { createPanel } from "./panel.js";
 import { samplePov } from "./timeline.js";
 
@@ -92,6 +94,7 @@ export function createPovShot(canvas, config, character, stranger) {
   const beam = scene.getObjectByName("Faisceau des phares");
   const headlights = scene.getObjectByName("Phare").material;
   const beamPower = beam.intensity;
+  createBelongings(scene);
   const hall = createHallway(scene);
   // The bedroom door gets hinges (on his left) and a handle on both sides.
   const { door } = apartment.objects;
@@ -118,17 +121,9 @@ export function createPovShot(canvas, config, character, stranger) {
       box(hinge, "Moulure", [0.8, h, 0.014], [-0.59, y, z], moulding);
 
   // The other person: same skeleton, kept too dark to be recognised.
+  let dress;
   if (stranger) {
-    stranger.root.traverse((object) => {
-      if (!object.isMesh) return;
-      object.castShadow = true;
-      object.material = [object.material].flat().map((material) => {
-        const cloth = material.clone();
-        cloth.color.multiplyScalar(0.3);
-        return cloth;
-      });
-      if (object.material.length === 1) object.material = object.material[0];
-    });
+    dress = dressStranger(stranger.root);
     scene.add(stranger.root);
   }
   const watcher = createWatcher();
@@ -192,6 +187,7 @@ export function createPovShot(canvas, config, character, stranger) {
           const [x, y, z] = other.position;
           stranger.root.position.set(x, STREET_Y + y, z);
           stranger.root.rotation.y = other.yaw;
+          dress(other.torn, time);
         }
       }
       hinge.rotation.y = s.door;

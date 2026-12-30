@@ -10,6 +10,7 @@ import {
   walkedAt,
   samplePov,
 } from "./timeline.js";
+import { LIMP } from "./passerby.js";
 
 // Real recordings (all CC0, listed in THIRD_PARTY_NOTICES.md) for bodies, doors
 // and voices; synthesis for the System, the drone and the weight of the thuds.
@@ -718,8 +719,15 @@ export async function renderSoundtrack(rate = 44100) {
     },
     outside,
   );
-  play("pas-traine-1", 41.3, { level: 0.9 }, outside);
-  play("pas-traine-2", 43.35, { level: 0.9, length: 1.8 }, outside);
+  // One step and one scrape for each cycle of his walk; the last one dies out.
+  [1.2, 1.3, 1.16, 1.06].forEach((rate, k) =>
+    play(
+      "pas-traine-2",
+      CUES.walker + k * LIMP.period - 0.06,
+      { level: [0.8, 0.9, 0.95, 0.7][k], rate, length: k < 3 ? 1.42 : 0.9 },
+      outside,
+    ),
+  );
   // Hazard relay, just audible at the window.
   for (let k = Math.ceil(32 * 1.35); k / 1.35 < 50; k += 0.5)
     tap(k / 1.35, 0.07, 2600);

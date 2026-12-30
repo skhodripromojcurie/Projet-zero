@@ -55,7 +55,12 @@ Légende du premier post (TikTok puis Instagram) :
   mains, Système, rue, porte). Les pas suivent la distance parcourue.
 - `src/environments/street.js`, `hallway.js` : la rue et le couloir d'entrée, réutilisables.
 - `src/pov/scene.js` : caméra à la place des yeux, paupières, mise au point, lumières.
-  Le passant est le même squelette qu'Adam, assombri.
+- `src/pov/passerby.js` : celui qui fuit et celui qui boite. La jambe valide se pose et
+  ne glisse pas, l'autre racle ; le buste suit avec un temps de retard.
+- `src/pov/stranger.js` : même corps qu'Adam, vêtements déchirés et tachés découpés dans
+  le shader ; le visage reste dans l'ombre (rien de clairement identifiable avant l'épisode 2).
+- `src/environments/car.js`, `belongings.js` : voitures ; bureau, étagère et affiches de la
+  chambre (épisode seulement, le studio A01–A04 garde son décor).
 - `src/pov/sound.js` : vrais enregistrements CC0 (cris, souffle, pas, coups, serrure,
   rue ; sources dans `THIRD_PARTY_NOTICES.md`), sons du Système et nappes synthétisés.
   Rue et palier sont placés dans l'espace et tournent avec le regard (casque conseillé).
@@ -63,7 +68,7 @@ Légende du premier post (TikTok puis Instagram) :
 
 ## Limites
 
-- Rendu proche d'un jeu vidéo : peau et tissus lisses, rue simple.
+- Rendu proche d'un jeu vidéo : peau et tissus encore lisses de près.
 - La voix des pensées est une voix de synthèse ; une vraie voix d'acteur ferait mieux.
 - Son contrôlé par la mesure (niveaux, calage), pas à l'oreille.
 - La page demande le modèle MPFB déclaré dans le manifeste (2,2 Mo, textures allégées par `tools/glb/alleger_textures.py`).

@@ -97,11 +97,11 @@ filtrés, normalisés et réencodés en MP3 à partir des écoutes publiques.
 
 ## Voix des pensées d’Adam (`public/assets/sons/pensee-*.mp3`)
 
-Voix de synthèse Piper `fr_FR-gilles-medium`
-(https://huggingface.co/rhasspy/piper-voices), entraînée sur les lectures LibriVox de
-Gilles G. Le Blanc (jeu CSS10), jeu et modèle de base déclarés **CC0** dans sa fiche. Le
-modèle n’est pas distribué ici : seulement neuf phrases, retravaillées. Aucun clonage
-d’une autre voix.
+Voix de synthèse Qwen3-TTS `Qwen3-TTS-12Hz-1.7B-VoiceDesign`
+(https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), licence **Apache-2.0**
+d’après sa fiche. Le timbre est inventé à partir d’une description écrite (aucun
+enregistrement de référence, aucun clonage d’une vraie voix). Le modèle n’est pas
+distribué ici : seulement neuf phrases, retravaillées.
 
 ## Police des textes de l’épisode
 

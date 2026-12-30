@@ -10,6 +10,7 @@ import {
   shotAt,
   walkedAt,
 } from "../src/pov/timeline.js";
+import { limper } from "../src/pov/passerby.js";
 import { PAGES } from "../src/pov/panel.js";
 
 test("l’épisode est une fonction pure du temps", () => {
@@ -59,6 +60,22 @@ test("les temps forts : cri, coupure, Système, poignée, noir final", () => {
   assert.ok(samplePov(CUES.handle - 0.5).hall.handle < 0.01);
   assert.ok(samplePov(CUES.end - 0.05).hall.handle > 0.7);
   assert.equal(samplePov(CUES.end).lids, 1);
+});
+
+test("la silhouette boite sans glisser, puis s’arrête", () => {
+  const at = (t) => limper(t, { halt: 4.5, stare: 5.9 });
+  for (let t = 0; t < 7; t += 1 / 24) {
+    const step = at(t + 1 / 24).travelled - at(t).travelled;
+    assert.ok(step > -1e-9 && step < 0.09, `avance régulière à ${t}`);
+  }
+  assert.ok(at(7).travelled - at(6.5).travelled < 0.01);
+  // The planted leg: hip ahead of ankle grows exactly as the body advances.
+  const ankle = ({ pose, travelled }) => {
+    const thigh = -pose.joints.thighL[0];
+    const knee = pose.joints.shinL[0];
+    return travelled + 0.43 * Math.sin(thigh) + 0.42 * Math.sin(thigh - knee);
+  };
+  assert.ok(Math.abs(ankle(at(0.7)) - ankle(at(0.3))) < 0.02);
 });
 
 test("les phares se rallument sur une rue vide", () => {

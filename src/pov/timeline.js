@@ -1,4 +1,5 @@
 import { sampleA01 } from "../animations/a01.js";
+import { limper, runner } from "./passerby.js";
 import { createPose } from "../animations/humanoid.js";
 import {
   clamp,
@@ -56,63 +57,63 @@ export const CAPTIONS = [
     start: 3.1,
     end: 5.1,
     voice: "pensee-1",
-    said: 1.67,
+    said: 1.7,
     text: ["Je me réveille", "chez moi."],
   },
   {
     start: 8.05,
     end: 10.15,
     voice: "pensee-2",
-    said: 1.79,
+    said: 1.5,
     text: ["Quelqu’un a crié", "dehors."],
   },
   {
     start: 17.6,
     end: 20.0,
     voice: "pensee-3",
-    said: 1.92,
+    said: 1.63,
     text: ["J’ai trop joué", "hier soir."],
   },
   {
     start: 21.9,
     end: 23.8,
     voice: "pensee-4",
-    said: 1.25,
+    said: 1.15,
     text: ["Même", "les yeux fermés."],
   },
   {
     start: 33.2,
     end: 35.5,
     voice: "pensee-5",
-    said: 1.7,
+    said: 1.45,
     text: ["Toute la rue", "est dans le noir."],
   },
   {
     start: 44.7,
     end: 46.4,
     voice: "pensee-6",
-    said: 0.79,
+    said: 0.69,
     text: ["Il est blessé ?"],
   },
   {
     start: 54.9,
     end: 56.8,
     voice: "pensee-7",
-    said: 1.39,
+    said: 1.05,
     text: ["Soixante-douze", "heures…"],
   },
   {
     start: 56.9,
     end: 58.4,
     voice: "pensee-8",
-    said: 0.58,
+    said: 0.51,
     text: ["De quoi ?"],
   },
   {
     start: 70.2,
     end: 72.2,
     voice: "pensee-9",
-    said: 1.17,
+    said: 0.89,
     text: ["Je n’attends", "personne."],
   },
 ];
@@ -337,71 +338,17 @@ function standing(t, breath) {
 
 /** The person in the street: someone running, then someone who should not. */
 function passerby(t) {
-  const pose = createPose();
-  const j = pose.joints;
-  if (t > CUES.runner && t < CUES.runner + 4.4) {
-    const s = t - CUES.runner;
-    const phase = s * 9.2;
-    for (const [side, sign] of [
-      ["L", 1],
-      ["R", -1],
-    ]) {
-      const swing = sign * Math.sin(phase);
-      j[`thigh${side}`][0] = -0.15 - 0.75 * swing;
-      j[`shin${side}`][0] = 0.35 + 0.85 * Math.max(0, sign * Math.cos(phase));
-      j[`upperArm${side}`][0] = 0.75 * swing;
-      j[`forearm${side}`][0] = -1.45;
-    }
-    j.hips[0] = 0.16;
-    j.head[1] = 0.7 * pulse(t, CUES.runner + 1.2, 0.3, 0.6);
-    return {
-      pose,
-      position: [
-        -7.0 - 0.1 * s,
-        0.05 * Math.abs(Math.sin(phase)),
-        9.5 - 5.2 * s,
-      ],
-      yaw: Math.PI,
-    };
-  }
+  if (t > CUES.runner && t < CUES.runner + 4.4) return runner(t - CUES.runner);
   if (t < CUES.walker || t > CUES.dark + 0.25) return null;
-  // One leg drags; the weight falls on the other, every time.
-  const s = Math.min(t, 45.1) - CUES.walker;
-  const phase = s * 3.1;
-  const gait = 1 - smooth(44.4, 45.1, t);
-  const limp = Math.max(0, Math.sin(phase));
-  j.thighL[0] = -0.34 * Math.sin(phase) * gait;
-  j.shinL[0] = 0.3 * Math.max(0, Math.cos(phase)) * gait;
-  j.thighR[0] = 0.22 * gait + 0.1;
-  j.shinR[0] = 0.12;
-  j.footR[1] = -0.6;
-  j.hips[2] = 0.1 + 0.09 * limp * gait;
-  j.spine[0] = 0.2;
-  j.spine[2] = -0.12;
-  j.chest[0] = 0.12;
-  j.chest[1] = 0.12;
-  j.upperArmL[2] = 0.16;
-  j.upperArmL[0] = -0.1 + 0.1 * noise(t * 2, 81);
-  j.upperArmR[0] = -0.34;
-  j.upperArmR[2] = -0.1;
-  j.forearmR[0] = -0.75;
-  j.handR[0] = 0.7;
-  const twitch = noise(t * 9, 83) * smooth(45, 45.4, t) * 0.09;
-  const stare = smoother(CUES.stare, CUES.stare + 0.55, t);
-  // Head hanging on one side, then lifted straight at the window.
-  j.neck[0] = mix(0.35, -0.45, stare);
-  j.head[0] = mix(0.25, -0.5, stare);
-  j.head[2] = 0.5 - 0.12 * stare + twitch;
-  j.neck[1] = 0.5 * stare;
-  j.head[1] = 0.6 * stare;
+  const { pose, travelled, drop } = limper(t - CUES.walker, {
+    halt: 4.5,
+    stare: CUES.stare - CUES.walker,
+  });
   return {
     pose,
-    position: [
-      -8.5 + 0.12 * Math.sin(phase * 0.5),
-      -0.02,
-      6.3 - 0.85 * (s - 0.12 * Math.sin(phase * 2)),
-    ],
-    yaw: Math.PI - 0.25,
+    torn: true,
+    position: [-8.5 + 0.1 * travelled * 0.25, -drop, 5.9 - travelled],
+    yaw: Math.PI - 0.12,
   };
 }
 
