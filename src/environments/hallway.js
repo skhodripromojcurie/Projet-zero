@@ -7,6 +7,7 @@ import { parquetTexture } from "./details.js";
 export const FRONT_DOOR_Z = 7.3;
 const LEFT = 0.28;
 const RIGHT = 1.68;
+export const CHAIN = 0.24;
 
 function woodTexture() {
   return canvasTexture(256, 512, (ctx, w, h) => {
@@ -154,8 +155,11 @@ export function createHallway(scene) {
   box(hall, "Linteau d’entrée", [leaf, 0.5, 0.18], [centre, 2.35, wall], paint);
   const door = group(hall, "Porte d’entrée", [centre, 0, FRONT_DOOR_Z]);
   const wood = material("#ffffff", 0.55, { map: woodTexture() });
+  // The leaf turns about its right edge; the frame and the chain plate stay.
+  const swing = group(door, "Battant mobile", [-leaf / 2, 0, 0]);
+  const panel = group(swing, "Battant", [leaf / 2, 0, 0]);
   box(
-    door,
+    panel,
     "Battant palier",
     [leaf - 0.012, 2.06, 0.06],
     [0, 1.055, 0.03],
@@ -165,7 +169,7 @@ export function createHallway(scene) {
     [0.55, 0.72],
     [1.55, 0.72],
   ])
-    box(door, "Panneau", [0.62, h, 0.02], [0, y, -0.008], wood);
+    box(panel, "Panneau", [0.62, h, 0.02], [0, y, -0.008], wood);
   for (const sx of [-1, 1])
     box(
       door,
@@ -176,7 +180,7 @@ export function createHallway(scene) {
     );
   box(door, "Huisserie haute", [leaf + 0.1, 0.06, 0.1], [0, 2.12, 0], trim);
   // He faces +z: his left is +x. The handle is on his left, hinges right.
-  const plate = group(door, "Serrure", [0.36, 1.02, -0.012]);
+  const plate = group(panel, "Serrure", [0.36, 1.02, -0.012]);
   box(plate, "Plaque", [0.05, 0.24, 0.012], [0, 0, -0.004], steel);
   const lock = new THREE.Mesh(
     new THREE.CylinderGeometry(0.016, 0.016, 0.03, 18),
@@ -204,7 +208,8 @@ export function createHallway(scene) {
   handle.add(lever);
   // Safety chain, slack between the leaf and the frame.
   const chain = group(door, "Chaîne de sûreté", [0.36, 1.36, -0.03]);
-  box(chain, "Glissière", [0.12, 0.028, 0.014], [-0.06, 0, 0.012], steel);
+  const slide = group(panel, "Glissière", [0.36, 1.36, -0.03]);
+  box(slide, "Rail", [0.12, 0.028, 0.014], [-0.06, 0, 0.012], steel);
   box(chain, "Platine", [0.03, 0.06, 0.014], [0.122, 0, -0.03], steel);
   const links = [];
   const ring = new THREE.TorusGeometry(0.0085, 0.0024, 6, 12);
@@ -221,12 +226,12 @@ export function createHallway(scene) {
   );
   brass.name = "Judas";
   brass.position.set(0, 1.52, -0.02);
-  door.add(brass);
+  panel.add(brass);
   const lens = new THREE.MeshBasicMaterial({ color: "#d8ffe4", fog: false });
   const eye = new THREE.Mesh(new THREE.CircleGeometry(0.0115, 20), lens);
   eye.rotation.y = Math.PI;
   eye.position.set(0, 1.52, -0.021);
-  door.add(eye);
+  panel.add(eye);
 
   // Landing side: a strip of light under the leaf, cut by two feet.
   const strip = new THREE.MeshBasicMaterial({ color: "#c9f5d6", fog: false });
@@ -262,9 +267,31 @@ export function createHallway(scene) {
   );
   shoes[1].rotation.y = -0.35;
 
+  const tip = new THREE.Vector3();
+  /**
+   * The chain from its plate on the frame to `end` (chain frame): straight when
+   * it is pulled, a curve of constant length when it is not.
+   */
+  const hang = (end, time, rattle) => {
+    const from = tip.set(0.115, 0, -0.012);
+    const apart = from.distanceTo(end);
+    const sag = 0.5 * Math.sqrt(Math.max(0, CHAIN ** 2 - apart ** 2));
+    links.forEach((link, i) => {
+      const u = 1 - i / (links.length - 1);
+      const low = 4 * u * (1 - u) * sag;
+      link.position.lerpVectors(from, end, u);
+      link.position.y -= low;
+      link.position.x += 0.006 * rattle * Math.sin(time * 71 + i * 1.3);
+      link.position.y += 0.008 * rattle * Math.sin(time * 83 + i);
+      link.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, (u - 0.5) * 6 * sag);
+    });
+  };
+
   return {
     root: hall,
     centre,
+    door: { swing, slide, chain, handle, lens, strip: glow, shoes, lamp },
+    hang,
     /** presence 0–1: someone at the door; feet: sideways drift; turn: handle. */
     update({ time, on, presence, feet, handle: turn, shock }) {
       hall.visible = on;
