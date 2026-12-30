@@ -2,6 +2,7 @@ import { seeded } from "../characters/adam-parts.js";
 import { publicAssetUrl } from "../assets/paths.js";
 import { noise } from "../animations/curves.js";
 import {
+  CAPTIONS,
   CUES,
   DURATION,
   STRIDE,
@@ -37,6 +38,7 @@ const SAMPLES = [
   "ville",
   "couloir",
   "coupure",
+  ...CAPTIONS.map(({ voice }) => voice),
 ];
 const WINDOW = [-1, 0.1];
 const FRONT_DOOR = [0.05, 1];
@@ -66,7 +68,15 @@ export async function renderSoundtrack(rate = 44100) {
   const clean = ctx.createBiquadFilter();
   clean.type = "highpass";
   clean.frequency.value = 28;
+  // Everything steps back a little while he thinks.
+  const world = ctx.createGain();
+  world.gain.setValueAtTime(1, 0);
+  for (const { start, said } of CAPTIONS) {
+    world.gain.setTargetAtTime(0.5, start - 0.12, 0.05);
+    world.gain.setTargetAtTime(1, start + said, 0.12);
+  }
   master
+    .connect(world)
     .connect(glue)
     .connect(warmth)
     .connect(clean)
@@ -123,6 +133,9 @@ export async function renderSoundtrack(rate = 44100) {
   const stairs = bus(reverb(3.2, 2.2, 0.3, 0.02), 0.9);
   const space = bus(reverb(4, 1.8, 0.6), 0.55);
 
+  const thought = ctx.createGain();
+  thought.gain.value = 0.16;
+  thought.connect(reverb(1.6, 2.5, 0.5, 0.01)).connect(glue);
   const envelope = (points) => {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, 0);
@@ -325,7 +338,8 @@ export async function renderSoundtrack(rate = 44100) {
       ),
       master,
     );
-  // A drone that only grows: two close low notes, and one that never resolves.
+  // No music: a low growl, barely there at the window, that climbs to the handle.
+  // Two close notes, and one that never resolves.
   for (const [f, level] of [
     [41.2, 0.2],
     [41.9, 0.18],
@@ -334,18 +348,17 @@ export async function renderSoundtrack(rate = 44100) {
   ])
     send(
       chain(
-        tone("sawtooth", f, 40, CUES.end),
+        tone("sawtooth", f, 24, CUES.end),
         filter("lowpass", 190, 1.2),
         envelope([
-          [40, 0],
-          [46, level * 0.35],
-          [48.2, level * 0.8],
-          [51, level * 0.2],
-          [58.5, level * 0.2],
-          [66, level * 0.45],
-          [71.5, level * 0.4],
-          [CUES.handle, level * 0.55],
-          [CUES.end - 0.02, level * 1.7],
+          [24, 0],
+          [41, level * 0.12],
+          [48.2, level * 0.5],
+          [51, level * 0.18],
+          [58.5, level * 0.26],
+          [67.5, level * 0.42],
+          [CUES.handle, level * 0.7],
+          [CUES.end - 0.02, level * 1.8],
           [CUES.end, 0],
         ]),
       ),
@@ -591,6 +604,8 @@ export async function renderSoundtrack(rate = 44100) {
     });
     send(out, ...output);
   };
+  // The very first sound: the scream that wakes him, close, through his sleep.
+  play("cri", 0, { level: 1.9, offset: 0.12, length: 3.2 }, outside, space);
   // 06:42. A man, then not quite: the same voice falls an octave lower.
   play("cri", CUES.scream - 0.1, { level: 1.5, length: 3.4 }, outside);
   play(
@@ -741,6 +756,7 @@ export async function renderSoundtrack(rate = 44100) {
   };
   for (const at of [CUES.blackout - 0.42, CUES.blackout - 0.16, CUES.blackout])
     click(at, 0.5);
+  thump(0.02, 70, 30, 1.2, 0.8, [master, space]);
   play("coupure", CUES.blackout, { level: 0.6 }, master, room);
   thump(CUES.blackout, 105, 27, 1.5, 0.9);
   click(CUES.dark, 0.3, [outside]);
@@ -892,6 +908,9 @@ export async function renderSoundtrack(rate = 44100) {
   rattle(CUES.handle + 0.1, 5, 0.4);
   play("poignee", 76.35, { level: 1.4, rate: 0.85 }, landing, room);
   creak(76.4, 0.9, 38, 66, 0.16, [landing, room]);
+  // His thoughts: close, dry, a trace of space so they are not spoken aloud.
+  for (const { start, voice } of CAPTIONS)
+    play(voice, start, { level: 1.25 }, glue, thought);
   /* ---- Black --------------------------------------------------------- */
   thump(CUES.end, 74, 24, 2.4, 1.2, [master, stairs]);
   knock(CUES.end + 0.02, 1.1, "coup-2");

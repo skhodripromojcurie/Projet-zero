@@ -27,10 +27,20 @@ d'Adam que ses mains et ses bras. Le studio et ses plans A01 à A04 ne changent 
 Le découpage suit la bible enrichie (80 s, niveau 1, aucune classe, quête unique,
 aucun zombie identifiable, seuils d'XP jamais affichés). Restent **à valider** :
 
-- les huit pensées d'Adam à l'écran (`CAPTIONS` dans `src/pov/timeline.js`) ;
+- le texte des pensées d'Adam (`CAPTIONS` dans `src/pov/timeline.js`) ;
 - les textes du Système (`PAGES` dans `src/pov/panel.js`) ;
 - la coupure de courant, la voiture arrêtée et les phares qui s'éteignent ;
 - la silhouette dans la fenêtre éclairée d'en face, à 9 s.
+
+## Choix validés, modèle pour les épisodes suivants
+
+- 80 s, vertical, pour TikTok puis Instagram.
+- Ouverture immédiate sur le cri, avec l'heure à l'écran dès la première image.
+- Pensées dites d'une voix basse et posée **et** écrites, mot par mot, en blanc, sans
+  effet : seul le Système brille.
+- Pas de musique : bruitages, silence, et un grondement grave qui monte jusqu'à la fin.
+- Fin coupée net, puis « Épisode 2 » seul sur le noir. L'appel à s'abonner va dans la légende.
+- Adam a 29 ans.
 
 ## Fonctionnement
 
@@ -42,11 +52,11 @@ aucun zombie identifiable, seuils d'XP jamais affichés). Restent **à valider**
 - `src/pov/sound.js` : vrais enregistrements CC0 (cris, souffle, pas, coups, serrure,
   rue ; sources dans `THIRD_PARTY_NOTICES.md`), sons du Système et nappes synthétisés.
   Rue et palier sont placés dans l'espace et tournent avec le regard (casque conseillé).
-- `filmer-episode.mjs` : flou de mouvement obtenu en moyennant plusieurs instants.
+- `filmer-episode.mjs` : `REPRISE=1` ne refait que les textes et le son ; flou de mouvement obtenu en moyennant plusieurs instants.
 
 ## Limites
 
 - Rendu proche d'un jeu vidéo : peau et tissus lisses, rue simple.
-- Aucune réplique parlée : les pensées d'Adam sont écrites.
+- La voix des pensées est une voix de synthèse ; une vraie voix d'acteur ferait mieux.
 - Son contrôlé par la mesure (niveaux, calage), pas à l'oreille.
 - La page demande le modèle MPFB déclaré dans le manifeste (11 Mo à charger).

@@ -94,3 +94,15 @@ filtrés, normalisés et réencodés en MP3 à partir des écoutes publiques.
 | ville                      | https://freesound.org/s/792502/ | hz37           |
 | couloir                    | https://freesound.org/s/801116/ | 9voltplasma    |
 | coupure                    | https://freesound.org/s/886835/ | Qvantor        |
+
+## Voix des pensées d’Adam (`public/assets/sons/pensee-*.mp3`)
+
+Voix de synthèse Piper `fr_FR-gilles-medium`
+(https://huggingface.co/rhasspy/piper-voices), entraînée sur les lectures LibriVox de
+Gilles G. Le Blanc (jeu CSS10), jeu et modèle de base déclarés **CC0** dans sa fiche. Le
+modèle n’est pas distribué ici : seulement neuf phrases, retravaillées. Aucun clonage
+d’une autre voix.
+
+## Police des textes de l’épisode
+
+Montserrat (paquet npm `@fontsource/montserrat`), licence **SIL OFL 1.1**.

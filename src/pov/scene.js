@@ -8,6 +8,7 @@ import { createStreet, STREET_Y } from "../environments/street.js";
 import { createHallway } from "../environments/hallway.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
 import { createArms } from "./arms.js";
+import { detailHands } from "./skin.js";
 import { createPanel } from "./panel.js";
 import { samplePov } from "./timeline.js";
 
@@ -134,6 +135,7 @@ export function createPovShot(canvas, config, character, stranger) {
   scene.add(watcher);
   const shade = apartment.lamp.parent.getObjectByName("Table de chevet");
   scene.add(character.root);
+  detailHands(character.root);
   const arms = createArms(character.root);
   // Seen from inside: his own head is folded away, or it would hide the view.
   const skull = character.root.getObjectByName("head");

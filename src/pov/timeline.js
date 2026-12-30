@@ -50,15 +50,71 @@ export const SHOTS = [
 ];
 export const shotAt = (t) => SHOTS.findLast(({ start }) => t >= start);
 
+// `voice` is the recording, `said` the seconds it takes: words follow it.
 export const CAPTIONS = [
-  { start: 3.0, end: 5.1, text: ["Je me réveille chez moi."] },
-  { start: 8.2, end: 10.05, text: ["Quelqu’un a crié dehors."] },
-  { start: 17.7, end: 19.8, text: ["J’ai trop joué hier soir."] },
-  { start: 21.9, end: 23.8, text: ["Même les yeux fermés."] },
-  { start: 33.2, end: 35.3, text: ["Toute la rue est dans le noir."] },
-  { start: 44.7, end: 46.6, text: ["Il est blessé ?"] },
-  { start: 55.9, end: 58.2, text: ["Soixante-douze heures…", "de quoi ?"] },
-  { start: 70.2, end: 72.2, text: ["Je n’attends personne."] },
+  {
+    start: 3.1,
+    end: 5.1,
+    voice: "pensee-1",
+    said: 1.67,
+    text: ["Je me réveille", "chez moi."],
+  },
+  {
+    start: 8.05,
+    end: 10.15,
+    voice: "pensee-2",
+    said: 1.79,
+    text: ["Quelqu’un a crié", "dehors."],
+  },
+  {
+    start: 17.6,
+    end: 20.0,
+    voice: "pensee-3",
+    said: 1.92,
+    text: ["J’ai trop joué", "hier soir."],
+  },
+  {
+    start: 21.9,
+    end: 23.8,
+    voice: "pensee-4",
+    said: 1.25,
+    text: ["Même", "les yeux fermés."],
+  },
+  {
+    start: 33.2,
+    end: 35.5,
+    voice: "pensee-5",
+    said: 1.7,
+    text: ["Toute la rue", "est dans le noir."],
+  },
+  {
+    start: 44.7,
+    end: 46.4,
+    voice: "pensee-6",
+    said: 0.79,
+    text: ["Il est blessé ?"],
+  },
+  {
+    start: 54.9,
+    end: 56.8,
+    voice: "pensee-7",
+    said: 1.39,
+    text: ["Soixante-douze", "heures…"],
+  },
+  {
+    start: 56.9,
+    end: 58.4,
+    voice: "pensee-8",
+    said: 0.58,
+    text: ["De quoi ?"],
+  },
+  {
+    start: 70.2,
+    end: 72.2,
+    voice: "pensee-9",
+    said: 1.17,
+    text: ["Je n’attends", "personne."],
+  },
 ];
 
 // What the System shows, and when. Texts are in panel.js.
@@ -682,13 +738,26 @@ function mixTurn(turn, side) {
   return [side * Math.sin(a), 0.25 * Math.cos(a), -Math.cos(a)];
 }
 
+/** The thought on screen at t, each word with the moment it is heard. */
 export function captionAt(t) {
-  for (const { start, end, text } of CAPTIONS)
-    if (t > start && t < end)
-      return {
-        text,
-        opacity:
-          smooth(start, start + 0.35, t) * (1 - smooth(end - 0.35, end, t)),
-      };
-  return null;
+  const caption = CAPTIONS.find(
+    ({ start, end }) => t > start - 0.05 && t < end,
+  );
+  if (!caption) return null;
+  const { start, end, text, said } = caption;
+  // No-break space: « ? » never stands alone.
+  const lines = text.map((line) => line.replace(/ \?/, "\u00a0?").split(" "));
+  const weight = (word) => word.length + 1.5;
+  const total = lines.flat().reduce((sum, word) => sum + weight(word), 0);
+  let at = start;
+  return {
+    opacity: 1 - smooth(end - 0.2, end, t),
+    lines: lines.map((words) =>
+      words.map((word) => {
+        const length = (said * weight(word)) / total;
+        at += length;
+        return { text: word, start: at - length, end: at };
+      }),
+    ),
+  };
 }

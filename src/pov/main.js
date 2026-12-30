@@ -2,7 +2,7 @@ import { DEFAULT_CONFIG } from "../scenes/config.js";
 import { readCharacterEntry } from "../characters/registry.js";
 import { loadRiggedCharacter } from "../characters/gltf.js";
 import { createPovShot } from "./scene.js";
-import { drawCaptions } from "./captions.js";
+import { CAPTION_FONT, drawCaptions } from "./captions.js";
 import { renderSoundtrack } from "./sound.js";
 import { DURATION } from "./timeline.js";
 
@@ -69,6 +69,8 @@ $("position").addEventListener("input", (event) => {
 });
 
 try {
+  // A canvas does not wait for a web font by itself.
+  await document.fonts.load(`800 40px ${CAPTION_FONT}`, "É’éÀ?…");
   const entry = await readCharacterEntry("adam");
   // Twice the same file: Adam, and the person he sees in the street.
   const [character, stranger] = await Promise.all([

@@ -1,30 +1,72 @@
 import { smooth } from "../animations/curves.js";
 import { CUES, DURATION, captionAt } from "./timeline.js";
 
-/** Few words, one sentence at a time, then the title of the episode. */
+export const CAPTION_FONT = "Montserrat";
+const LINE = 0.041;
+
+/**
+ * Written for a phone: one word at a time with the voice, plain and white, so
+ * that the System stays the only thing that glows. Kept clear of the bands
+ * covered by TikTok and Instagram (bottom fifth, right edge).
+ */
 export function drawCaptions(canvas, time) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
-  ctx.textAlign = "center";
-  const write = (text, y, size, opacity, spacing = 0) => {
-    ctx.font = `${size * w}px "Iowan Old Style", Georgia, "Liberation Serif", serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.lineJoin = "round";
+  const type = (size, spacing = 0) => {
+    ctx.font = `800 ${size * w}px ${CAPTION_FONT}, Arial, sans-serif`;
     ctx.letterSpacing = `${spacing * w}px`;
-    ctx.shadowColor = "rgba(0,0,0,0.85)";
-    ctx.shadowBlur = w * 0.02;
-    ctx.fillStyle = `rgba(244,244,240,${opacity})`;
-    ctx.fillText(text, w / 2, y * h);
   };
+  const write = (text, x, y, colour, opacity, size) => {
+    ctx.globalAlpha = opacity;
+    ctx.shadowColor = "rgba(0,0,0,0.7)";
+    ctx.shadowBlur = w * 0.025;
+    ctx.strokeStyle = "rgba(4,8,14,0.75)";
+    ctx.lineWidth = size * w * 0.09;
+    ctx.strokeText(text, x, y);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = colour;
+    ctx.fillText(text, x, y);
+    ctx.globalAlpha = 1;
+  };
+  const centred = (text, y, size, opacity, spacing) => {
+    type(size, spacing);
+    const x = (w - ctx.measureText(text).width + spacing * w) / 2;
+    write(text, x, y * h, "#f4f4f0", opacity, size * 0.5);
+  };
+
   const caption = captionAt(time);
-  caption?.text.forEach((line, i) =>
-    write(line, 0.77 + i * 0.035, 0.05, caption.opacity),
-  );
-  const start = CUES.end + 0.25;
-  const opacity =
-    smooth(start, start + 0.4, time) *
-    (1 - smooth(DURATION - 0.3, DURATION, time));
-  if (opacity > 0) {
-    write("PROJET ZÉRO", 0.49, 0.075, opacity, 0.014);
-    write("L’ÉVEIL", 0.535, 0.034, opacity * 0.75, 0.016);
+  if (caption) {
+    const size = 0.064;
+    type(size);
+    const gap = ctx.measureText(" ").width;
+    caption.lines.forEach((words, row) => {
+      const widths = words.map((word) => ctx.measureText(word.text).width);
+      let x =
+        (w - widths.reduce((a, b) => a + b, 0) - gap * (words.length - 1)) / 2;
+      const y = (0.72 + (row - (caption.lines.length - 1) / 2) * LINE) * h;
+      words.forEach((word, i) => {
+        const shown = smooth(word.start - 0.06, word.start + 0.1, time);
+        if (shown > 0)
+          write(word.text, x, y, "#ffffff", shown * caption.opacity, size);
+        x += widths[i] + gap;
+      });
+    });
   }
+
+  // The first image is already a promise: the hour, over the scream.
+  const hour = 1 - smooth(1.8, 2.15, time);
+  if (hour > 0) {
+    centred("06 H 42", 0.43, 0.13, hour, 0.006);
+    centred("PROJET ZÉRO · ÉPISODE 1", 0.465, 0.032, hour * 0.8, 0.006);
+  }
+  // Cut to black, nothing, then two words.
+  const start = CUES.end + 1;
+  const opacity =
+    smooth(start, start + 0.3, time) *
+    (1 - smooth(DURATION - 0.2, DURATION, time));
+  if (opacity > 0) centred("ÉPISODE 2", 0.5, 0.042, opacity * 0.9, 0.014);
 }

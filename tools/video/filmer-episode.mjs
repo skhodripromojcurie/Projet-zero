@@ -1,7 +1,10 @@
 // Filme l'épisode 1 image par image, avec le son.
 //   npm run dev -- --port 5173   puis   node tools/video/filmer-episode.mjs sortie.mp4
-// Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, en PNG).
+// Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, texte à part en PNG).
+// Les images sont filmées sans texte, puis les textes posés par-dessus :
+// REPRISE=1 garde les images déjà filmées (seuls les textes et le son changent).
 // Le flou de mouvement est réel : plusieurs instants moyennés par image.
+import { existsSync } from "node:fs";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -25,7 +28,8 @@ const launch = () =>
     ],
   });
 const frames = `${output}.images`;
-await rm(frames, { recursive: true, force: true });
+const resume = process.env.REPRISE === "1";
+if (!resume) await rm(frames, { recursive: true, force: true });
 await mkdir(frames, { recursive: true });
 
 async function open(browser) {
@@ -56,13 +60,13 @@ async function open(browser) {
         const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
         // Hands move faster than his gaze here: never fewer than six.
         const fast = [
-          [4.9, 8.4],
+          [2.9, 8.4],
           [31, 33],
           [49, 50.6],
           [61.5, 64],
           [72.2, 75.5],
         ];
-        const least = fast.some(([a, b]) => t > a && t < b) ? 6 : 2;
+        const least = fast.some(([a, b]) => t > a && t < b) ? 9 : 2;
         const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));
         for (let i = 0; i < n; i++) {
           shot.render(t + (exposure * i) / n);
@@ -70,9 +74,11 @@ async function open(browser) {
           ctx.drawImage(scene, 0, 0, w, h);
         }
         ctx.globalAlpha = 1;
-        drawCaptions(text, t);
-        ctx.drawImage(text, 0, 0);
         return sum.toDataURL("image/jpeg", 0.95).split(",")[1];
+      };
+      window.write = (t) => {
+        drawCaptions(text, t);
+        return text.toDataURL("image/png").split(",")[1];
       };
     },
     [width, height],
@@ -88,11 +94,14 @@ await Promise.all(
     const page = await open(browser);
     for (let i = worker; i < count; i += workers) {
       const t = stills ? stills[i] : i / FPS;
+      const name = stills ? t.toFixed(2) : String(i).padStart(4, "0");
+      const caption = await page.evaluate((at) => window.write(at), t);
+      await writeFile(`${frames}/${name}.png`, Buffer.from(caption, "base64"));
+      if (resume && existsSync(`${frames}/${name}.jpg`)) continue;
       const image = await page.evaluate(
         ([at, exposure]) => window.film(at, exposure),
         [t, 0.55 / FPS],
       );
-      const name = stills ? t.toFixed(2) : String(i).padStart(4, "0");
       await writeFile(`${frames}/${name}.jpg`, Buffer.from(image, "base64"));
     }
     if (worker === 0 && !stills) {
@@ -120,7 +129,7 @@ await Promise.all(
 if (!stills)
   execFileSync(
     "ffmpeg",
-    `-loglevel error -y -framerate ${FPS} -i ${frames}/%04d.jpg -f s16le -ar 44100 -ac 2 -i ${frames}/son.pcm -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest`
+    `-loglevel error -y -framerate ${FPS} -i ${frames}/%04d.jpg -framerate ${FPS} -i ${frames}/%04d.png -f s16le -ar 44100 -ac 2 -i ${frames}/son.pcm -filter_complex [0][1]overlay=format=auto -map 2:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest`
       .split(" ")
       .concat(output),
   );
