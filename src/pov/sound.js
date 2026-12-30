@@ -1,4 +1,5 @@
 import { seeded } from "../characters/adam-parts.js";
+import { publicAssetUrl } from "../assets/paths.js";
 import { noise } from "../animations/curves.js";
 import {
   CUES,
@@ -9,8 +10,34 @@ import {
   samplePov,
 } from "./timeline.js";
 
-// Whole soundtrack synthesised offline: no sample, no download, no licence.
+// Real recordings (all CC0, listed in THIRD_PARTY_NOTICES.md) for bodies, doors
+// and voices; synthesis for the System, the drone and the weight of the thuds.
 // Outside sounds are placed in space around Adam: they turn when he turns.
+const SAMPLES = [
+  "cri",
+  "cri-lointain",
+  "souffle",
+  "coup-1",
+  "coup-2",
+  "pas-traine-1",
+  "pas-traine-2",
+  "pas",
+  "course",
+  "serrure",
+  "poignee",
+  "verrou",
+  "chaine",
+  "grincement",
+  "draps",
+  "draps-longs",
+  "chien",
+  "alarme",
+  "rale",
+  "soupir",
+  "ville",
+  "couloir",
+  "coupure",
+];
 const WINDOW = [-1, 0.1];
 const FRONT_DOOR = [0.05, 1];
 
@@ -130,6 +157,43 @@ export async function renderSoundtrack(rate = 44100) {
   const chain = (...nodes) => nodes.reduce((a, b) => (a.connect(b), b));
   const send = (node, ...outputs) => outputs.forEach((o) => node.connect(o));
 
+  const recorded = Object.fromEntries(
+    await Promise.all(
+      SAMPLES.map(async (name) => {
+        const response = await fetch(publicAssetUrl(`assets/sons/${name}.mp3`));
+        if (!response.ok) throw new Error(`Son introuvable : ${name}`);
+        return [name, await ctx.decodeAudioData(await response.arrayBuffer())];
+      }),
+    ),
+  );
+  /** Play part of a recording; `points` shapes its level, seconds from `at`. */
+  const play = (
+    name,
+    at,
+    { level = 1, rate: speed = 1, offset = 0, length, points, tone: node },
+    ...output
+  ) => {
+    const source = ctx.createBufferSource();
+    source.buffer = recorded[name];
+    source.playbackRate.value = speed;
+    const span = length ?? recorded[name].duration / speed;
+    if (span * speed > recorded[name].duration) source.loop = true;
+    source.start(at, offset);
+    source.stop(at + span);
+    const gain = envelope(
+      (
+        points ?? [
+          [0, 1],
+          [span - 0.05, 1],
+          [span, 0],
+        ]
+      ).map(([t, v]) => [at + t, v * level]),
+    );
+    if (node) chain(source, node, gain);
+    else source.connect(gain);
+    send(gain, ...output);
+  };
+
   // A place in the world, heard from where he is looking.
   const placed = ([x, z]) => {
     const node = ctx.createPanner();
@@ -207,6 +271,38 @@ export async function renderSoundtrack(rate = 44100) {
     ),
     outdoors,
   );
+  play(
+    "ville",
+    0,
+    {
+      length: 58,
+      points: [
+        [0, 0],
+        [2, 0.05],
+        [30, 0.06],
+        [34, 0.22],
+        [49, 0.2],
+        [51, 0.06],
+        [58, 0],
+      ],
+    },
+    outside,
+  );
+  play(
+    "couloir",
+    62.8,
+    {
+      length: CUES.end - 62.8,
+      points: [
+        [0, 0],
+        [2, 0.05],
+        [8.5, 0.05],
+        [10, 0.022],
+        [CUES.end - 62.8, 0.03],
+      ],
+    },
+    master,
+  );
   // Mains: a fridge and a transformer, gone with the power cut.
   for (const [f, level] of [
     [50, 0.05],
@@ -262,12 +358,6 @@ export async function renderSoundtrack(rate = 44100) {
   const breaths = [
     [0.5, 1.9, 0.5],
     [2.8, 1.9, 0.5],
-    [5.6, 0.62, 1.5],
-    [6.4, 0.75, 1.3],
-    [7.3, 0.85, 1.1],
-    [8.35, 1, 0.8],
-    [9.6, 0.8, 0.8],
-    [10.55, 0.6, 1],
     [11.6, 1.3, 0.8],
     [13.1, 1.3, 0.6],
     [14.6, 1.5, 0.6],
@@ -287,23 +377,10 @@ export async function renderSoundtrack(rate = 44100) {
     [40.3, 1.6, 0.55],
     [42.4, 1.7, 0.5],
     [44.5, 1.6, 0.5],
-    [47.2, 0.5, 1.5],
-    [49.35, 0.6, 1.5],
-    [50.15, 0.75, 1.2],
     [51.4, 1.1, 0.9],
     [52.9, 1.4, 0.7],
     [54.7, 1.6, 0.65],
     [56.7, 1.5, 0.6],
-    [58.72, 0.45, 1.5],
-    [59.6, 0.8, 1],
-    [60.7, 0.9, 0.9],
-    [61.9, 1.1, 0.75],
-    [63.5, 1.1, 0.7],
-    [65.85, 0.5, 1.3],
-    [66.7, 0.9, 0.9],
-    [67.9, 1, 0.75],
-    [69.4, 1, 0.8],
-    [70.8, 1.0, 0.65],
   ];
   for (const [at, length, force] of breaths) {
     const jitter = 1 + 0.1 * noise(at, 3);
@@ -333,6 +410,33 @@ export async function renderSoundtrack(rate = 44100) {
       );
     }
   }
+  // Frightened, it is a real man's breath; held when the feet stop outside.
+  for (const [at, offset, length, level, slow] of [
+    [5.62, 0.1, 5.6, 0.5, 0.92],
+    [47.35, 2.2, 4.2, 0.45, 0.95],
+    [58.72, 0.6, 5.4, 0.5, 0.95],
+    [65.8, 3.4, 4.2, 0.55, 0.97],
+    [71.1, 1.2, 0.75, 0.4, 0.9],
+    [75.1, 4.2, 2.2, 0.4, 1.05],
+  ])
+    play(
+      "souffle",
+      at,
+      {
+        offset,
+        length,
+        rate: slow,
+        level,
+        points: [
+          [0, 0],
+          [0.06, 1],
+          [length * 0.5, 0.75],
+          [length, 0],
+        ],
+      },
+      master,
+      room,
+    );
   // Cloth and mattress; bare feet on the parquet, one per stride.
   const rustle = (at, length, level, f = 2600) =>
     send(
@@ -351,15 +455,13 @@ export async function renderSoundtrack(rate = 44100) {
       room,
     );
   rustle(2.8, 0.8, 0.03);
-  rustle(5.55, 1.2, 0.12);
-  rustle(6.6, 0.6, 0.05, 1800);
+  play("draps", 5.55, { level: 0.75 }, master, room);
   rustle(12.6, 0.8, 0.03);
-  rustle(24.1, 1.3, 0.13, 2100);
-  rustle(25.6, 0.7, 0.07, 1700);
-  rustle(49.3, 0.5, 0.1);
-  rustle(58.9, 0.4, 0.07);
+  play("draps-longs", 24.1, { level: 0.42, length: 2.4 }, master, room);
+  play("draps", 49.3, { level: 0.35, length: 0.6 }, master, room);
+  play("draps", 58.8, { level: 0.3, length: 0.7 }, master, room);
   rustle(72.4, 1.2, 0.025);
-  rustle(74.75, 0.35, 0.07);
+  play("draps", 74.75, { level: 0.35, length: 0.6 }, master, room);
   const creak = (at, length, f0, f1, level, output = [master, room]) => {
     // Stick and slip: a rough pulse train through a wooden body.
     const saw = tone("sawtooth", f0, at, at + length);
@@ -396,23 +498,17 @@ export async function renderSoundtrack(rate = 44100) {
         heel,
         envelope([
           [t, 0],
-          [t + 0.008, 0.34 * soft],
+          [t + 0.008, 0.2 * soft],
           [t + 0.15, 0],
         ]),
       ),
       master,
       room,
     );
-    send(
-      chain(
-        air(pink, t, t + 0.13),
-        filter("bandpass", 900, 0.8),
-        envelope([
-          [t, 0],
-          [t + 0.012, 0.16 * soft],
-          [t + 0.12, 0],
-        ]),
-      ),
+    play(
+      "pas",
+      t - 0.02,
+      { offset: 0.4 * (step % 6), length: 0.36, level: 0.5 * soft },
       master,
       room,
     );
@@ -495,42 +591,32 @@ export async function renderSoundtrack(rate = 44100) {
     });
     send(out, ...output);
   };
-  const scream = [
-    [780, 980, 5, 1.6],
-    [1250, 1500, 7, 1.3],
-    [2800, 3100, 8, 0.9],
-    [3900, 3700, 9, 0.5],
-  ];
-  // 06:42. Human, then not quite.
-  cry({
-    at: CUES.scream - 0.08,
-    length: 2.1,
-    pitch: [
-      [0, 380],
-      [0.12, 820],
-      [0.45, 900],
-      [0.62, 640],
-      [0.8, 300],
-      [1, 150],
-    ],
-    vowels: scream,
-    level: 1.5,
-    rough: 0.7,
-    output: [outside],
-  });
-  cry({
-    at: 26.9,
-    length: 1.1,
-    pitch: [
-      [0, 420],
-      [0.3, 700],
-      [1, 560],
-    ],
-    vowels: scream,
-    level: 0.35,
-    rough: 0.4,
-    output: [outside],
-  });
+  // 06:42. A man, then not quite: the same voice falls an octave lower.
+  play("cri", CUES.scream - 0.1, { level: 1.5, length: 3.4 }, outside);
+  play(
+    "cri",
+    CUES.scream + 0.75,
+    {
+      rate: 0.52,
+      offset: 0.35,
+      length: 2.6,
+      level: 1.1,
+      points: [
+        [0, 0],
+        [0.7, 1],
+        [1.6, 0.8],
+        [2.6, 0],
+      ],
+    },
+    outside,
+  );
+  play("cri-lointain", 26.9, { level: 0.16, rate: 1.08 }, outside);
+  play(
+    "soupir",
+    CUES.stare + 0.2,
+    { level: 1.1, rate: 0.8, length: 2.6 },
+    outside,
+  );
   // What the silhouette breathes out when it lifts its head.
   cry({
     at: CUES.stare + 0.35,
@@ -545,41 +631,30 @@ export async function renderSoundtrack(rate = 44100) {
       [900, 760, 6, 1.2],
       [2300, 2000, 7, 0.35],
     ],
-    level: 0.75,
+    level: 0.3,
     rough: 1,
     output: [outside],
   });
   // A dog, a car alarm, a siren that gives up.
-  for (const at of [3.4, 3.75, 14.4, 14.75, 15.3, 28.2, 28.5, 29.1])
-    cry({
-      at,
-      length: 0.17,
-      pitch: [
-        [0, 300],
-        [0.3, 430],
-        [1, 210],
+  play("chien", 3.3, { level: 0.14 }, outside);
+  play("chien", 14.2, { level: 0.2, rate: 0.97 }, outside);
+  play("chien", 28.4, { level: 0.24, rate: 1.03 }, outside);
+  play(
+    "alarme",
+    17,
+    {
+      length: 23.2,
+      points: [
+        [0, 0],
+        [3, 0.02],
+        [14, 0.03],
+        [17, 0.08],
+        [22.8, 0.07],
+        [23.2, 0],
       ],
-      vowels: [
-        [620, 520, 4, 1.4],
-        [1300, 1000, 5, 0.9],
-      ],
-      level: 0.16,
-      rough: 0.7,
-      output: [outside],
-    });
-  const alarm = envelope([
-    [17, 0],
-    [19, 0.012],
-    [31, 0.02],
-    [34, 0.045],
-    [39.8, 0.04],
-    [40.2, 0],
-  ]);
-  for (let t = 17; t < 40; t += 0.56) {
-    const beep = tone("square", t % 1.12 < 0.56 ? 880 : 660, t, t + 0.3);
-    chain(beep, filter("lowpass", 1700), alarm);
-  }
-  send(alarm, outside);
+    },
+    outside,
+  );
   const siren = tone("sawtooth", 435, 8.2, 24);
   for (let t = 8.2, high = false; t < 23; t += 0.62, high = !high)
     siren.frequency.setValueAtTime(high ? 580 : 435, t);
@@ -613,27 +688,23 @@ export async function renderSoundtrack(rate = 44100) {
       ),
       outside,
     );
-  for (let k = 0; k < 13; k++)
-    tap(
-      CUES.runner + 0.1 + (k * Math.PI) / 9.2,
-      0.55 * Math.sin((Math.PI * (k + 2)) / 16),
-    );
-  for (const at of [41.4, 43.4]) {
-    tap(at, 0.4, 700);
-    send(
-      chain(
-        air(pink, at + 0.35, at + 1.15),
-        filter("bandpass", 1250, 0.8),
-        envelope([
-          [at + 0.35, 0],
-          [at + 0.5, 0.42],
-          [at + 0.95, 0.24],
-          [at + 1.15, 0],
-        ]),
-      ),
-      outside,
-    );
-  }
+  play(
+    "course",
+    CUES.runner,
+    {
+      length: 4.4,
+      level: 1.5,
+      points: [
+        [0, 0.15],
+        [1.6, 1],
+        [3, 0.7],
+        [4.4, 0],
+      ],
+    },
+    outside,
+  );
+  play("pas-traine-1", 41.3, { level: 0.9 }, outside);
+  play("pas-traine-2", 43.35, { level: 0.9, length: 1.8 }, outside);
   // Hazard relay, just audible at the window.
   for (let k = Math.ceil(32 * 1.35); k / 1.35 < 50; k += 0.5)
     tap(k / 1.35, 0.07, 2600);
@@ -670,6 +741,7 @@ export async function renderSoundtrack(rate = 44100) {
   };
   for (const at of [CUES.blackout - 0.42, CUES.blackout - 0.16, CUES.blackout])
     click(at, 0.5);
+  play("coupure", CUES.blackout, { level: 0.6 }, master, room);
   thump(CUES.blackout, 105, 27, 1.5, 0.9);
   click(CUES.dark, 0.3, [outside]);
   thump(CUES.dark, 70, 30, 1.1, 0.5);
@@ -734,7 +806,8 @@ export async function renderSoundtrack(rate = 44100) {
 
   /* ---- Doors --------------------------------------------------------- */
   // Someone's whole weight against a hollow door, in a stairwell.
-  const knock = (at, level) => {
+  const knock = (at, level, name = "coup-1") => {
+    play(name, at, { level: 1.5 * level }, landing, stairs);
     thump(at, 88, 41, 0.5, 1.1 * level, [landing, stairs, master]);
     for (const [f, q, gain] of [
       [130, 5, 2.2],
@@ -760,7 +833,7 @@ export async function renderSoundtrack(rate = 44100) {
   const rattle = (at, count, level) => {
     for (let i = 0; i < count; i++) {
       const t = at + 0.03 + i * 0.047 + 0.02 * random();
-      const fade = level * (1 - i / count) ** 1.4;
+      const fade = 0.35 * level * (1 - i / count) ** 1.4;
       for (const f of [3150, 4720, 6900])
         send(
           chain(
@@ -778,61 +851,50 @@ export async function renderSoundtrack(rate = 44100) {
   };
   // From the bedroom the first one comes through two doors.
   knock(CUES.knock, 0.7);
-  knock(CUES.knock2 - 0.02, 1.15);
+  knock(CUES.knock2 - 0.02, 1, "coup-2");
+  play("chaine", CUES.knock2 + 0.02, { level: 0.9 }, landing, room);
   rattle(CUES.knock2, 13, 1);
   // Bedroom door.
-  click(62.55, 0.45);
-  click(62.8, 0.3);
-  creak(62.95, 1.15, 46, 88, 0.12);
+  play("verrou", 62.45, { level: 0.7 }, master, room);
+  play("grincement", 62.95, { level: 0.55, length: 1.5 }, master, room);
   // The landing: a foot that drags, then stops on the other side.
-  for (const [at, length] of [
-    [67.7, 0.5],
-    [68.75, 0.85],
-  ]) {
-    send(
-      chain(
-        air(pink, at, at + length),
-        filter("bandpass", 800, 0.7),
-        envelope([
-          [at, 0],
-          [at + length * 0.3, 0.42],
-          [at + length * 0.7, 0.25],
-          [at + length, 0],
-        ]),
-      ),
-      landing,
-      stairs,
-    );
-    thump(at + length, 80, 45, 0.25, 0.4, [landing, stairs]);
-  }
+  play("pas-traine-2", 67.1, { level: 0.55, rate: 0.94 }, landing, stairs);
+  play(
+    "pas-traine-1",
+    68.75,
+    { level: 0.9, rate: 0.92, length: 1.7 },
+    landing,
+    stairs,
+  );
   // Its breath against the wood.
-  for (const at of [70.9, 72.7])
-    cry({
-      at,
-      length: 1.2,
-      pitch: [
-        [0, 52],
-        [0.5, 63],
-        [1, 47],
-      ],
-      vowels: [
-        [330, 430, 4, 1.4],
-        [820, 700, 5, 0.8],
-      ],
+  play(
+    "rale",
+    70.7,
+    {
+      rate: 0.86,
+      length: 6.7,
       level: 0.2,
-      rough: 1,
-      output: [landing, stairs],
-    });
+      points: [
+        [0, 0],
+        [0.8, 0.7],
+        [2.6, 0.5],
+        [5, 0.9],
+        [6.7, 1.5],
+      ],
+      tone: filter("lowpass", 1100),
+    },
+    landing,
+    stairs,
+  );
   // The handle: a dry spring, a stop, then all the way down.
-  creak(CUES.handle, 1.5, 24, 41, 0.3, [landing, room]);
-  creak(CUES.handle + 0.1, 1.2, 190, 260, 0.05, [landing, room]);
+  play("serrure", CUES.handle, { level: 0.9, rate: 0.7 }, landing, room);
+  creak(CUES.handle + 0.3, 1.2, 24, 41, 0.12, [landing, room]);
   rattle(CUES.handle + 0.1, 5, 0.4);
-  creak(76.4, 0.9, 38, 66, 0.4, [landing, room]);
-  click(77.28, 0.9, [landing, room]);
-
+  play("poignee", 76.35, { level: 1.4, rate: 0.85 }, landing, room);
+  creak(76.4, 0.9, 38, 66, 0.16, [landing, room]);
   /* ---- Black --------------------------------------------------------- */
   thump(CUES.end, 74, 24, 2.4, 1.2, [master, stairs]);
-  knock(CUES.end + 0.02, 1.1);
+  knock(CUES.end + 0.02, 1.1, "coup-2");
   const result = await ctx.startRendering();
   // Leave a little headroom, whatever the peaks added up to.
   const sides = [result.getChannelData(0), result.getChannelData(1)];

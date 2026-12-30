@@ -39,13 +39,14 @@ aucun zombie identifiable, seuils d'XP jamais affichés). Restent **à valider**
 - `src/environments/street.js`, `hallway.js` : la rue et le couloir d'entrée, réutilisables.
 - `src/pov/scene.js` : caméra à la place des yeux, paupières, mise au point, lumières.
   Le passant est le même squelette qu'Adam, assombri.
-- `src/pov/sound.js` : bande-son entièrement synthétisée, sans échantillon ni licence.
+- `src/pov/sound.js` : vrais enregistrements CC0 (cris, souffle, pas, coups, serrure,
+  rue ; sources dans `THIRD_PARTY_NOTICES.md`), sons du Système et nappes synthétisés.
   Rue et palier sont placés dans l'espace et tournent avec le regard (casque conseillé).
 - `filmer-episode.mjs` : flou de mouvement obtenu en moyennant plusieurs instants.
 
 ## Limites
 
 - Rendu proche d'un jeu vidéo : peau et tissus lisses, rue simple.
-- Sons et voix synthétiques ; aucune réplique parlée.
+- Aucune réplique parlée : les pensées d'Adam sont écrites.
 - Son contrôlé par la mesure (niveaux, calage), pas à l'oreille.
 - La page demande le modèle MPFB déclaré dans le manifeste (11 Mo à charger).
