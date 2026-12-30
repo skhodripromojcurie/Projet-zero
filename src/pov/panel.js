@@ -104,7 +104,7 @@ export function createPanel() {
   mesh.add(light);
   return {
     mesh,
-    set(name, visibility, burst, countdown) {
+    set(name, visibility, burst, countdown, size = 1) {
       const page = PAGES[name];
       const key = page.countdown ? `${name}${countdown}` : name;
       if (key !== painted) {
@@ -116,6 +116,7 @@ export function createPanel() {
       material.opacity = visibility;
       material.color.setScalar(1.05 + 2.2 * burst);
       mesh.scale.set(1 + 0.12 * burst, 0.04 + 0.96 * visibility, 1);
+      if (size !== 1) mesh.scale.multiplyScalar(size);
       light.intensity = visibility * (0.05 + 0.22 * burst);
     },
   };

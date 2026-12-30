@@ -1,5 +1,5 @@
-// Filme l'épisode 1 image par image, avec le son.
-//   npm run dev -- --port 5173   puis   node tools/video/filmer-episode.mjs sortie.mp4
+// Filme un épisode image par image, avec le son.
+//   npm run dev -- --port 5173   puis   node tools/video/filmer-episode.mjs sortie.mp4 [numéro]
 // Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, texte à part en PNG).
 // Les images sont filmées sans texte, puis les textes posés par-dessus :
 // REPRISE=1 garde les images déjà filmées (seuls les textes et le son changent).
@@ -9,7 +9,6 @@ import { mkdir, writeFile, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { chromium } from "@playwright/test";
-import { DURATION } from "../../src/pov/timeline.js";
 
 const output = path.resolve(process.argv[2] ?? "artifacts/episode-1.mp4");
 const width = Number(process.env.LARGEUR ?? 720);
@@ -17,7 +16,8 @@ const height = (width * 16) / 9;
 const stills = process.env.INSTANTS?.split(",").map(Number);
 const FPS = 24;
 const url =
-  process.env.ADRESSE ?? "http://127.0.0.1:5173/Projet-zero/episode-1.html";
+  process.env.ADRESSE ??
+  `http://127.0.0.1:5173/Projet-zero/episode-${process.argv[3] ?? 1}.html`;
 const launch = () =>
   chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -39,8 +39,7 @@ async function open(browser) {
   await page.waitForSelector("body[data-ready=true]", { timeout: 180000 });
   await page.evaluate(
     async ([w, h]) => {
-      const { gazeAt } = await import("/Projet-zero/src/pov/timeline.js");
-      const { shot, drawCaptions } = window.episode;
+      const { shot, drawCaptions, gazeAt, fast } = window.episode;
       const scene = document.getElementById("scene");
       Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
       await new Promise((done) => setTimeout(done, 300));
@@ -58,14 +57,7 @@ async function open(browser) {
         const a = gazeAt(t);
         const b = gazeAt(t + exposure);
         const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
-        // Hands move faster than his gaze here: never fewer than six.
-        const fast = [
-          [2.9, 8.4],
-          [31, 33],
-          [49, 50.6],
-          [61.5, 64],
-          [72.2, 75.5],
-        ];
+        // Hands move faster than his gaze here: never fewer than nine.
         const least = fast.some(([a, b]) => t > a && t < b) ? 9 : 2;
         const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));
         for (let i = 0; i < n; i++) {
@@ -86,6 +78,7 @@ async function open(browser) {
   return page;
 }
 
+const DURATION = 80;
 const count = stills ? stills.length : Math.round(DURATION * FPS);
 const workers = Math.min(count, Number(process.env.PROCESSUS ?? 3));
 await Promise.all(

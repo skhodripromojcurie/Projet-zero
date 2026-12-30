@@ -1,6 +1,7 @@
 import { sampleA01 } from "../animations/a01.js";
 import { limper, runner } from "./passerby.js";
-import { createPose } from "../animations/humanoid.js";
+import { createWalker, mixTurn, timeWords } from "./take.js";
+export { STRIDE } from "./take.js";
 import {
   clamp,
   mix,
@@ -288,56 +289,17 @@ const PATH = {
 };
 const pathAt = (t) => ["x", "y", "z"].map((axis) => track(PATH[axis], t));
 
-// Distance walked, so that steps follow the path and never the clock.
-const STEP = 1 / 30;
-const WALKED = [0];
-for (let i = 1; i * STEP <= DURATION; i++) {
-  const [ax, , az] = pathAt((i - 1) * STEP);
-  const [bx, , bz] = pathAt(i * STEP);
-  WALKED.push(WALKED[i - 1] + Math.hypot(bx - ax, bz - az));
-}
-export function walkedAt(t) {
-  const i = clamp(t / STEP, 0, WALKED.length - 1.001);
-  const k = Math.floor(i);
-  return mix(WALKED[k], WALKED[k + 1], i - k);
-}
-export const STRIDE = 0.58;
-
-/** Standing body: which way it faces, and legs swung by the distance walked. */
-function standing(t, breath) {
-  const pose = createPose();
-  const j = pose.joints;
-  const phase = (walkedAt(t) / STRIDE) * Math.PI;
-  const speed = (walkedAt(t + 0.1) - walkedAt(t - 0.1)) / 0.2;
-  const gait = smooth(0.05, 0.6, speed);
-  const swing = 0.36 * Math.sin(phase) * gait;
-  for (const [side, sign] of [
-    ["L", 1],
-    ["R", -1],
-  ]) {
-    j[`thigh${side}`][0] = -sign * swing;
-    j[`shin${side}`][0] =
-      0.12 + 0.5 * gait * Math.max(0, sign * Math.cos(phase));
-    j[`foot${side}`][0] = -0.1;
-    j[`upperArm${side}`][0] = sign * swing * 0.7;
-    j[`forearm${side}`][0] = -0.35;
-  }
-  j.chest[0] = 0.03 * breath;
-  const yaw = track(
-    [
-      [26, -1.0],
-      [31, -1.5],
-      [49.6, -1.45],
-      [50.6, -1.0],
-      [59, -0.9],
-      [60.2, 0.75],
-      [62.2, 0.05],
-      [DURATION, 0],
-    ],
-    t,
-  );
-  return { pose, yaw, phase, gait };
-}
+const TURNS = [
+  [26, -1.0],
+  [31, -1.5],
+  [49.6, -1.45],
+  [50.6, -1.0],
+  [59, -0.9],
+  [60.2, 0.75],
+  [62.2, 0.05],
+  [DURATION, 0],
+];
+export const { walkedAt, standing } = createWalker(pathAt, TURNS, DURATION);
 
 // In the dark he is still a shape; Adam blinks; there is nobody left.
 export const VANISH = CUES.dark + 0.5;
@@ -706,32 +668,5 @@ export function samplePov(time) {
   };
 }
 
-// Palms towards his face, then the backs of his hands.
-function mixTurn(turn, side) {
-  const a = Math.PI * turn;
-  return [side * Math.sin(a), 0.25 * Math.cos(a), -Math.cos(a)];
-}
-
 /** The thought on screen at t, each word with the moment it is heard. */
-export function captionAt(t) {
-  const caption = CAPTIONS.find(
-    ({ start, end }) => t > start - 0.05 && t < end,
-  );
-  if (!caption) return null;
-  const { start, end, text, said } = caption;
-  // No-break space: « ? » never stands alone.
-  const lines = text.map((line) => line.replace(/ \?/, "\u00a0?").split(" "));
-  const weight = (word) => word.length + 1.5;
-  const total = lines.flat().reduce((sum, word) => sum + weight(word), 0);
-  let at = start;
-  return {
-    opacity: 1 - smooth(end - 0.2, end, t),
-    lines: lines.map((words) =>
-      words.map((word) => {
-        const length = (said * weight(word)) / total;
-        at += length;
-        return { text: word, start: at - length, end: at };
-      }),
-    ),
-  };
-}
+export const captionAt = (t) => timeWords(CAPTIONS, t);

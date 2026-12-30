@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { createApartment } from "../environments/apartment.js";
 import { facadeTexture } from "../environments/exterior.js";
 import { box } from "../environments/objects.js";
@@ -8,42 +7,9 @@ import { createStreet, STREET_Y } from "../environments/street.js";
 import { createHallway } from "../environments/hallway.js";
 import { createBelongings } from "../environments/belongings.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
-import { createArms } from "./arms.js";
-import { detailHands } from "./skin.js";
 import { dressStranger } from "./stranger.js";
-import { createPanel } from "./panel.js";
+import { createViewer } from "./viewer.js";
 import { LEVER, samplePov } from "./timeline.js";
-
-// His eyes: focus (golden-angle disc blur), then the eyelids.
-const EyeShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    uBlur: { value: 0 },
-    uLids: { value: 0 },
-    uAspect: { value: 9 / 16 },
-  },
-  vertexShader: `varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur; uniform float uLids; uniform float uAspect;
-    varying vec2 vUv;
-    void main() {
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
-      if (uBlur > 0.003) {
-        for (int i = 1; i < 48; i++) {
-          float a = float(i) * 2.39996;
-          float r = sqrt(float(i) / 48.0) * uBlur * 0.03;
-          c += texture2D(tDiffuse, vUv + r * vec2(cos(a) / uAspect, sin(a))).rgb;
-        }
-        c /= 48.0;
-      }
-      vec2 p = vUv - 0.5;
-      float open = 1.0 - uLids;
-      float edge = open * 0.95 - 0.08 * uLids - p.x * p.x * (1.1 - 0.7 * open);
-      float soft = 0.05 + 0.1 * open;
-      c *= smoothstep(-soft, soft, edge - abs(p.y + 0.06 * uLids));
-      gl_FragColor = vec4(c, 1.0);
-    }`,
-};
 
 // The facade is pushed back to make room for a real street, and enlarged by as
 // much: from the bed the view is unchanged.
@@ -70,8 +36,6 @@ function createWatcher() {
   mesh.rotation.y = Math.PI / 2;
   return mesh;
 }
-
-const EYE_HEIGHT = 1.63;
 
 export function createPovShot(canvas, config, character, stranger) {
   const renderer = createRenderer(canvas);
@@ -151,28 +115,10 @@ export function createPovShot(canvas, config, character, stranger) {
   const watcher = createWatcher();
   scene.add(watcher);
   const shade = apartment.lamp.parent.getObjectByName("Table de chevet");
-  scene.add(character.root);
-  detailHands(character.root);
-  const arms = createArms(character.root);
-  // Seen from inside: his own head is folded away, or it would hide the view.
-  const skull = character.root.getObjectByName("head");
-  const panel = createPanel();
-  scene.add(panel.mesh);
-  const eyes = new ShaderPass(EyeShader);
+  const viewer = createViewer(scene, camera, character);
+  const { panel, eyes } = viewer;
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
   pipeline.setQuality(config.quality);
-
-  const head = new THREE.Vector3();
-  const gaze = new THREE.Object3D();
-  gaze.rotation.order = "YXZ";
-  const aim = ({ yaw, pitch }, roll = 0) => {
-    // Adam faces +z, a camera looks down -z.
-    gaze.rotation.set(pitch, Math.PI + yaw, roll);
-    gaze.updateMatrix();
-  };
-  // [right, up, forward] in the frame of his gaze.
-  const place = ([x, y, z]) =>
-    new THREE.Vector3(x, y, -z).applyQuaternion(gaze.quaternion);
 
   const glowing = [];
   shade.traverse((object) => {
@@ -187,20 +133,7 @@ export function createPovShot(canvas, config, character, stranger) {
   return {
     render(time) {
       const s = samplePov(time);
-      if (skull) skull.scale.setScalar(1);
-      character.root.rotation.y = 0;
-      character.applyPose(s.pose, config, time);
-      const [px, py, pz] = s.camera.path;
-      if (s.standing) {
-        // Feet on the floor, shoulders just behind the eyes.
-        const { yaw } = s.standing;
-        character.root.rotation.y = yaw;
-        character.root.position.set(
-          px - 0.13 * Math.sin(yaw),
-          py - EYE_HEIGHT,
-          pz - 0.13 * Math.cos(yaw),
-        );
-      }
+      viewer.stand(s, config, time);
       const other = s.street.passerby;
       if (stranger) {
         stranger.root.visible = Boolean(other);
@@ -221,43 +154,7 @@ export function createPovShot(canvas, config, character, stranger) {
         .multiplyScalar(0.06 + 0.94 * s.street.beam);
       hall.update({ time, ...s.hall });
       scene.updateMatrixWorld(true);
-      character.jointPosition("head", head);
-
-      // Eyes sit above and in front of the head joint, whatever he looks at.
-      aim(s.camera);
-      const eye = head.clone().add(place([0, 0.075, 0.085]));
-      eye.lerp(new THREE.Vector3(px, py, pz), s.camera.free);
-      eye.y += s.camera.lift;
-      if (arms)
-        for (const side of ["L", "R"]) {
-          arms.curl(side, 0.3);
-          for (const goal of s.hands[side]) {
-            // Goals are given in his gaze, or in the room when he touches it.
-            const turn = goal.world ? (v) => new THREE.Vector3(...v) : place;
-            const target = turn(goal.target);
-            arms.reach(side, {
-              ...goal,
-              target: goal.world ? target : target.add(eye),
-              fingers: turn(goal.fingers),
-              palm: turn(goal.palm),
-              elbow: turn(goal.elbow),
-            });
-          }
-        }
-      if (skull) skull.scale.setScalar(0.0001);
-
-      aim(s.camera, s.camera.roll);
-      camera.position.copy(eye);
-      camera.quaternion.copy(gaze.quaternion);
-      camera.fov = s.camera.fov;
-      // Standing, his own collar is the nearest thing to clear.
-      camera.near = s.standing ? 0.26 : 0.17;
-      camera.updateProjectionMatrix();
-
-      aim(s.anchor);
-      panel.mesh.position.copy(eye).add(place([0, 0.015, 0.56]));
-      panel.mesh.quaternion.copy(gaze.quaternion);
-      panel.set(s.page, s.system, s.pulse, s.countdown);
+      viewer.look(s);
       // Eyes shut: everything goes but the panel.
       for (const object of scene.children)
         if (object !== panel.mesh) object.visible = !s.inner;
@@ -285,8 +182,6 @@ export function createPovShot(canvas, config, character, stranger) {
       apartment.duvet.update(s.standing ? null : character);
       // From above, the slack hides the jumper that would show through.
       apartment.duvet.mesh.position.y = 0.045;
-      eyes.uniforms.uBlur.value = s.blur;
-      eyes.uniforms.uLids.value = s.inner ? 0 : s.lids;
       pipeline.render(time);
     },
     setSize(width, height) {
