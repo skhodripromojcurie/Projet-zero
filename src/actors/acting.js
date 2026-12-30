@@ -18,14 +18,17 @@ export function lookAt(pose, { eye, yaw, target, weight = 1, chest = 0.22 }) {
   const j = pose.joints;
   const [dx, dy, dz] = target.map((v, i) => v - eye[i]);
   const side = clamp(wrap(Math.atan2(dx, dz) - yaw), -1.75, 1.75) * weight;
-  const up = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.9, 0.9) * weight;
+  // However far he leans forward, the face comes back up to its target.
+  const lean = j.hips[0] + j.spine[0] + j.chest[0];
+  const up =
+    clamp(Math.atan2(dy, Math.hypot(dx, dz)) + lean, -0.9, 1.35) * weight;
   j.chest[1] += chest * side;
   j.neck[1] += 0.3 * side;
   j.head[1] += 0.38 * side;
-  j.neck[0] -= 0.35 * up;
-  j.head[0] -= 0.5 * up;
+  j.neck[0] -= 0.42 * up;
+  j.head[0] -= 0.52 * up;
   pose.gaze.yaw += clamp((1 - chest - 0.68) * side, -0.4, 0.4);
-  pose.gaze.pitch += 0.15 * up;
+  pose.gaze.pitch += 0.06 * up;
 }
 
 function arms(j, side, swing, elbow, out = 0.06) {

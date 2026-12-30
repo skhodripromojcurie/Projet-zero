@@ -11,7 +11,7 @@ import {
 import { samplePov as lastEpisode } from "../pov/timeline.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES, DURATION } from "./cues.js";
-import { childAt, firstHead, hordeAt, neighbourAt } from "./people.js";
+import { childAt, firstHead, POST, hordeAt, neighbourAt } from "./people.js";
 import { chainAt, doorAt, gripAt, latchAt, rattleAt } from "./props.js";
 import { onLeaf } from "./set.js";
 export { CAPTIONS, CUES, DURATION, SHOTS } from "./cues.js";
@@ -24,29 +24,29 @@ const START = lastEpisode(80).camera;
 const PATH = {
   x: [
     [CUES.snap, START.path[0]],
-    [CUES.snap + 0.9, 0.9],
-    [CUES.approach, 0.9],
-    [CUES.approach + 2.5, 1.49],
-    [22.3, 1.5],
+    [CUES.snap + 0.9, 0.92],
+    [CUES.approach, 0.95],
+    [CUES.approach + 2.5, 1.51],
+    [22.3, 1.51],
     [24.6, 1.3],
     [27.6, 1.27],
     [29.6, 1.18],
     [30.6, 1.1],
     [32.4, 1.0],
-    [34.2, 0.98],
-    [CUES.grab - 0.7, 0.98],
-    [CUES.grab + 0.3, 1.08],
-    [CUES.shove - 0.35, 1.06],
-    [CUES.shove + 0.55, 1.62],
-    [52, 1.62],
-    [53.5, 1.42],
-    [60, 1.4],
-    [62, 1.24],
-    [64.4, 1.3],
-    [69.4, 1.32],
-    [70.4, 1.16],
-    [CUES.lunge, 1.2],
-    [CUES.end, 1.0],
+    [34.6, 1.62],
+    [CUES.flee + 0.2, 1.66],
+    [CUES.grab + 0.1, 1.24],
+    [CUES.shove - 0.35, 1.2],
+    [CUES.shove + 0.55, 1.72],
+    [51.3, 1.7],
+    [53, 1.36],
+    [60, 1.36],
+    [61.6, 1.22],
+    [63.6, 1.34],
+    [69.6, 1.36],
+    [70.8, 1.16],
+    [CUES.lunge, 1.18],
+    [CUES.end, 0.98],
   ],
   y: [
     [CUES.snap, START.path[1]],
@@ -66,25 +66,27 @@ const PATH = {
     [CUES.approach, 5.8],
     [CUES.approach + 2.5, 6.8],
     [22.3, 6.8],
-    [24.4, 6.66],
-    [CUES.open, 6.62],
+    [24.4, 6.62],
+    [CUES.open, 6.6],
     [CUES.open + 1.9, 5.98],
     [30.1, 6.05],
     [31.6, 7.1],
-    [32.6, 7.42],
-    [34.2, 7.86],
-    [CUES.grab - 0.7, 7.94],
-    [CUES.grab + 0.3, 7.87],
-    [CUES.shove + 1.5, 7.87],
-    [53.5, 8.2],
-    [60, 8.2],
-    [62, 8.16],
-    [64.4, 8.32],
-    [70.4, 8.3],
-    [CUES.end, 8.12],
+    [32.6, 7.5],
+    [34.6, 8.26],
+    [CUES.flee + 0.2, 8.26],
+    [CUES.grab + 0.1, 7.87],
+    [CUES.shove + 1.3, 7.87],
+    [53, 8.55],
+    [60, 8.6],
+    [61.6, 8.62],
+    [63.6, 8.98],
+    [69.6, 9.0],
+    [70.8, 8.36],
+    [CUES.end, 8.14],
   ],
 };
-const pathAt = (t) => ["x", "y", "z"].map((axis) => track(PATH[axis], t));
+export const pathAt = (t) =>
+  ["x", "y", "z"].map((axis) => track(PATH[axis], t));
 
 /** Which way his body faces: +z is out of his flat, +x down the stairs. */
 const TURNS = [
@@ -94,15 +96,19 @@ const TURNS = [
   [24.4, 0.12],
   [31, 0],
   [32.6, 0.4],
-  [34.4, 1.2],
-  [CUES.grab - 0.7, 1.35],
+  [34.4, 1.3],
+  [CUES.grab - 0.7, 1.45],
   [CUES.grab, 1.57],
-  [52, 1.57],
-  [53.4, 0.5],
-  [58.8, 0.2],
-  [61.2, 2.35],
-  [62.6, 2.35],
-  [64.4, 1.35],
+  [51.4, 1.57],
+  [53.2, 0.3],
+  [58.8, 0.0],
+  [61.2, 2.5],
+  [62.4, 2.5],
+  [64.2, 1.35],
+  [69.7, 1.35],
+  [70.5, 2.5],
+  [71.1, 2.5],
+  [71.9, 1.45],
   [CUES.end, 1.32],
 ];
 export const { walkedAt, standing } = createWalker(pathAt, TURNS, DURATION);
@@ -147,9 +153,10 @@ const LOOKS = [
   [CUES.thanks + 0.85, 0.5, [3.0, 0.0, 7.9]],
   [CUES.shut - 0.1, 0.5, [0.98, 1.35, 9.7]],
   [60.0, 1.1, [1.05, 1.3, 7.3]],
-  [CUES.thud + 0.35, 0.45, [2.2, 2.3, 7.7]],
-  [CUES.thud2 + 0.3, 1.0, [4.0, 2.7, 8.5]],
-  [CUES.horde + 1.9, 0.8, horde(0)],
+  [CUES.thud + 0.35, 0.45, [2.6, 2.4, 8.3]],
+  [CUES.thud2 + 0.3, 1.0, [4.9, 2.55, 8.9]],
+  [CUES.hand - 0.1, 0.5, POST],
+  [CUES.horde + 1.5, 0.8, horde(0)],
   [CUES.horde + 3.2, 0.6, horde(1)],
   [CUES.cry + 1.0, 0.4, [1.0, 1.25, 7.0]],
   [CUES.rising + 0.75, 0.4, [3.3, 0.0, 7.95]],
@@ -255,7 +262,9 @@ export function sampleEpisode(time) {
         [
           [CUES.burst - 0.05, START.fov],
           [CUES.snap + 0.35, 72],
-          [CUES.approach, 66],
+          [CUES.fingers, 70],
+          [CUES.fingers + 1.6, 48],
+          [CUES.approach, 54],
           [CUES.approach + 2.6, 62],
           [CUES.open, 64],
           [CUES.open + 2, 74],
@@ -265,8 +274,10 @@ export function sampleEpisode(time) {
           [CUES.hunt + 0.2, 50],
           [CUES.flee, 70],
           [CUES.shut, 72],
-          [64.4, 72],
-          [CUES.horde + 2, 56],
+          [CUES.hand - 0.1, 72],
+          [CUES.hand + 0.7, 44],
+          [CUES.horde + 1.2, 44],
+          [CUES.horde + 2.4, 54],
           [CUES.cry, 52],
           [CUES.cry + 1.2, 72],
           [74.2, 66],
@@ -276,6 +287,12 @@ export function sampleEpisode(time) {
       ),
     path: pathAt(t),
     free: 1,
+    // Up against the door, his face is closer to it than his collar allows.
+    near:
+      0.26 -
+      0.17 *
+        smooth(CUES.approach + 1, CUES.approach + 2, t) *
+        (1 - smooth(29.4, 30.4, t)),
   };
   if (t < 0.001) {
     camera.yaw = START.yaw;
@@ -342,7 +359,7 @@ export function sampleEpisode(time) {
           smoother(CUES.slack + 0.6, CUES.unhook - 0.25, t) *
           (1 - smoother(CUES.unhook + 0.7, CUES.unhook + 1.05, t)),
         target: [
-          chain[0] + 0.05 + tremble(2),
+          chain[0] + 0.02 + tremble(2),
           chain[1] - 0.045 + tremble(3),
           chain[2] - 0.15,
         ],
@@ -357,7 +374,7 @@ export function sampleEpisode(time) {
           smoother(CUES.handle - 0.25, CUES.handle + 0.15, t) *
           (1 - smoother(CUES.open + 1.0, CUES.open + 1.5, t)),
         target: [
-          lever[0] - 0.075 * inward[0],
+          lever[0] - 0.045 - 0.075 * inward[0],
           lever[1] + 0.047 - 0.045 * latchAt(t),
           lever[2] - 0.078 * inward[2],
         ],
@@ -425,7 +442,7 @@ export function sampleEpisode(time) {
   // The label floats beside his head, a third of the way to him.
   const k = 0.42;
   const panel = {
-    at: [mix(ax, fx, k) + 0.02, mix(ay, fy, k) + 0.17, mix(az, fz, k) + 0.3],
+    at: [mix(ax, fx, k), mix(ay, fy, k) + 0.24, mix(az, fz, k) + 0.02],
     size: 1.55,
   };
 
@@ -445,7 +462,7 @@ export function sampleEpisode(time) {
     anchor: gaze,
     fear: panic,
     // His eyes were wide open in the dark corridor: the landing is brighter.
-    adapt: 1.45 - 0.35 * smooth(CUES.open + 0.4, CUES.open + 3.5, t),
+    adapt: 1.45 - 0.3 * smooth(CUES.open + 0.4, CUES.open + 3.5, t),
     door,
     latch: latchAt(t),
     rattle: rattleAt(t),

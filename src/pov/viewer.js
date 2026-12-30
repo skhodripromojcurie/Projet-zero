@@ -109,7 +109,7 @@ export function createViewer(scene, camera, character) {
       camera.quaternion.copy(gaze.quaternion);
       camera.fov = s.camera.fov;
       // Standing, his own collar is the nearest thing to clear.
-      camera.near = s.standing ? 0.26 : 0.17;
+      camera.near = s.camera.near ?? (s.standing ? 0.26 : 0.17);
       camera.updateProjectionMatrix();
 
       if (s.panel) {

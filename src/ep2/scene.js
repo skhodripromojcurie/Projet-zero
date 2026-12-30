@@ -59,6 +59,13 @@ export function createLandingShot(canvas, config, cast) {
     (light) => [light, light.intensity],
   );
   const { door } = hall;
+  // Lit from the landing, polished steel would burn a hole in the picture.
+  door.slide.traverse((part) => {
+    if (part.isMesh) {
+      part.material = part.material.clone();
+      part.material.roughness = 0.6;
+    }
+  });
   // The corridor exactly as the first episode left it.
   const before = samplePov(80).hall;
 
@@ -103,7 +110,7 @@ export function createLandingShot(canvas, config, cast) {
       viewer.look(s);
       panel.mesh.renderOrder = 5;
       renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
-      scene.environmentIntensity = 0.05 + 0.05 * apart;
+      scene.environmentIntensity = 0.05 + 0.02 * apart;
       pipeline.render(time);
     },
     setSize(width, height) {

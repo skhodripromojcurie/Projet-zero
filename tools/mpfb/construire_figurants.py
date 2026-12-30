@@ -347,6 +347,18 @@ def peindre_peau(humain, recette, base, reperes):
         return teinte, pente(-d, -1.25, -0.35) * peau.get("cernes", 0.0)
 
     couches.append(cernes)
+    if recette.get("cheveux"):
+        racines = np.array([0.075, 0.066, 0.06]) * np.array(recette["cheveux"]["couleur"])
+
+        def cuir(p, rgb):
+            # Sous les mèches, jamais de peau nue : la ligne descend vers la nuque.
+            recul = np.clip((p[:, 1] - milieu[1]) / e, -0.2, 3.0)
+            ligne = milieu[2] + np.interp(recul, [-0.2, 0.6, 1.2, 1.9, 2.6], [1.5, 1.15, 0.7, -0.1, -0.75]) * e
+            ligne = ligne + (bruit(p, 160, 41) - 0.5) * 0.3 * e
+            grain = 0.75 + 0.5 * bruit(p, 900, 42)[:, None]
+            return racines * grain, pente(p[:, 2] - ligne, 0.0, 0.3 * e) * 0.94
+
+        couches.append(cuir)
     if infecte:
 
         def veines(p, rgb):

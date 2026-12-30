@@ -178,7 +178,8 @@ export async function createMixer({
   };
 
   // A place in the world, heard from where he is looking.
-  const placed = ([x, z]) => {
+  // `where`: [right-left, front-back] from Adam, fixed or a function of time.
+  const placed = (where, output = master) => {
     const node = ctx.createPanner();
     node.panningModel = "HRTF";
     node.distanceModel = "linear";
@@ -187,17 +188,18 @@ export async function createMixer({
     const count = Math.round(duration * 20) + 1;
     const xs = new Float32Array(count);
     const zs = new Float32Array(count);
-    const bearing = Math.atan2(x, z);
     for (let i = 0; i < count; i++) {
       // yaw < 0 looks right: a source further right than his gaze is at +x.
-      const angle = gazeAt((i / (count - 1)) * duration).yaw - bearing;
+      const t = (i / (count - 1)) * duration;
+      const [x, z] = typeof where === "function" ? where(t) : where;
+      const angle = gazeAt(t).yaw - Math.atan2(x, z);
       xs[i] = Math.sin(angle);
       zs[i] = -Math.cos(angle);
     }
     node.positionX.setValueCurveAtTime(xs, 0, duration);
     node.positionZ.setValueCurveAtTime(zs, 0, duration);
     node.positionY.value = 0;
-    node.connect(master);
+    node.connect(output);
     return node;
   };
   const door = placed(front);

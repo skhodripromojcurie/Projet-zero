@@ -82,9 +82,9 @@ const roll = {
   x: flow([
     [shove - 0.35, CART.x],
     [shove, CART.x - 0.05],
-    [shove + 0.5, 2.55],
-    [hit, 3.05],
-    [hit + 0.55, 3.75],
+    [shove + 0.5, 2.35],
+    [hit, 2.72],
+    [hit + 0.5, 3.45],
     [hit + 1.15, 4.65],
     [hit + 1.75, 5.18],
   ]),
@@ -97,8 +97,8 @@ export function cartAt(t) {
   const y = track(
     [
       [shove + 0.38, 0],
-      [hit, -0.3],
-      [hit + 0.55, -0.62],
+      [hit, -0.12],
+      [hit + 0.5, -0.5],
       [hit + 1.2, -1.2],
       [hit + 1.45, -1.13],
       [hit + 1.75, -1.13],
@@ -110,13 +110,15 @@ export function cartAt(t) {
     position: [
       x,
       y + 0.05 * slide * Math.abs(Math.sin((t - hit) * 9)) * jolt,
-      CART.z + 0.32 * slide + 0.012 * noise(t * 9, 1) * over,
+      CART.z +
+        0.38 * smooth(hit - 0.02, hit + 0.4, t) +
+        0.012 * noise(t * 9, 1) * over,
     ],
     pitch: track(
       [
         [shove + 0.4, 0],
-        [hit, -0.52],
-        [hit + 0.6, -0.62],
+        [hit, -0.34],
+        [hit + 0.5, -0.62],
         [hit + 1.2, -0.25],
         [hit + 1.6, 0],
       ],
@@ -134,8 +136,9 @@ export function cartAt(t) {
     ),
     yaw: track(
       [
-        [hit, 0],
-        [hit + 1.6, 0.55],
+        [hit - 0.03, 0],
+        [hit + 0.25, -0.4],
+        [hit + 1.6, 0.5],
       ],
       t,
     ),

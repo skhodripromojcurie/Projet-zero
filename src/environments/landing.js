@@ -418,7 +418,7 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
   const granite = graniteTexture();
   const concrete = concreteTexture();
   const wall = (w, h) =>
-    material("#ffffff", 0.92, { map: tiled(plaster, w / 2.6, h / 2.6) });
+    material("#cfc8bd", 0.92, { map: tiled(plaster, w / 2.6, h / 2.6) });
   const trim = material("#6b5c49", 0.7);
   const brass = material("#a58a55", 0.35, { metalness: 0.75 });
   const look = {
@@ -497,7 +497,7 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
   // End wall: a window at each half-landing, the only daylight there is.
   const pane = { w: 0.94, h: 1.15, y: 0.95 };
   const midZ = (front + back) / 2;
-  const glow = new THREE.MeshBasicMaterial({ color: "#9fb9cf", fog: false });
+  const glow = new THREE.MeshBasicMaterial({ color: "#6d8cab", fog: false });
   const deep = back - front;
   const sideW = (deep - pane.w) / 2;
   for (const s of [-1, 1])
@@ -701,30 +701,30 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
   plate.rotation.y = Math.PI;
   plate.position.z = -0.027;
   block.add(plate);
-  const emergency = new THREE.SpotLight("#cfeedd", 13, 9, 1.25, 0.8, 1.35);
+  const emergency = new THREE.SpotLight("#cfeedd", 8.5, 9, 1.25, 0.9, 1.25);
   emergency.position.set(doorX, 2.24, back - 0.12);
   emergency.target.position.set(1.7, 0, 8.1);
   emergency.castShadow = true;
   emergency.shadow.camera.near = 0.2;
   emergency.shadow.bias = -0.0008;
   root.add(emergency, emergency.target);
-  const bounce = new THREE.PointLight("#c9d6c8", 1.6, 6, 1.5);
-  bounce.position.set(0.9, 1.7, 8.6);
+  const bounce = new THREE.PointLight("#b9cbc4", 0.55, 6, 1.4);
+  bounce.position.set(0.4, 2.2, 8.5);
   root.add(bounce);
   const dawn = [];
   for (const [level, power] of [
-    [0, 34],
-    [1, 26],
+    [0, 15],
+    [1, 17],
   ]) {
     const y = level * FLOOR - FLOOR / 2 + pane.y + 0.75;
-    const light = new THREE.SpotLight("#a9c6e6", power, 12, 0.95, 0.9, 1.25);
+    const light = new THREE.SpotLight("#8fb4e0", power, 12, 0.95, 0.9, 1.25);
     light.position.set(END + 0.02, y + 0.25, midZ);
     light.target.position.set(TURN - 1.6, y - 1.5, midZ - 0.1);
     light.castShadow = level === 0;
     light.shadow.camera.near = 0.15;
     light.shadow.bias = -0.0008;
     root.add(light, light.target);
-    const fill = new THREE.PointLight("#8fabc9", power * 0.07, 5.5, 1.4);
+    const fill = new THREE.PointLight("#8fabc9", power * 0.085, 6, 1.3);
     fill.position.set(TURN + 0.35, y + 0.1, midZ);
     root.add(fill);
     dawn.push(light, fill);

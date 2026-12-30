@@ -52,7 +52,7 @@ export const CAPTIONS = [
     start: 3.9,
     end: 6.7,
     voice: "voisin-1",
-    said: 2.3,
+    said: 2.56,
     text: ["Adam ! Putain,", "ouvre-moi !"],
   },
   {
@@ -60,7 +60,7 @@ export const CAPTIONS = [
     start: 8.6,
     end: 10.7,
     voice: "adam-1",
-    said: 1.2,
+    said: 1.21,
     text: ["C’est le voisin", "d’en face…"],
   },
   {
@@ -68,7 +68,7 @@ export const CAPTIONS = [
     start: 11.0,
     end: 12.7,
     voice: "voisin-2",
-    said: 1.3,
+    said: 2.03,
     text: ["T’aurais pas vu", "mon fils ?"],
   },
   {
@@ -76,7 +76,7 @@ export const CAPTIONS = [
     start: 13.1,
     end: 14.7,
     voice: "voisin-3",
-    said: 1.0,
+    said: 1.27,
     text: ["Je le trouve plus !"],
   },
   {
@@ -84,7 +84,7 @@ export const CAPTIONS = [
     start: 15.0,
     end: 16.9,
     voice: "adam-2",
-    said: 1.4,
+    said: 1.15,
     text: ["Qu’est-ce qui", "se passe dehors ?"],
   },
   {
@@ -92,7 +92,7 @@ export const CAPTIONS = [
     start: 17.1,
     end: 19.5,
     voice: "voisin-4",
-    said: 2.1,
+    said: 1.97,
     text: ["J’en sais rien,", "y a des gens qui…"],
   },
   {
@@ -100,7 +100,7 @@ export const CAPTIONS = [
     start: 20.3,
     end: 21.4,
     voice: "enfant-1",
-    said: 0.6,
+    said: 0.9,
     text: ["Papa !"],
   },
   {
@@ -108,7 +108,7 @@ export const CAPTIONS = [
     start: 21.5,
     end: 22.7,
     voice: "voisin-5",
-    said: 0.8,
+    said: 0.86,
     text: ["C’est lui !"],
   },
   {
@@ -116,7 +116,7 @@ export const CAPTIONS = [
     start: 23.5,
     end: 24.8,
     voice: "adam-3",
-    said: 0.8,
+    said: 0.75,
     text: ["Et merde…"],
   },
   {
@@ -124,7 +124,7 @@ export const CAPTIONS = [
     start: 40.6,
     end: 42.0,
     voice: "adam-4",
-    said: 0.9,
+    said: 0.91,
     text: ["C’est quoi, ce truc ?"],
   },
   {
@@ -132,7 +132,7 @@ export const CAPTIONS = [
     start: 42.05,
     end: 43.6,
     voice: "adam-5",
-    said: 0.95,
+    said: 0.83,
     text: ["Identification."],
   },
   {
@@ -140,7 +140,7 @@ export const CAPTIONS = [
     start: 44.9,
     end: 46.2,
     voice: "voisin-6",
-    said: 1.0,
+    said: 1.4,
     text: ["Viens ! Vite !"],
   },
   {
@@ -148,7 +148,7 @@ export const CAPTIONS = [
     start: 53.3,
     end: 54.5,
     voice: "voisin-7",
-    said: 0.6,
+    said: 0.8,
     text: ["Merci !"],
   },
   {
@@ -156,7 +156,7 @@ export const CAPTIONS = [
     start: 58.3,
     end: 60.2,
     voice: "adam-6",
-    said: 1.2,
+    said: 0.95,
     text: ["De rien, surtout…"],
   },
   {
@@ -164,7 +164,7 @@ export const CAPTIONS = [
     start: 74.7,
     end: 76.1,
     voice: "adam-7",
-    said: 0.8,
+    said: 0.97,
     text: ["Oh merde…"],
   },
 ];
