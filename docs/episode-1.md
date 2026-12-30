@@ -42,6 +42,20 @@ aucun zombie identifiable, seuils d'XP jamais affichés). Restent **à valider**
 - Fin coupée net, puis « Épisode 2 » seul sur le noir. L'appel à s'abonner va dans la légende.
 - Adam a 29 ans.
 
+## Publication
+
+Légende du premier post (TikTok puis Instagram) :
+
+> Tu te réveilles à 6 h 42. Le monde a changé. Et quelqu'un est derrière ta porte.
+> #ProjetZero #zombie #litrpg #animation3d #survie
+
+## Reprendre le travail
+
+Reste à faire si la session s'est arrêtée : refaire la vidéo (images des mains), tester puis
+adopter le fichier d'Adam allégé
+(`python3 tools/glb/alleger_textures.py source.glb sortie.glb`, 11,1 Mo vers 2,2 Mo), relancer
+`npm run test:e2e`.
+
 ## Fonctionnement
 
 - `src/pov/timeline.js` : tout l'épisode, fonction absolue du temps (regard, trajet,

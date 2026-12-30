@@ -1,15 +1,15 @@
 # Saison 1 · modèles et décors à préparer pour les épisodes 2 à 5
 
-La bible fixe les événements, pas leur répartition : « l'ordre précis des événements
-intermédiaires reste à organiser ». Le découpage ci-dessous est donc une **proposition à
-valider**. Il ne crée aucun événement nouveau.
+La bible fixe les événements, pas leur répartition. L'ordre ci-dessous a été **validé le
+30 décembre 2026** ; il ne crée aucun événement nouveau. Chaque épisode aura un titre, comme
+« 06 h 42 » pour le premier (titres à trouver).
 
 | Épisode | Ce que la bible prévoit                                                            | Répartition |
 | ------- | ---------------------------------------------------------------------------------- | ----------- |
-| 2       | Premières manifestations claires des zombies, derrière la porte et dans l'immeuble | proposée    |
-| 3       | Exploration, premières ressources, barre de fer                                    | proposée    |
-| 4       | Le père ayant perdu son fils                                                       | proposée    |
-| 5       | Premier combat (épisode entier, jusqu'à 2 min), première élimination, niveau 2     | proposée    |
+| 2       | Premières manifestations claires des zombies, derrière la porte et dans l'immeuble | validée     |
+| 3       | Exploration, premières ressources, barre de fer                                    | validée     |
+| 4       | Le père ayant perdu son fils                                                       | validée     |
+| 5       | Premier combat (épisode entier, jusqu'à 2 min), première élimination, niveau 2     | validée     |
 
 ## À construire, par priorité
 
@@ -38,7 +38,7 @@ les textes, les bruitages, la rue et l'export vidéo de l'épisode 1.
 
 ## À décider
 
-1. Le découpage des épisodes 2 à 5 ci-dessus.
+1. Le titre de chaque épisode.
 2. Le lieu du premier combat : la bible demande des étagères ou des rayonnages ; un
    commerce est proposé, une réserve ou une cave conviendraient aussi.
 3. Ce que voit Adam quand la poignée finit de tourner.
