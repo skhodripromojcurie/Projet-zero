@@ -30,6 +30,72 @@
       "alphaHash": ["Cheveux", "Sourcils", "Cils"],
       "clips": {},
       "morphAliases": {}
+    },
+    "voisin": {
+      "url": "assets/models/Voisin.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "enfant": {
+      "url": "assets/models/Enfant.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "infecte-a": {
+      "url": "assets/models/Infecte_A.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "infecte-b": {
+      "url": "assets/models/Infecte_B.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "infecte-c": {
+      "url": "assets/models/Infecte_C.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
+    },
+    "infecte-d": {
+      "url": "assets/models/Infecte_D.glb",
+      "profile": "mpfb",
+      "source": "MPFB 2 (maillage, cibles et squelette CC0) ; peau, cheveux et vêtements MakeHuman CC0 repris du candidat Adam ; tools/mpfb/construire_figurants.py",
+      "author": "Projet Zéro ; base MakeHuman",
+      "license": "CC0-1.0",
+      "commercialUse": true,
+      "clips": {},
+      "morphAliases": {},
+      "alphaHash": ["Cheveux", "Sourcils"]
     }
   }
 }

@@ -1,0 +1,33 @@
+import { playEpisode } from "../pov/player.js";
+import { createLandingShot } from "./scene.js";
+import { renderSoundtrack } from "./sound.js";
+import { CUES, DURATION, captionAt, gazeAt } from "./timeline.js";
+
+playEpisode({
+  cast: [
+    "adam",
+    "voisin",
+    "enfant",
+    "infecte-a",
+    "infecte-d",
+    "infecte-c",
+    "infecte-b",
+    "infecte-c",
+  ],
+  createShot: createLandingShot,
+  textAt: (time) => ({
+    caption: captionAt(time),
+    card: { text: "ÉPISODE 3", start: CUES.end + 1, end: DURATION },
+  }),
+  renderSoundtrack,
+  duration: DURATION,
+  gazeAt,
+  fast: [
+    [0.8, 2.2],
+    [24.5, 29.8],
+    [40, 41],
+    [47, 52],
+    [69, 71],
+    [75.8, 77.5],
+  ],
+});

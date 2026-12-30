@@ -28,6 +28,7 @@ export const PAGES = {
     ],
     countdown: true,
   },
+  infected: { head: "IDENTIFICATION", title: "Infecté", short: true },
 };
 const W = 1024;
 const H = 900;
@@ -38,7 +39,9 @@ const clock = (seconds) =>
     .join(":");
 
 function paint(ctx, page, countdown) {
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, W, 900);
+  // A label rather than a window: only the top of the pane is drawn.
+  const H = page.short ? 340 : 900;
   ctx.fillStyle = "rgba(10,60,84,0.42)";
   ctx.fillRect(30, 30, W - 60, H - 60);
   ctx.strokeStyle = "rgba(120,220,255,0.55)";
@@ -104,7 +107,7 @@ export function createPanel() {
   mesh.add(light);
   return {
     mesh,
-    set(name, visibility, burst, countdown) {
+    set(name, visibility, burst, countdown, size = 1) {
       const page = PAGES[name];
       const key = page.countdown ? `${name}${countdown}` : name;
       if (key !== painted) {
@@ -116,6 +119,7 @@ export function createPanel() {
       material.opacity = visibility;
       material.color.setScalar(1.05 + 2.2 * burst);
       mesh.scale.set(1 + 0.12 * burst, 0.04 + 0.96 * visibility, 1);
+      if (size !== 1) mesh.scale.multiplyScalar(size);
       light.intensity = visibility * (0.05 + 0.22 * burst);
     },
   };

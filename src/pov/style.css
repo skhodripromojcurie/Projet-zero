@@ -23,7 +23,7 @@ main {
 }
 .frame {
   position: relative;
-  height: min(calc(100dvh - 84px), calc((100vw - 32px) * 16 / 9));
+  height: min(calc(100dvh - 140px), calc((100vw - 32px) * 16 / 9));
   aspect-ratio: 9 / 16;
   background: #000;
 }
@@ -60,6 +60,35 @@ main {
 }
 .controls button:focus-visible,
 .controls input:focus-visible {
+  outline: 2px solid #7fdcff;
+  outline-offset: 2px;
+}
+.episodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  max-width: 560px;
+  font-size: 14px;
+}
+.episodes a,
+.episodes button {
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #a9b3b6;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.episodes [aria-current="page"],
+.episodes [aria-current="true"] {
+  border-color: #7fdcff;
+  color: #fff;
+}
+.episodes a:focus-visible,
+.episodes button:focus-visible {
   outline: 2px solid #7fdcff;
   outline-offset: 2px;
 }

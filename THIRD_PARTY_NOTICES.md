@@ -103,6 +103,20 @@ d’après sa fiche. Le timbre est inventé à partir d’une description écrit
 enregistrement de référence, aucun clonage d’une vraie voix). Le modèle n’est pas
 distribué ici : seulement neuf phrases, retravaillées.
 
+## Personnages de l’épisode 2 (`Voisin.glb`, `Enfant.glb`, `Infecte_A.glb` à `Infecte_D.glb`)
+
+Construits ici par `tools/mpfb/construire_figurants.py` à partir du corps MPFB / MakeHuman
+(**CC0**) et des textures et vêtements déjà déclarés pour le candidat Adam (**CC0**),
+retaillés et repeints. Aucun autre modèle ni aucune autre texture.
+
+## Voix de l’épisode 2 (`adam-*.mp3`, `voisin-*.mp3`, `enfant-1.mp3`)
+
+Mêmes voix de synthèse Qwen3-TTS, licence **Apache-2.0** d’après leurs fiches :
+`Qwen3-TTS-12Hz-1.7B-VoiceDesign` a inventé les timbres d’Adam, du voisin et de l’enfant ;
+`Qwen3-TTS-12Hz-1.7B-Base` (https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) a redit
+les répliques d’Adam et du voisin à partir de ces voix **synthétiques**. Aucune voix réelle
+n’a servi de référence.
+
 ## Police des textes de l’épisode
 
 Montserrat (paquet npm `@fontsource/montserrat`), licence **SIL OFL 1.1**.

@@ -1,5 +1,4 @@
 import { smooth } from "../animations/curves.js";
-import { CUES, DURATION, captionAt } from "./timeline.js";
 
 export const CAPTION_FONT = "Montserrat";
 const LINE = 0.041;
@@ -9,7 +8,7 @@ const LINE = 0.041;
  * that the System stays the only thing that glows. Kept clear of the bands
  * covered by TikTok and Instagram (bottom fifth, right edge).
  */
-export function drawCaptions(canvas, time) {
+export function drawText(canvas, time, { caption, title, card }) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
@@ -38,7 +37,6 @@ export function drawCaptions(canvas, time) {
     write(text, x, y * h, "#f4f4f0", opacity, size * 0.5);
   };
 
-  const caption = captionAt(time);
   if (caption) {
     const size = 0.064;
     type(size);
@@ -58,15 +56,14 @@ export function drawCaptions(canvas, time) {
   }
 
   // The first image is already a promise: the hour, over the scream.
-  const hour = 1 - smooth(1.8, 2.15, time);
+  const hour = title ? 1 - smooth(1.8, 2.15, time) : 0;
   if (hour > 0) {
-    centred("06 H 42", 0.43, 0.13, hour, 0.006);
-    centred("PROJET ZÉRO · ÉPISODE 1", 0.465, 0.032, hour * 0.8, 0.006);
+    centred(title[0], 0.43, 0.13, hour, 0.006);
+    centred(title[1], 0.465, 0.032, hour * 0.8, 0.006);
   }
   // Cut to black, nothing, then two words.
-  const start = CUES.end + 1;
+  const { text, start, end } = card;
   const opacity =
-    smooth(start, start + 0.3, time) *
-    (1 - smooth(DURATION - 0.2, DURATION, time));
-  if (opacity > 0) centred("ÉPISODE 2", 0.5, 0.042, opacity * 0.9, 0.014);
+    smooth(start, start + 0.3, time) * (1 - smooth(end - 0.2, end, time));
+  if (opacity > 0) centred(text, 0.5, 0.042, opacity * 0.9, 0.014);
 }
