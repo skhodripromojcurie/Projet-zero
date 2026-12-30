@@ -218,9 +218,9 @@ export function gazeAt(t) {
       [58.6, -0.08],
       [59.15, 0],
       [61.6, -0.12],
-      [62.4, -0.58],
-      [62.8, -0.55],
-      [63.8, -0.12],
+      [62.4, -0.82],
+      [63.0, -0.78],
+      [64.1, -0.12],
       [65.6, -0.12],
       [67.6, -0.2],
       [68.6, -0.62],
@@ -247,8 +247,9 @@ const PATH = {
     [49.35, -2.87],
     [50.2, -1.85],
     [59.6, -1.8],
-    [62.2, 0.93],
-    [63.6, 0.93],
+    [62.2, 0.82],
+    [62.9, 0.82],
+    [63.8, 0.9],
     [66.8, 0.98],
     [DURATION, 0.98],
   ],
@@ -273,8 +274,10 @@ const PATH = {
     [49.35, 0.5],
     [50.2, 0.32],
     [59.6, 0.34],
-    [62.2, 2.22],
-    [63.6, 2.3],
+    [62.2, 2.61],
+    [62.8, 2.63],
+    [63.4, 2.93],
+    [64.0, 3.2],
     [67.4, 4.7],
     [68.4, 4.75],
     [72.2, 6.22],
@@ -336,10 +339,13 @@ function standing(t, breath) {
   return { pose, yaw, phase, gait };
 }
 
+// In the dark he is still a shape; Adam blinks; there is nobody left.
+export const VANISH = CUES.dark + 0.5;
+
 /** The person in the street: someone running, then someone who should not. */
 function passerby(t) {
   if (t > CUES.runner && t < CUES.runner + 4.4) return runner(t - CUES.runner);
-  if (t < CUES.walker || t > CUES.dark + 0.25) return null;
+  if (t < CUES.walker || t > VANISH) return null;
   const { pose, travelled, drop } = limper(t - CUES.walker, {
     halt: 4.5,
     stare: CUES.stare - CUES.walker,
@@ -350,6 +356,24 @@ function passerby(t) {
     position: [-8.5 + 0.1 * travelled * 0.25, -drop, 5.9 - travelled],
     yaw: Math.PI - 0.12,
   };
+}
+
+// The bedroom door: hinged on his left, its lever pressed before it moves.
+export const LEVER = { hinge: [1.56, 3.03], arm: -1.07, y: 1.04, z: -0.085 };
+const leafAt = (t) => smoother(CUES.push, CUES.push + 1.7, t) * 1.5;
+const latchAt = (t) =>
+  smooth(62.45, 62.75, t) * (1 - smooth(63.4, 63.65, t)) * 0.45;
+/** A point given from the lever's spindle, carried by the lever and the leaf. */
+function handleAt(t, [x, y, z]) {
+  const press = latchAt(t);
+  const leaf = leafAt(t);
+  const along = LEVER.arm + x * Math.cos(press) + y * Math.sin(press);
+  const out = LEVER.z + z;
+  return [
+    LEVER.hinge[0] + along * Math.cos(leaf) + out * Math.sin(leaf),
+    LEVER.y - x * Math.sin(press) + y * Math.cos(press),
+    LEVER.hinge[1] - along * Math.sin(leaf) + out * Math.cos(leaf),
+  ];
 }
 
 export function samplePov(time) {
@@ -469,6 +493,9 @@ export function samplePov(time) {
         73.0,
       ],
     ),
+    // The blink he will regret, a little longer than the others.
+    smooth(VANISH - 0.14, VANISH - 0.05, t) *
+      (1 - smooth(VANISH + 0.05, VANISH + 0.24, t)),
     // Eyes shut tight: the System stays.
     track(
       [
@@ -602,11 +629,11 @@ export function samplePov(time) {
       // Bedroom door: down on the handle, then the leaf goes away from him.
       {
         world: true,
-        weight: smoother(61.7, 62.5, t) * (1 - smoother(63.1, 63.8, t)),
-        target: [0.64, 1.1 - 0.03 * smoother(62.5, 62.8, t), 2.83],
-        fingers: [-0.1, -0.12, 1],
-        palm: [0.1, -1, -0.1],
-        curl: 0.75,
+        weight: smoother(61.5, 62.25, t) * (1 - smoother(63.55, 64.05, t)),
+        target: handleAt(t, [0.05, 0.047, -0.078]),
+        fingers: [0.05 + Math.sin(leafAt(t)), -0.2, Math.cos(leafAt(t))],
+        palm: [0, -1, -0.2],
+        curl: 0.3 + 0.85 * smoother(62.2, 62.45, t),
         elbow: [-0.7, -0.6, 0],
       },
       // Feeling his way along the dark corridor.
@@ -663,8 +690,8 @@ export function samplePov(time) {
     fear: panic,
     adapt: 1 + 0.45 * smooth(24, 28, t),
     street: { on: t < 62.4, beam, passerby: passerby(t) },
-    door: smoother(CUES.push, CUES.push + 1.5, t) * 1.5,
-    latch: smooth(62.4, 62.8, t) * (1 - smooth(63.1, 63.5, t)) * 0.5,
+    door: leafAt(t),
+    latch: latchAt(t),
     hall: {
       on: t > 58,
       presence: smoother(CUES.shadow, CUES.shadow + 1, t),

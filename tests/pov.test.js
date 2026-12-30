@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   CAPTIONS,
   CUES,
+  VANISH,
   DURATION,
   SHOTS,
   captionAt,
@@ -84,6 +85,10 @@ test("les phares se rallument sur une rue vide", () => {
   const after = samplePov(CUES.dark + 1).street;
   assert.equal(after.beam, 1);
   assert.equal(after.passerby, null);
+  // He never vanishes in plain sight: the eyes are shut when it happens.
+  assert.ok(samplePov(VANISH).lids > 0.99);
+  assert.ok(samplePov(VANISH - 0.02).street.passerby);
+  assert.equal(samplePov(VANISH + 0.02).street.passerby, null);
 });
 
 test("chaque texte reste lisible et respecte la bible", () => {

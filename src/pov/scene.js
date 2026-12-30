@@ -12,7 +12,7 @@ import { createArms } from "./arms.js";
 import { detailHands } from "./skin.js";
 import { dressStranger } from "./stranger.js";
 import { createPanel } from "./panel.js";
-import { samplePov } from "./timeline.js";
+import { LEVER, samplePov } from "./timeline.js";
 
 // His eyes: focus (golden-angle disc blur), then the eyelids.
 const EyeShader = {
@@ -106,11 +106,33 @@ export function createPovShot(canvas, config, character, stranger) {
     part.position.x -= 0.59;
     hinge.add(part);
   }
-  const latch = hinge.children[1];
-  latch.geometry = new THREE.CapsuleGeometry(0.012, 0.1, 6, 16).rotateZ(
-    Math.PI / 2,
+  // A lever that turns about its spindle, on a round rose.
+  const latch = new THREE.Group();
+  const metal = hinge.children[1].material;
+  hinge.remove(hinge.children[1]);
+  latch.position.set(LEVER.arm, LEVER.y, LEVER.z);
+  const turned = (radius, length, z, x = 0) => {
+    const part = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, length, 24).rotateX(
+        Math.PI / 2,
+      ),
+      metal,
+    );
+    part.position.set(x, 0, z);
+    part.castShadow = true;
+    latch.add(part);
+  };
+  turned(0.027, 0.008, 0.047);
+  turned(0.009, 0.05, 0.024);
+  const lever = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.0105, 0.115, 8, 18).rotateZ(Math.PI / 2),
+    metal,
   );
-  latch.castShadow = true;
+  lever.name = "Béquille";
+  lever.position.x = 0.057;
+  lever.castShadow = true;
+  latch.add(lever);
+  hinge.add(latch);
   const moulding = hinge.children[0].material.clone();
   moulding.color.multiplyScalar(1.18);
   for (const [y, h] of [
