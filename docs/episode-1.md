@@ -49,13 +49,6 @@ Légende du premier post (TikTok puis Instagram) :
 > Tu te réveilles à 6 h 42. Le monde a changé. Et quelqu'un est derrière ta porte.
 > #ProjetZero #zombie #litrpg #animation3d #survie
 
-## Reprendre le travail
-
-Reste à faire si la session s'est arrêtée : refaire la vidéo (images des mains), tester puis
-adopter le fichier d'Adam allégé
-(`python3 tools/glb/alleger_textures.py source.glb sortie.glb`, 11,1 Mo vers 2,2 Mo), relancer
-`npm run test:e2e`.
-
 ## Fonctionnement
 
 - `src/pov/timeline.js` : tout l'épisode, fonction absolue du temps (regard, trajet,
@@ -73,4 +66,4 @@ adopter le fichier d'Adam allégé
 - Rendu proche d'un jeu vidéo : peau et tissus lisses, rue simple.
 - La voix des pensées est une voix de synthèse ; une vraie voix d'acteur ferait mieux.
 - Son contrôlé par la mesure (niveaux, calage), pas à l'oreille.
-- La page demande le modèle MPFB déclaré dans le manifeste (11 Mo à charger).
+- La page demande le modèle MPFB déclaré dans le manifeste (2,2 Mo, textures allégées par `tools/glb/alleger_textures.py`).
