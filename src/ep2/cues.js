@@ -52,7 +52,7 @@ export const CAPTIONS = [
     start: 3.9,
     end: 6.7,
     voice: "voisin-1",
-    said: 2.56,
+    said: 2.32,
     text: ["Adam ! Putain,", "ouvre-moi !"],
   },
   {
@@ -68,7 +68,7 @@ export const CAPTIONS = [
     start: 11.0,
     end: 12.7,
     voice: "voisin-2",
-    said: 2.03,
+    said: 1.05,
     text: ["T’aurais pas vu", "mon fils ?"],
   },
   {
@@ -76,7 +76,7 @@ export const CAPTIONS = [
     start: 13.1,
     end: 14.7,
     voice: "voisin-3",
-    said: 1.27,
+    said: 1.05,
     text: ["Je le trouve plus !"],
   },
   {
@@ -92,7 +92,7 @@ export const CAPTIONS = [
     start: 17.1,
     end: 19.5,
     voice: "voisin-4",
-    said: 1.97,
+    said: 1.77,
     text: ["J’en sais rien,", "y a des gens qui…"],
   },
   {
@@ -108,7 +108,7 @@ export const CAPTIONS = [
     start: 21.5,
     end: 22.7,
     voice: "voisin-5",
-    said: 0.86,
+    said: 0.49,
     text: ["C’est lui !"],
   },
   {
@@ -140,7 +140,7 @@ export const CAPTIONS = [
     start: 44.9,
     end: 46.2,
     voice: "voisin-6",
-    said: 1.4,
+    said: 1.24,
     text: ["Viens ! Vite !"],
   },
   {
@@ -148,7 +148,7 @@ export const CAPTIONS = [
     start: 53.3,
     end: 54.5,
     voice: "voisin-7",
-    said: 0.8,
+    said: 0.39,
     text: ["Merci !"],
   },
   {

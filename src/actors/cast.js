@@ -15,6 +15,13 @@ export function createPlayer(scene, character, { tint } = {}) {
   root.traverse((object) => {
     if (!object.isMesh) return;
     object.castShadow = object.receiveShadow = true;
+    // Inside a mouth there is no sky to reflect.
+    if (/Dents|Langue/.test(object.material.name)) {
+      object.material = object.material.clone();
+      object.material.color.multiplyScalar(0.34);
+      object.material.envMapIntensity = 0.15;
+      object.material.roughness = 0.7;
+    }
     if (tint && /Haut|Pantalon/.test(object.material.name)) {
       object.material = object.material.clone();
       object.material.color.set(tint);

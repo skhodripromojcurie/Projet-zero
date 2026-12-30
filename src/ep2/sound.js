@@ -403,8 +403,8 @@ export async function renderSoundtrack(rate = 44100) {
         start < 22 ? room : stairs,
       );
     if (who === "enfant") {
-      const distant = muffled(2400, below, stairs);
-      play(voice, start, { level: 1.1 }, distant);
+      const distant = muffled(3400, below, stairs);
+      play(voice, start, { level: 2 }, distant);
       play(voice, 35.1, { level: 0.9, rate: 1.03 }, son, stairs);
     }
   }

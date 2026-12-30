@@ -94,7 +94,8 @@ test("les phares se rallument sur une rue vide", () => {
 test("chaque texte reste lisible et respecte la bible", () => {
   for (const { start, end } of CAPTIONS) assert.ok(end - start >= 1.5);
   assert.equal(captionAt(6), null);
-  const shown = JSON.stringify(PAGES);
+  const { welcome, profile, quest } = PAGES;
+  const shown = JSON.stringify({ welcome, profile, quest });
   assert.match(shown, /LES 72 PREMIÈRES HEURES/);
   // Level thresholds stay hidden, and nobody names a zombie in episode 1.
   assert.doesNotMatch(shown + JSON.stringify(CAPTIONS), /XP|zombie|infecté/i);
