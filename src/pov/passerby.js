@@ -79,10 +79,10 @@ export function limper(s, { halt, stare }) {
   const bad = LIMP.stride * (k - 0.62 + drag) + 0.5 - at;
   const fall = Math.sin(Math.PI * Math.min(1, p / PLANT)); // Over the good leg.
   const sink = smooth(PLANT - 0.06, PLANT + 0.1, p) * (1 - smooth(0.88, 1, p));
-  const drop = 0.035 + 0.035 * sink * (1 - still) + 0.02 * still;
+  const drop = 0.02 + 0.025 * sink * (1 - still) + 0.02 * still;
   leg(j, "L", {
     ahead: good,
-    up: 0.09 * Math.sin(Math.PI * step),
+    up: 0.035 * Math.sin(Math.PI * step),
     drop,
     toe: -0.25 * Math.sin(Math.PI * step),
   });
