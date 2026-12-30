@@ -58,7 +58,8 @@ export function createRenderer(canvas) {
   return renderer;
 }
 
-export function createPipeline(renderer, scene, camera) {
+// `effects`: extra passes on the final image, before the grade.
+export function createPipeline(renderer, scene, camera, effects = []) {
   let quality = null,
     composer = null,
     grade = null,
@@ -97,6 +98,7 @@ export function createPipeline(renderer, scene, camera) {
       new UnrealBloomPass(new THREE.Vector2(width, height), 0.32, 0.55, 0.82),
     );
     composer.addPass(new OutputPass());
+    for (const effect of effects) composer.addPass(effect);
     grade = new ShaderPass(GradeShader);
     composer.addPass(grade);
   };

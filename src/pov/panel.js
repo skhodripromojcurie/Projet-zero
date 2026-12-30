@@ -1,0 +1,122 @@
+import * as THREE from "three";
+import { canvasTexture } from "../environments/objects.js";
+
+// The System, seen by Adam: a pane of light at arm's length. The XP needed for
+// the next level is never shown: the bible keeps thresholds hidden.
+export const PAGES = {
+  welcome: {
+    head: "CONNEXION ÉTABLIE",
+    title: "INITIALISATION TERMINÉE",
+    lines: ["Bienvenue, survivant."],
+  },
+  profile: {
+    head: "IDENTIFICATION",
+    title: "ADAM MOREL",
+    rows: [
+      ["Niveau", "1"],
+      ["Classe", "Aucune"],
+      ["Profession", "Aucune"],
+    ],
+  },
+  quest: {
+    head: "QUÊTE PRINCIPALE",
+    title: "LES 72 PREMIÈRES HEURES",
+    lines: [
+      "•  Survivre pendant 72 heures.",
+      "•  Trouver des objets de",
+      "    premiers secours.",
+    ],
+    countdown: true,
+  },
+};
+const W = 1024;
+const H = 900;
+
+const clock = (seconds) =>
+  [seconds / 3600, (seconds / 60) % 60, seconds % 60]
+    .map((n) => String(Math.floor(n)).padStart(2, "0"))
+    .join(":");
+
+function paint(ctx, page, countdown) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(10,60,84,0.42)";
+  ctx.fillRect(30, 30, W - 60, H - 60);
+  ctx.strokeStyle = "rgba(120,220,255,0.55)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+  ctx.strokeStyle = "#bff2ff";
+  ctx.lineWidth = 9;
+  for (const [x, y, sx, sy] of [
+    [30, 30, 1, 1],
+    [W - 30, 30, -1, 1],
+    [30, H - 30, 1, -1],
+    [W - 30, H - 30, -1, -1],
+  ]) {
+    ctx.beginPath();
+    ctx.moveTo(x + sx * 70, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + sy * 70);
+    ctx.stroke();
+  }
+  const line = (text, y, size, color, weight = 400, align = "left") => {
+    ctx.font = `${weight} ${size}px Inter, "Segoe UI", Arial, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    const x = { left: 90, right: W - 90, center: W / 2 }[align];
+    ctx.fillText(text, x, y, W - 180);
+  };
+  line("◈  SYSTÈME", 125, 36, "#7fdcff", 500);
+  line(page.head, 125, 32, "#7fdcff", 400, "right");
+  ctx.fillStyle = "rgba(127,220,255,0.5)";
+  ctx.fillRect(90, 165, W - 180, 3);
+  line(page.title, 280, 66, "#f0fcff", 600);
+  page.lines?.forEach((text, i) => line(text, 400 + i * 78, 56, "#c4ecf8"));
+  page.rows?.forEach(([label, value], i) => {
+    line(label, 430 + i * 130, 56, "#9bdcf0");
+    line(value, 430 + i * 130, 64, "#f0fcff", 600, "right");
+    ctx.fillStyle = "rgba(127,220,255,0.25)";
+    ctx.fillRect(90, 462 + i * 130, W - 180, 2);
+  });
+  if (page.countdown)
+    line(clock(countdown), 780, 150, "#f0fcff", 300, "center");
+}
+
+export function createPanel() {
+  const texture = canvasTexture(W, H, () => {});
+  const ctx = texture.image.getContext("2d");
+  let painted = "";
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.36 * (H / W)),
+    material,
+  );
+  mesh.name = "Interface du Système";
+  mesh.renderOrder = 5;
+  const light = new THREE.PointLight("#5fd2ff", 0, 1.8, 2);
+  // Above the text and towards his eyes: it must light the hand, not burn it.
+  light.position.set(-0.06, 0.12, 0.16);
+  mesh.add(light);
+  return {
+    mesh,
+    set(name, visibility, burst, countdown) {
+      const page = PAGES[name];
+      const key = page.countdown ? `${name}${countdown}` : name;
+      if (key !== painted) {
+        paint(ctx, page, countdown);
+        texture.needsUpdate = true;
+        painted = key;
+      }
+      mesh.visible = visibility > 0.001;
+      material.opacity = visibility;
+      material.color.setScalar(1.05 + 2.2 * burst);
+      mesh.scale.set(1 + 0.12 * burst, 0.04 + 0.96 * visibility, 1);
+      light.intensity = visibility * (0.05 + 0.22 * burst);
+    },
+  };
+}

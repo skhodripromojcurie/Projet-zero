@@ -4,7 +4,7 @@ import { seeded } from "../characters/adam-parts.js";
 
 // View from a third-floor window: Paris-style facade across the street,
 // dawn sky, sodium street light rising from below. Painted once, offline.
-function facadeTexture() {
+export function facadeTexture(powered = true) {
   const random = seeded(17);
   return canvasTexture(1024, 1024, (ctx, w, h) => {
     const stone = ctx.createLinearGradient(0, 0, 0, h);
@@ -25,7 +25,7 @@ function facadeTexture() {
       ctx.fillRect(0, top + 118, w, 9);
       for (let c = 0; c < cols; c++) {
         const left = 40 + c * 165;
-        const lit = random() < 0.12;
+        const lit = random() < 0.12 && powered;
         ctx.fillStyle = lit
           ? "#d9955a"
           : random() < 0.5
@@ -46,7 +46,7 @@ function facadeTexture() {
     const glow = ctx.createLinearGradient(0, h, 0, h * 0.55);
     glow.addColorStop(0, "#ff9a4a88");
     glow.addColorStop(1, "#ff9a4a00");
-    ctx.fillStyle = glow;
+    ctx.fillStyle = powered ? glow : "#00000000";
     ctx.fillRect(0, 0, w, h);
   });
 }
