@@ -28,26 +28,29 @@ const GLSL = `
     return length(p - a - ab * k) - open * (0.55 + 0.9 * cutNoise(p * 38.0));
   }`;
 
+// `cut` opens onto nothing (a hem in shreds); `bare` opens onto hurt skin, since
+// the body has no surface under its clothes.
 const CUTS = {
   Sweat_anthracite_tisse: `
     float ragged = cutNoise(vRest * vec3(30.0, 6.0, 30.0));
-    float cut = vRest.y - 0.955 - 0.13 * ragged * ragged;
-    // Right sleeve torn away above the elbow; the left one split along the arm.
-    if (vRest.x < -0.24) cut = min(cut, vRest.x + 0.335 + 0.07 * ragged);
-    cut = min(cut, gash(vRest, vec3(0.24, 1.4, 0.02), vec3(0.42, 1.17, 0.12), 0.034));
-    cut = min(cut, gash(vRest, vec3(-0.13, 1.44, 0.1), vec3(0.04, 1.16, 0.17), 0.036));
-    cut = min(cut, gash(vRest, vec3(-0.17, 1.3, 0.06), vec3(-0.14, 1.03, 0.08), 0.05));
-    cut = min(cut, gash(vRest, vec3(-0.19, 1.5, 0.0), vec3(-0.15, 1.33, -0.07), 0.04));
-    cut = min(cut, gash(vRest, vec3(0.12, 1.42, -0.1), vec3(-0.06, 1.12, -0.09), 0.036));`,
+    float cut = vRest.y - 0.955 - 0.15 * ragged * ragged;
+    // Right sleeve torn off above the elbow, the shoulder seam gone.
+    float bare = vRest.x < -0.2 ? vRest.x + 0.31 + 0.09 * ragged : 1.0;
+    bare = min(bare, gash(vRest, vec3(0.24, 1.4, 0.02), vec3(0.42, 1.17, 0.12), 0.036));
+    bare = min(bare, gash(vRest, vec3(-0.15, 1.46, 0.08), vec3(0.05, 1.14, 0.17), 0.05));
+    bare = min(bare, gash(vRest, vec3(0.1, 1.34, 0.13), vec3(-0.02, 1.08, 0.15), 0.03));
+    bare = min(bare, gash(vRest, vec3(-0.17, 1.3, 0.06), vec3(-0.14, 1.03, 0.08), 0.055));
+    bare = min(bare, gash(vRest, vec3(-0.21, 1.5, 0.0), vec3(-0.15, 1.33, -0.07), 0.045));
+    bare = min(bare, gash(vRest, vec3(0.12, 1.42, -0.1), vec3(-0.06, 1.12, -0.09), 0.04));`,
   Jean_indigo_use: `
     float ragged = cutNoise(vRest * vec3(34.0, 5.0, 34.0));
-    // Right leg in shreds from the shin; the left knee is through.
-    float cut = 1.0;
-    if (vRest.x < 0.0) cut = vRest.y - 0.2 - 0.36 * ragged * ragged;
-    else cut = vRest.y - 0.09 - 0.08 * ragged;
-    cut = min(cut, gash(vRest, vec3(0.09, 0.57, 0.08), vec3(0.17, 0.5, 0.08), 0.05));
-    cut = min(cut, gash(vRest, vec3(-0.16, 0.88, 0.05), vec3(-0.17, 0.6, 0.03), 0.045));
-    cut = min(cut, gash(vRest, vec3(-0.08, 0.6, 0.08), vec3(-0.17, 0.5, 0.05), 0.05));`,
+    float cut = vRest.y - 0.09 - 0.08 * ragged;
+    // Right leg in shreds from the shin; both knees and a thigh are through.
+    float bare = vRest.x < 0.0 ? vRest.y - 0.16 - 0.4 * ragged * ragged : 1.0;
+    bare = min(bare, gash(vRest, vec3(0.08, 0.58, 0.08), vec3(0.18, 0.49, 0.07), 0.055));
+    bare = min(bare, gash(vRest, vec3(0.12, 0.86, 0.09), vec3(0.17, 0.68, 0.07), 0.04));
+    bare = min(bare, gash(vRest, vec3(-0.16, 0.88, 0.05), vec3(-0.17, 0.6, 0.03), 0.05));
+    bare = min(bare, gash(vRest, vec3(-0.08, 0.6, 0.08), vec3(-0.17, 0.5, 0.05), 0.055));`,
 };
 const CLOTH = {
   Sweat_anthracite_tisse: "vec3(0.021, 0.026, 0.028)",
@@ -58,36 +61,54 @@ function wear(material) {
   const worn = material.clone();
   const cuts = CUTS[material.name];
   worn.side = cuts ? THREE.DoubleSide : material.side;
+  // A bare forearm is thinner than the sleeve it lost.
+  const pull = cuts?.includes("sleeve")
+    ? "\ntransformed -= normal * 0.02 * smoothstep(-0.34, -0.4, position.x);"
+    : "";
   worn.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vRest;")
       .replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nvRest = position;",
+        `#include <begin_vertex>\nvRest = position;${pull}`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>${GLSL}`)
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
-        ${cuts ? `${cuts}\nif (cut < 0.0) discard;` : "float cut = 1.0;"}
+        ${cuts ? `${cuts}\nif (cut < 0.0) discard;` : "float cut = 1.0; float bare = 1.0;"}
         float dirt = cutNoise(vRest * 9.0) * 0.6 + cutNoise(vRest * 31.0) * 0.4;
         ${
           cuts
             ? `float weave = dot(diffuseColor.rgb, vec3(0.33));
         diffuseColor.rgb = ${CLOTH[material.name]} * (0.5 + 26.0 * weave) * (0.7 + 0.6 * cutNoise(vRest * 55.0));
         // Threads whiten along a tear, then darken where it soaked.
-        diffuseColor.rgb *= 1.0 + 1.6 * (1.0 - smoothstep(0.0, 0.006, cut));
+        diffuseColor.rgb *= 1.0 + 1.6 * (1.0 - smoothstep(0.0, 0.006, min(cut, bare)));
         float reach = max(
           smoothstep(0.34, 0.05, distance(vRest, vec3(-0.03, 1.36, 0.12))),
           max(smoothstep(0.22, 0.04, distance(vRest, vec3(-0.17, 1.02, 0.05))),
               0.8 * smoothstep(0.2, 0.05, distance(vRest, vec3(0.13, 0.5, 0.06)))));
-        float soaked = smoothstep(0.62, 0.95, reach + 0.55 * cutNoise(vRest * 13.0) + 0.2 * cutNoise(vRest * 40.0));
+        float soaked = smoothstep(0.62, 0.95, reach + 0.75 * cutNoise(vRest * 13.0) + 0.25 * cutNoise(vRest * 40.0));
         // Grime, soft and everywhere, heavier near the ground.
         diffuseColor.rgb *= 1.0 - 0.55 * smoothstep(0.35, 0.8, dirt + 0.25 * smoothstep(0.9, 0.2, vRest.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006, 0.0014, 0.001), 0.88 * soaked);`
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006, 0.0014, 0.001), 0.88 * soaked);
+        if (bare < 0.0) {
+          // Grey skin, scored and wet with blood, in the shade of the cloth.
+          float score = smoothstep(0.55, 0.62, cutNoise(vRest * vec3(60.0, 14.0, 60.0)));
+          float raw = smoothstep(0.35, 0.65, cutNoise(vRest * 21.0) + 0.35 * reach);
+          diffuseColor.rgb = mix(vec3(0.05, 0.046, 0.039), vec3(0.013, 0.0024, 0.0018), raw);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.004, 0.0006, 0.0005), max(score, 0.0));
+          diffuseColor.rgb *= 0.25 + 0.75 * smoothstep(0.0, 0.014, -bare);
+        }`
             : `diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.33))), diffuseColor.rgb, 0.4);
         diffuseColor.rgb *= vec3(0.24, 0.26, 0.24) * (1.15 - 0.75 * smoothstep(0.4, 0.7, dirt));
+        // Hands that dug through something, blood run down from the jaw.
+        float hand = smoothstep(0.4, 0.5, abs(vRest.x));
+        float caked = smoothstep(0.42, 0.6, 0.75 * cutNoise(vRest * 26.0) + 0.35 * hand);
+        float throat = smoothstep(1.44, 1.5, vRest.y) * step(abs(vRest.x), 0.12);
+        float run = smoothstep(0.45, 0.6, cutNoise(vRest * vec3(48.0, 5.0, 48.0)) + 0.1);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.016, 0.0022, 0.0016), 0.92 * max(hand * caked, throat * run));
         // The face stays a guess: soaked from the nose down, eyes in the dark.
         float face = smoothstep(1.52, 1.6, vRest.y);
         diffuseColor.rgb *= mix(1.0, 0.3, face);
