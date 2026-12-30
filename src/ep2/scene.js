@@ -1,0 +1,120 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createHallway } from "../environments/hallway.js";
+import { createLanding } from "../environments/landing.js";
+import { box, material } from "../environments/objects.js";
+import { createPipeline, createRenderer } from "../scenes/rendering.js";
+import { createPlayer } from "../actors/cast.js";
+import { createViewer } from "../pov/viewer.js";
+import { samplePov } from "../pov/timeline.js";
+import { childAt, firstAt, hordeAt, neighbourAt, railHand } from "./people.js";
+import { cartAt, neighbourDoorAt } from "./props.js";
+import { CUES, sampleEpisode } from "./timeline.js";
+
+/** cast: Adam, the neighbour, his son, the first one, then those upstairs. */
+export function createLandingShot(canvas, config, cast) {
+  const [adam, father, son, first, ...others] = cast;
+  const renderer = createRenderer(canvas);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#0b1015");
+  scene.fog = new THREE.FogExp2("#16212a", 0.03);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  const camera = new THREE.PerspectiveCamera(80, 9 / 16, 0.26, 45);
+
+  const hall = createHallway(scene);
+  const landing = createLanding(scene);
+  // The far end of his corridor, for when he looks back at it.
+  box(
+    scene,
+    "Fond du couloir",
+    [1.5, 2.6, 0.1],
+    [0.98, 1.3, 3.12],
+    material("#565b58", 0.95),
+  );
+  box(
+    scene,
+    "Porte de la chambre",
+    [0.9, 2.05, 0.06],
+    [0.98, 1.02, 3.2],
+    material("#3c4342", 0.8),
+  );
+
+  const people = {
+    father: createPlayer(scene, father),
+    son: createPlayer(scene, son),
+    first: createPlayer(scene, first),
+    others: others.map((one, i) =>
+      createPlayer(scene, one, { tint: [null, null, null, "#6f7f8c"][i] }),
+    ),
+  };
+  const viewer = createViewer(scene, camera, adam);
+  const { panel, eyes } = viewer;
+  const pipeline = createPipeline(renderer, scene, camera, [eyes]);
+  pipeline.setQuality(config.quality);
+
+  const end = new THREE.Vector3();
+  const lamps = [landing.emergency, landing.bounce, ...landing.dawn].map(
+    (light) => [light, light.intensity],
+  );
+  const { door } = hall;
+  // The corridor exactly as the first episode left it.
+  const before = samplePov(80).hall;
+
+  return {
+    render(time) {
+      const s = sampleEpisode(time);
+      viewer.stand(s, config, time);
+      const apart = Math.min(1, s.door / 0.2);
+      hall.update({ time: 80, ...before, on: true });
+      door.handle.rotation.z = s.latch;
+      door.swing.rotation.y = s.door;
+      const moved = time > CUES.burst;
+      // Feet and light under the door were stand-ins for the real landing.
+      door.strip.visible = !moved;
+      for (const shoe of door.shoes) shoe.visible = !moved;
+      door.lamp.intensity = 9 * (1 - apart);
+      if (moved) {
+        end.set(...s.chain);
+        door.chain.parent.updateMatrixWorld(true);
+        door.chain.worldToLocal(end);
+        hall.hang(end, time, s.rattle);
+      }
+      for (const [light, power] of lamps) light.intensity = power * apart;
+
+      people.father.apply(neighbourAt(time), config, time);
+      people.son.apply(childAt(time), config, time);
+      people.first.apply(firstAt(time), config, time);
+      hordeAt(time).forEach((state, i) =>
+        people.others[i]?.apply(
+          i ? state : railHand(time, state),
+          config,
+          time,
+        ),
+      );
+      const cart = cartAt(time);
+      landing.cart.root.position.set(...cart.position);
+      landing.cart.root.rotation.set(cart.roll, cart.yaw, cart.pitch, "YZX");
+      for (const wheel of landing.cart.wheels) wheel.rotation.z = cart.spin;
+      landing.doors.neighbour.rotation.y = neighbourDoorAt(time);
+      scene.updateMatrixWorld(true);
+
+      viewer.look(s);
+      panel.mesh.renderOrder = 5;
+      renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
+      scene.environmentIntensity = 0.05 + 0.05 * apart;
+      pipeline.render(time);
+    },
+    setSize(width, height) {
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      eyes.uniforms.uAspect.value = width / height;
+      pipeline.setSize(width, height);
+    },
+    // For tools/video/tourner-modeles.mjs and the tests.
+    scene,
+    camera,
+    people,
+  };
+}

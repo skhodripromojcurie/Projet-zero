@@ -7,7 +7,7 @@ import { parquetTexture } from "./details.js";
 export const FRONT_DOOR_Z = 7.3;
 const LEFT = 0.28;
 const RIGHT = 1.68;
-export const CHAIN = 0.24;
+export const CHAIN = 0.27;
 
 function woodTexture() {
   return canvasTexture(256, 512, (ctx, w, h) => {

@@ -465,12 +465,26 @@ export function createLanding(scene, { from = -1, to = 1 } = {}) {
       [doorX, (a + b) / 2, front + 0.004],
       wall(2 * half, b - a),
     );
+  // Pierced by the neighbour's door, just opposite.
+  for (const [x0, x1, y0, y1] of [
+    [right, doorX - half, low, high],
+    [doorX + half, END, low, high],
+    [doorX - half, doorX + half, low, 0],
+    [doorX - half, doorX + half, 2.1, high],
+  ])
+    box(
+      root,
+      "Mur d’en face",
+      [x1 - x0, y1 - y0, 0.12],
+      [(x0 + x1) / 2, (y0 + y1) / 2, back + 0.06],
+      wall(x1 - x0, y1 - y0),
+    );
   box(
     root,
-    "Mur d’en face",
-    [wide, tall, 0.12],
-    [(END + right) / 2, centreY, back + 0.06],
-    wall(wide, tall),
+    "Seuil",
+    [2 * half, 0.03, 0.2],
+    [doorX, -0.012, front - 0.05],
+    trim,
   );
   box(
     root,
