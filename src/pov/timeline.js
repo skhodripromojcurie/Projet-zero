@@ -57,14 +57,14 @@ export const CAPTIONS = [
     start: 3.1,
     end: 5.1,
     voice: "pensee-1",
-    said: 1.7,
+    said: 1.05,
     text: ["Je me réveille", "chez moi."],
   },
   {
     start: 8.05,
     end: 10.15,
     voice: "pensee-2",
-    said: 1.5,
+    said: 1.17,
     text: ["Quelqu’un a crié", "dehors."],
   },
   {
