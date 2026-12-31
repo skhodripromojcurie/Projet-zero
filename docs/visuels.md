@@ -64,3 +64,19 @@ Tout est calculé : aucune image ni aucun modèle extérieur n'a été ajouté.
   chaussures arrondies derrière la porte, un pied avant l’autre.
 - **Son** (`src/pov/breath.js`) : sept états de respiration réutilisables ; bruits
   de course calés sur chaque appui et déplacés dans l’espace.
+
+## Épisode 2, corrections après relecture
+
+- **Chariot** (`src/ep2/props.js`, `fallen` dans `src/ep2/people.js`) : Adam
+  pousse des deux mains ; le panier prend l’infecté au ventre, le fait reculer
+  de deux marches, puis lui échappe ; il tombe face contre l’escalier. Il reste
+  vivant. Le carton bouge pour son compte.
+- **Enfant** : recule, tremble, tient un barreau, regarde l’infecté puis son
+  père ; il est dans ses bras avant que le chariot parte, et reste visible
+  derrière lui à la porte.
+- **Chaînette** : tendue tant qu’on pousse, elle se détend quand le voisin
+  s’en va ; porte refermée, pince, glissière, sortie, chute, chacune avec un son.
+- **Infectés** : quatre démarches et quatre voix ; vêtements salis et morsure
+  pour le premier (`soiled` dans `src/actors/cast.js`).
+- **Décor** : le panneau SORTIE est à l’escalier ; le bloc au-dessus du 23 ne
+  porte plus de texte.

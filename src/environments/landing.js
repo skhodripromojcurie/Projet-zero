@@ -853,7 +853,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
     fog: false,
   });
   // The way out is by the stairs: that is where the sign hangs.
-  const way = group(root, "Panneau de sortie", [2.42, 2.36, 8.03]);
+  const way = group(root, "Panneau de sortie", [2.42, 2.36, 7.7]);
   way.rotation.y = -Math.PI / 2;
   box(way, "Caisson", [0.32, 0.14, 0.03], [0, 0, 0], material("#cfd3cc", 0.6));
   for (const s of [-1, 1])
@@ -913,7 +913,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
       light.intensity = full[i + 2] * kept * day;
     });
     sign.color.setScalar(0.06 + 0.5 * lamp);
-    glass.color.set("#dcefe2").multiplyScalar(0.05 + 0.6 * lamp);
+    glass.color.set("#dcefe2").multiplyScalar(0.04 + 0.3 * lamp);
   };
   return { root, doors, cart, walls, dim, inside };
 }

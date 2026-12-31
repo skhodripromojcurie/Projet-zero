@@ -117,6 +117,7 @@ export function createLandingShot(canvas, config, cast) {
       scene.updateMatrixWorld(true);
 
       viewer.look(s);
+      adam.root.visible = !s.unseen;
       // At the very end the face of the first one has to be seen.
       const close = smooth(CUES.lunge + 0.2, CUES.end - 0.3, time);
       // Dark, but what the System names must be recognised on a phone.
@@ -129,7 +130,7 @@ export function createLandingShot(canvas, config, cast) {
           smooth(CUES.leaves, CUES.open, time) *
           mix(
             // The window behind them is enough to tell one face from the next.
-            0.14 + 0.12 * close + 0.13 * smooth(72.4, 73.4, time),
+            0.14 + 0.12 * close + 0.2 * smooth(72.4, 73.4, time),
             0.42 + 0.5 * faces,
             lamp,
           ),

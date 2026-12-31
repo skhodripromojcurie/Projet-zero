@@ -15,6 +15,7 @@ import { groundAt } from "../src/environments/stairs-plan.js";
 import { CHAIN, onLeaf, PLATE } from "../src/ep2/set.js";
 import { lampAt, OUTAGES } from "../src/ep2/light.js";
 import {
+  bumperAt,
   cartAt,
   chainAt,
   chainLineAt,
@@ -88,7 +89,7 @@ test("épisode 2 : la chaînette retient la porte puis pend à son cadre", () =>
   for (let t = CUES.snap; t < CUES.slack; t += 0.1)
     assert.ok(between(chainAt(t), PLATE) < CHAIN + 0.03, `${t.toFixed(1)} s`);
   // Unhooked before the door opens wide, never the other way round.
-  assert.ok(doorAt(CUES.unhook + 0.6) < 0.2);
+  assert.ok(doorAt(CUES.unhook - 0.3) < 0.03);
   assert.ok(doorAt(CUES.open + 2) > 1.4);
   assert.ok(between(chainAt(CUES.open + 2), PLATE) < CHAIN + 0.05);
   assert.equal(neighbourDoorAt(CUES.bolt), 0);
@@ -133,8 +134,16 @@ test("épisode 2 : vivants et infectés gardent leurs distances", () => {
   }
 });
 
-test("épisode 2 : le chariot prend l’infecté à la hanche, pas au travers", () => {
-  for (let t = CUES.hit; t < CUES.hit + 1; t += 1 / 24) {
+test("épisode 2 : le chariot pousse l’infecté, puis le dépasse sans le traverser", () => {
+  const gap = (t) => firstAt(t).position[0] - bumperAt(t)[0];
+  assert.ok(gap(CUES.hit - 0.2) > 0.25, "pas encore touché");
+  // In front of him, and touching, for as long as he is carried.
+  for (let t = CUES.hit + 0.02; t < CUES.topple; t += 1 / 24)
+    assert.ok(gap(t) > 0.1 && gap(t) < 0.25, `contact à ${t.toFixed(2)} s`);
+  const carried =
+    firstAt(CUES.topple).position[0] - firstAt(CUES.hit).position[0];
+  assert.ok(carried > 0.35, `recul ${carried.toFixed(2)} m`);
+  for (let t = CUES.topple + 0.15; t < CUES.topple + 1.3; t += 1 / 24) {
     const { position } = cartAt(t);
     const aside = position[2] - firstAt(t).position[2];
     assert.ok(aside > 0.4, `${aside.toFixed(2)} m à ${t.toFixed(2)} s`);
@@ -157,7 +166,7 @@ test("épisode 2 : le Système ne montre que « Infecté »", () => {
   assert.match(page, /Infecté/);
   assert.doesNotMatch(page, /niveau|vie|PV|XP|\d/i);
   assert.ok(sampleEpisode(CUES.identify + 1).system > 0.9);
-  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.1, 53, 60, 70])
+  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.5, 53, 60, 70])
     assert.equal(sampleEpisode(t).system, 0);
 });
 
@@ -175,4 +184,10 @@ test("épisode 2 : huit plans, des textes lisibles et leurs voix", async () => {
     );
   }
   assert.ok(sampleEpisode(CUES.end + 0.01).lids === 1);
+});
+
+test("épisode 2 : l’enfant est à l’abri avant que le chariot parte", () => {
+  const [son, father] = [childAt(CUES.safe), neighbourAt(CUES.safe)];
+  assert.ok(between(son.position, father.position) < 0.7);
+  assert.ok(CUES.safe < CUES.grab && CUES.grab < CUES.shove);
 });

@@ -2,7 +2,7 @@ import { noise } from "../animations/curves.js";
 import { createMixer } from "../pov/mixer.js";
 import { STRIDE } from "../pov/take.js";
 import { OUTAGES } from "./light.js";
-import { CART } from "./props.js";
+import { cartAt } from "./props.js";
 import { childAt, firstAt, hordeAt, neighbourAt } from "./people.js";
 import {
   CAPTIONS,
@@ -89,6 +89,19 @@ export async function renderSoundtrack(rate = 44100) {
   const horde = [0, 1, 2, 3].map((i) =>
     placed(towards(follow(`horde${i}`, (t) => hordeAt(t)[i]))),
   );
+  // Their voices make room for his: 4 dB down while he speaks.
+  const line = CAPTIONS.at(-1);
+  const voices = horde.map((place) => {
+    const duck = envelope([
+      [0, 1],
+      [line.start - 0.25, 1],
+      [line.start - 0.05, 0.6],
+      [line.start + line.said + 0.1, 0.6],
+      [line.start + line.said + 0.4, 1],
+    ]);
+    send(duck, place);
+    return duck;
+  });
   // Behind a door, or two floors away.
   const muffled = (cutoff, ...outputs) => {
     const node = filter("lowpass", cutoff, 0.6);
@@ -219,7 +232,7 @@ export async function renderSoundtrack(rate = 44100) {
     [25.0, 3.4, 3.4, 0.28, 0.93],
     [30.0, 1.2, 3.8, 0.28, 0.93],
     [CUES.stare + 0.1, 0.3, 1.2, 0.45, 1.05],
-    [47.3, 2.2, 3.4, 0.45, 1.05],
+    [46.9, 2.2, 2.6, 0.45, 1.05],
     [51.2, 0.1, 5.2, 0.5, 1.02],
     [62.6, 1.2, 1.3, 0.4, 0.95],
     [66.9, 3.6, 2.4, 0.3, 0.95],
@@ -319,19 +332,30 @@ export async function renderSoundtrack(rate = 44100) {
     }
   };
   // The leaf hits the end of the chain: steel, wood and the whole frame.
-  play("coup-2", CUES.snap - 0.03, { level: 1.5 }, door, room, stairs);
-  play("chaine", CUES.snap - 0.02, { level: 1.8 }, door, room);
-  clang(CUES.snap, 1.3, 760, 0.5, door, room);
+  play("coup-2", CUES.snap - 0.03, { level: 1.2 }, door, room, stairs);
+  play("chaine", CUES.snap - 0.02, { level: 1.3 }, door, room);
+  clang(CUES.snap, 0.8, 700, 0.5, door, room);
   thump(CUES.snap, 95, 38, 0.55, 1.2, [door, master]);
   rattle(CUES.snap + 0.05, 15, 1.2);
   rattle(6.2, 5, 0.5);
   rattle(12.9, 4, 0.3);
   // He eases the door, works the end of the chain out, lets it drop.
-  creak(CUES.slack, 0.8, 30, 52, 0.09, [door, room]);
-  play("chaine", CUES.unhook - 0.1, { level: 0.55, rate: 1.1 }, door, room);
-  play("serrure", CUES.unhook + 0.3, { level: 0.4, rate: 1.3 }, door, room);
-  play("chaine", CUES.unhook + 0.75, { level: 0.95 }, door, room);
-  rattle(CUES.unhook + 0.8, 9, 0.8);
+  rattle(CUES.leaves + 0.35, 4, 0.35);
+  creak(CUES.slack, 0.7, 30, 52, 0.09, [door, room]);
+  thump(CUES.slack + 0.75, 110, 52, 0.2, 0.35, [door, room]);
+  // Finger and thumb, the slide, the way out, the fall: one sound each.
+  click(CUES.unhook - 0.2, 0.3, [door, room]);
+  play(
+    "chaine",
+    CUES.unhook - 0.18,
+    { level: 0.35, rate: 1.2, length: 0.35 },
+    door,
+    room,
+  );
+  play("serrure", CUES.unhook, { level: 0.35, rate: 1.15 }, door, room);
+  click(CUES.free - 0.05, 0.45, [door, room]);
+  play("chaine", CUES.free + 0.24, { level: 0.95 }, door, room);
+  rattle(CUES.free + 0.38, 9, 0.8);
   play("poignee", CUES.handle + 0.1, { level: 1 }, door, room);
   play("grincement", CUES.open + 0.1, { level: 0.6 }, door, stairs);
 
@@ -394,7 +418,16 @@ export async function renderSoundtrack(rate = 44100) {
   for (const caption of CAPTIONS) {
     const { who, voice, start } = caption;
     if (who === "pensée") play(voice, start, { level: 1.25 }, glue, thought);
-    if (who === "adam") play(voice, start, { level: 1.25 }, glue, room);
+    // Under his breath: he is not sure he should say it.
+    const low = voice === "adam-5";
+    if (who === "adam")
+      play(
+        voice,
+        start,
+        { level: low ? 1 : 1.25, rate: low ? 0.95 : 1 },
+        glue,
+        room,
+      );
     if (who === "voisin")
       play(
         voice,
@@ -410,8 +443,8 @@ export async function renderSoundtrack(rate = 44100) {
     }
   }
   // Father and son, sobs and cloth.
-  play("draps", 47.9, { level: 0.35, length: 0.8 }, father, stairs);
-  play("soupir", 48.4, { level: 0.3, rate: 1.7 }, son);
+  play("draps", CUES.safe, { level: 0.35, length: 0.8 }, father, stairs);
+  play("soupir", CUES.safe + 0.4, { level: 0.3, rate: 1.7 }, son);
 
   /* ---- The first one ----------------------------------------------------- */
   for (const at of footfalls(firstAt, CUES.follower - 1.4, CUES.hit)) {
@@ -471,10 +504,11 @@ export async function renderSoundtrack(rate = 44100) {
   groan(CUES.hunt + 0.9, CUES.hit, 0.8, 1.12, first);
   groan(54, CUES.shut + 1.2, 0.3, 0.72, first);
   groan(CUES.rising, CUES.end, 0.5, 0.86, first);
-  appear(CUES.identify + 0.2, [659.3, 987.8], 0.1);
+  click(CUES.identify + 0.22, 0.12, [master]);
+  appear(CUES.identify + 0.22, [659.3, 987.8], 0.13);
 
   /* ---- The trolley ------------------------------------------------------- */
-  const cart = placed(towards(() => [CART.x + 0.8, 0, CART.z]));
+  const cart = placed(towards((t) => cartAt(t).position));
   click(CUES.grab + 0.4, 0.4, [cart, room]);
   const rolling = filter("bandpass", 420, 0.8);
   send(
@@ -484,7 +518,7 @@ export async function renderSoundtrack(rate = 44100) {
       envelope([
         [CUES.shove - 0.3, 0],
         [CUES.shove, 0.15],
-        [CUES.shove + 0.45, 0.9],
+        [CUES.shove + 0.55, 0.9],
         [CUES.hit, 0.5],
       ]),
     ),
@@ -495,47 +529,76 @@ export async function renderSoundtrack(rate = 44100) {
     clang(at, 0.16 + 0.03 * i, 1500 + 500 * random(), 0.12, cart, stairs);
     at += 0.05 + 0.07 * random();
   }
-  for (const [after, level, pitch, length] of [
-    [0, 1.5, 310, 1.1],
-    [0.22, 0.7, 520, 0.6],
-    [0.5, 1.2, 270, 1.2],
-    [0.71, 0.6, 610, 0.5],
-    [0.92, 1.1, 340, 1.1],
-    [1.18, 1.5, 230, 1.7],
-    [1.42, 0.6, 480, 0.9],
-    [1.72, 0.45, 390, 1.3],
+  // Front wheels over the edge; the blow, soft then hard; what is in it.
+  const front = CUES.shove + 0.55;
+  clang(front, 0.5, 520, 0.3, cart, stairs);
+  thump(front, 140, 60, 0.2, 0.5, [cart, stairs]);
+  thump(CUES.hit, 95, 34, 0.45, 1.3, [cart, stairs, master]);
+  play("coup-1", CUES.hit - 0.02, { level: 1, rate: 0.75 }, cart, stairs);
+  clang(CUES.hit, 0.9, 330, 0.7, cart, stairs);
+  for (const [at, level] of [
+    [CUES.hit + 0.09, 0.6],
+    [CUES.topple + 0.34, 0.5],
+    [CUES.topple + 0.84, 0.7],
+  ])
+    play("coup-2", at, { level, rate: 0.9, length: 0.3 }, cart, stairs);
+  // Pushed back together, wheel after wheel, step after step.
+  for (const [after, level] of [
+    [0.2, 0.45],
+    [0.36, 0.5],
+    [0.52, 0.55],
   ]) {
-    const at = CUES.hit + after;
+    clang(CUES.hit + after, level, 470 + 90 * random(), 0.25, cart, stairs);
+    play(
+      "pas-traine-1",
+      CUES.hit + after - 0.05,
+      { level: 0.5, length: 0.3 },
+      first,
+      stairs,
+    );
+  }
+  // Free of him, it goes down alone.
+  for (const [after, level, pitch, length] of [
+    [0.12, 0.5, 560, 0.5],
+    [0.32, 0.9, 340, 0.8],
+    [0.48, 0.7, 450, 0.6],
+    [0.62, 1.0, 300, 0.9],
+    [0.8, 1.5, 230, 1.7],
+    [1.1, 0.8, 380, 0.9],
+    [1.38, 0.45, 390, 1.3],
+  ]) {
+    const at = CUES.topple + after;
     clang(at, level, pitch, length, cart, stairs, stairs);
     thump(at, 130, 55, 0.3, 0.55 * level, [cart, stairs]);
     play(
       "chaine",
       at,
-      { level: 0.7 * level, rate: 0.55, length: 0.6 },
+      { level: 0.6 * level, rate: 0.55, length: 0.6 },
       cart,
       stairs,
     );
   }
   shout(CUES.hit + 0.03, 0.6, 96, 0.45, 1, first, stairs);
   for (const [after, level] of [
-    [0.3, 0.6],
-    [0.62, 1.1],
-    [0.8, 0.5],
+    [0.24, 0.5],
+    [0.55, 1.1],
+    [0.72, 0.5],
   ]) {
-    thump(CUES.hit + after, 105, 36, 0.45, level, [first, stairs]);
-    play(
-      "coup-1",
-      CUES.hit + after,
-      { level: 0.7 * level, rate: 0.72 },
-      first,
-      stairs,
-    );
+    const at = CUES.topple + after;
+    thump(at, 105, 36, 0.45, level, [first, stairs]);
+    play("coup-1", at, { level: 0.7 * level, rate: 0.72 }, first, stairs);
   }
 
   /* ---- The door opposite -------------------------------------------------- */
-  play("grincement", CUES.shut, { level: 0.35, length: 0.7 }, opposite, stairs);
-  play("coup-2", CUES.shut + 0.7, { level: 1.1 }, opposite, stairs);
-  thump(CUES.shut + 0.7, 92, 40, 0.5, 0.9, [opposite, stairs]);
+  play(
+    "grincement",
+    CUES.shut,
+    { level: 0.35, length: 0.45 },
+    opposite,
+    stairs,
+  );
+  play("coup-2", CUES.shut + 0.46, { level: 1.3 }, opposite, stairs);
+  thump(CUES.shut + 0.46, 92, 40, 0.5, 0.9, [opposite, stairs]);
   play("verrou", CUES.bolt, { level: 1.1 }, opposite, stairs);
   play("verrou", CUES.bolt + 0.42, { level: 1, rate: 0.94 }, opposite, stairs);
   // Something heavy pushed against it from inside.
@@ -592,29 +655,40 @@ export async function renderSoundtrack(rate = 44100) {
           stairs,
         );
     }
-    const pitch = [1.25, 0.8, 0.68, 0.95][i];
-    groan(from + 0.4, CUES.cry - 0.1 * i, 0.32, pitch, place);
-    groan(CUES.cry + 0.5 * i, CUES.end, 0.75, pitch * 1.12, place);
+    // Four throats: one pants, one roars, one wheezes low, one hardly breathes.
+    const pitch = [1.42, 0.82, 0.58, 1.05][i];
+    groan(from + 0.4, CUES.cry - 0.1 * i, 0.32, pitch, voices[i]);
+    if (i === 0)
+      for (let at = CUES.cry; at < CUES.end - 0.5; at += 0.72 + 0.2 * random())
+        groan(at, at + 0.5, 0.75, pitch * (1 + 0.15 * random()), voices[i]);
+    else
+      groan(
+        CUES.cry + 0.5 * i,
+        CUES.end,
+        [0, 0.8, 0.7, 0.4][i],
+        pitch * [1, 1.12, 1, 1.3][i],
+        voices[i],
+      );
   });
   // One of them has seen him.
   play(
     "cri",
     CUES.cry,
     { level: 1.1, rate: 0.7, offset: 0.12, length: 2.2 },
-    horde[1],
+    voices[1],
     stairs,
   );
-  shout(CUES.cry, 1.5, 150, 0.6, 1, horde[1], stairs);
-  shout(CUES.cry + 0.7, 1.2, 210, 0.35, 0.9, horde[0], stairs);
-  shout(CUES.cry + 1.3, 1.4, 92, 0.4, 1, horde[2], stairs);
-  shout(72.9, 1.1, 190, 0.35, 1, horde[0], stairs);
-  shout(74, 1.0, 105, 0.35, 1, horde[3], stairs);
-  shout(CUES.lunge, 1.35, 170, 0.9, 1, horde[1], stairs);
+  shout(CUES.cry, 1.5, 150, 0.6, 1, voices[1], stairs);
+  shout(CUES.cry + 0.7, 1.2, 210, 0.35, 0.9, voices[0], stairs);
+  shout(CUES.cry + 1.3, 1.4, 92, 0.4, 1, voices[2], stairs);
+  shout(72.9, 1.1, 190, 0.35, 1, voices[0], stairs);
+  shout(74, 1.0, 105, 0.35, 1, voices[3], stairs);
+  shout(CUES.lunge, 1.35, 170, 0.9, 1, voices[1], stairs);
   play(
     "cri",
     CUES.lunge + 0.1,
     { level: 1.3, rate: 0.62, offset: 0.2, length: 1.3 },
-    horde[1],
+    voices[1],
     stairs,
   );
 

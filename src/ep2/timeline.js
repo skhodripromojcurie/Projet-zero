@@ -172,7 +172,7 @@ const LOOKS = [
   [CUES.topple + 0.1, 0.5, [3.55, -0.35, 7.9]],
   [51.5, 0.6, neighbour],
   [CUES.thanks + 0.7, 0.72, [3.0, 0.0, 7.9]],
-  [CUES.shut - 0.1, 0.7, [0.98, 1.35, 9.7]],
+  [CUES.shut - 0.4, 0.6, [0.98, 1.35, 9.7]],
   // The mat, the scattered shoes; then the door again, shut for good.
   [57.0, 0.6, [1.16, 0.98, 9.68]],
   [58.1, 0.6, [0.98, 1.42, 9.7]],
@@ -489,6 +489,8 @@ export function sampleEpisode(time) {
   return {
     pose: body.pose,
     standing: { yaw: body.yaw },
+    // Looking over his shoulder, he would see the inside of his own collar.
+    unseen: t > 54.5 && t < 55.8,
     camera,
     lids,
     inner: false,
