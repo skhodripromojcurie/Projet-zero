@@ -65,13 +65,13 @@ function poster(title, line, back, ink) {
 function cartonTexture(seed) {
   const random = seeded(seed);
   return canvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#a9845a";
+    ctx.fillStyle = "#8c7152";
     ctx.fillRect(0, 0, w, h);
     for (let x = 0; x < w; x += 3) {
       ctx.fillStyle = `rgba(60,38,18,${0.03 + 0.07 * random()})`;
       ctx.fillRect(x, 0, 2, h);
     }
-    ctx.fillStyle = "rgba(205,178,130,0.75)";
+    ctx.fillStyle = "rgba(166,146,110,0.7)";
     ctx.fillRect(0, h / 2 - 17, w, 34);
     ctx.fillStyle = "rgba(48,32,20,0.75)";
     ctx.font = "700 24px Arial, sans-serif";
@@ -983,6 +983,7 @@ export function createShop(scene) {
     [[0.46, 0.38, 0.42], [-23.0, 0.61, -0.38], -0.12, 1],
     [[0.5, 0.4, 0.42], [-23.1, 0.2, -0.85], 0.25, 2],
     [[0.4, 0.3, 0.36], [-22.95, 0.95, -0.36], 0.3, 2],
+    [[0.44, 0.36, 0.38], [-23.12, 0.58, -0.84], -0.1, 1],
   ].map(([size, at, turn, k]) => {
     const carton = box(store, "Carton", size, at, cartons[k]);
     carton.rotation.y = turn;
@@ -1037,7 +1038,7 @@ export function createShop(scene) {
   tube(root, [-16.6, height - 0.08, -1.4], tubeOn);
   tube(root, [-16.6, height - 0.08, -3.6], tubeOff);
   const weak = new THREE.MeshBasicMaterial({ color: "#cfd6cf" });
-  tube(store, [-21.4, STORE.height - 0.08, -0.9], weak);
+  tube(store, [-22.3, STORE.height - 0.08, -0.9], weak);
   const neon = new THREE.PointLight("#dcebf2", 5.5, 9, 1.5);
   neon.position.set(-16.7, height - 0.22, -1.5);
   const day = new THREE.SpotLight("#9dc0ea", 40, 12, 0.72, 0.85, 1.2);
@@ -1048,8 +1049,8 @@ export function createShop(scene) {
   day.shadow.camera.near = 0.4;
   day.shadow.bias = -0.0008;
   const bulb = new THREE.SpotLight("#d6e0d6", 13, 8, 1.35, 0.8, 1.25);
-  bulb.position.set(-21.3, STORE.height - 0.14, -0.8);
-  bulb.target.position.set(-21.7, 0, -1.0);
+  bulb.position.set(-22.3, STORE.height - 0.14, -0.8);
+  bulb.target.position.set(-22.0, 0, -1.0);
   bulb.castShadow = true;
   bulb.shadow.mapSize.set(1024, 1024);
   bulb.shadow.camera.near = 0.15;
