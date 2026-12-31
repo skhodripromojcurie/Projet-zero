@@ -289,14 +289,15 @@ export function createCart(parent) {
     return wheel;
   });
   // A net of potatoes and a carton left in it.
+  const parcel = group(cart, "Contenu");
   box(
-    cart,
+    parcel,
     "Carton",
     [0.26, 0.2, 0.24],
     [-0.16, 0.6, 0.02],
     material("#8a6d4a", 0.95),
   );
-  return { root: cart, wheels };
+  return { root: cart, wheels, parcel };
 }
 
 /** One storey: landing slab, the flight down from it, the flight up. */
@@ -851,10 +852,20 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
     map: plateTexture("SORTIE", { back: "#1d7a48", ink: "#eafff0", size: 52 }),
     fog: false,
   });
+  // The way out is by the stairs: that is where the sign hangs.
+  const way = group(root, "Panneau de sortie", [2.42, 2.36, 8.03]);
+  way.rotation.y = -Math.PI / 2;
+  box(way, "Caisson", [0.32, 0.14, 0.03], [0, 0, 0], material("#cfd3cc", 0.6));
+  for (const s of [-1, 1])
+    box(way, "Tige", [0.008, 0.36, 0.008], [s * 0.12, 0.25, 0], brass);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.105), sign);
-  plate.rotation.y = Math.PI;
-  plate.position.z = -0.027;
-  block.add(plate);
+  plate.position.z = 0.017;
+  way.add(plate);
+  const glass = new THREE.MeshBasicMaterial({ fog: false });
+  const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.09), glass);
+  lens.rotation.y = Math.PI;
+  lens.position.z = -0.027;
+  block.add(lens);
   const emergency = new THREE.SpotLight("#cfeedd", 8.5, 9, 1.25, 0.9, 1.25);
   emergency.position.set(doorX, 2.24, back - 0.12);
   emergency.target.position.set(1.7, 0, 8.1);
@@ -901,7 +912,8 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
       const kept = light.isSpotLight ? 0.6 : 0.3;
       light.intensity = full[i + 2] * kept * day;
     });
-    sign.color.setScalar(0.06 + 0.74 * lamp);
+    sign.color.setScalar(0.06 + 0.5 * lamp);
+    glass.color.set("#dcefe2").multiplyScalar(0.05 + 0.6 * lamp);
   };
   return { root, doors, cart, walls, dim, inside };
 }

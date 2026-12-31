@@ -32,8 +32,22 @@ const HEIGHTS = {
   }`,
 };
 
+// Days in the same clothes, a fall, and a bite where the neck meets the shoulder.
+const SOIL = `
+  float pzDirt = 0.6 * pzNoise(vRest * 8.0) + 0.4 * pzNoise(vRest * 29.0);
+  float pzLow = smoothstep(0.75, 0.05, vRest.y);
+  vec3 pzAt = vRest - vec3(0.085, 1.47, 0.02);
+  float pzBite = length(pzAt * vec3(1.0, 0.8, 0.9)) + 0.05 * (pzNoise(vRest * 34.0) - 0.5);
+  float pzRun = smoothstep(0.5, 0.72, pzNoise(vRest * vec3(46.0, 5.0, 46.0)))
+    * smoothstep(0.075, 0.03, abs(pzAt.x)) * step(pzAt.y, 0.0) * smoothstep(-0.3, -0.02, pzAt.y) * step(-0.04, vRest.z);
+`;
+const SOILED = {
+  cloth: `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.029, 0.021), 0.62 * smoothstep(0.42, 0.7, pzDirt + 0.18 * pzLow));`,
+  skin: `diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(0.5, 0.75, pzDirt);`,
+};
+
 /** Adds the relief of `kind` ("haut", "bas" or "peau") to a standard material. */
-export function relief(material, kind, strength = 1) {
+export function relief(material, kind, strength = 1, soiled = false) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vRest;")
@@ -57,11 +71,17 @@ export function relief(material, kind, strength = 1) {
           vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
           float det = dot(sx, r1) * faceDirection;
           normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2));
+          ${
+            soiled
+              ? `${SOIL}${SOILED[kind === "peau" ? "skin" : "cloth"]}
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.006, 0.005), 0.9 * max(smoothstep(0.085, 0.045, pzBite), 0.75 * pzRun));`
+              : ""
+          }
           ${kind === "peau" ? "" : `diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.001, 0.007, h);`}
         }`,
       );
   };
-  material.customProgramCacheKey = () => `relief-${kind}-${strength}`;
+  material.customProgramCacheKey = () => `relief-${kind}-${strength}-${soiled}`;
   material.needsUpdate = true;
   return material;
 }

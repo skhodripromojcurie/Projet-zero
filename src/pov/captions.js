@@ -62,12 +62,14 @@ export function drawText(canvas, time, { caption, title, card }) {
     type(0.13, 0.006);
     const wide = ctx.measureText(title[0]).width / w;
     const size = 0.13 * Math.min(1, 0.84 / wide);
-    centred(title[0], 0.43, size, hour, 0.006);
-    centred(title[1], 0.465, 0.032, hour * 0.8, 0.006);
+    // `title[2]`: higher, when something happens in the middle of the picture.
+    const y = title[2] ?? 0.43;
+    centred(title[0], y, size, hour, 0.006);
+    centred(title[1], y + 0.035, 0.032, hour * 0.8, 0.006);
   }
   // Cut to black, nothing, then two words.
-  const { text, start, end } = card;
+  const { text, start, end, size = 0.057 } = card;
   const opacity =
     smooth(start, start + 0.3, time) * (1 - smooth(end - 0.2, end, time));
-  if (opacity > 0) centred(text, 0.5, 0.042, opacity * 0.9, 0.014);
+  if (opacity > 0) centred(text, 0.5, size, opacity * 0.9, 0.014);
 }

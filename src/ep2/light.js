@@ -9,7 +9,6 @@ export const OUTAGES = [
   [31.0, 31.12],
   [33.35, 33.5],
   [39.72, 40.27], // He was bent double; when it comes back, he is looking.
-  [CUES.hit + 0.02, CUES.hit + 0.1],
   [57.9, 58.05],
   [CUES.thud + 0.04, CUES.thud + 0.32],
   [CUES.thud2 + 0.05, CUES.thud2 + 0.2],

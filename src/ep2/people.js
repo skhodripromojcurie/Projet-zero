@@ -10,7 +10,8 @@ import {
 import { createActor, infected, living, lookAt } from "../actors/acting.js";
 import { timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES } from "./cues.js";
-import { doorAt } from "./props.js";
+import { groundAt } from "../environments/stairs-plan.js";
+import { bumperAt, doorAt, onCart } from "./props.js";
 import { onLeaf } from "./set.js";
 
 const between = (t, a, b, d = 0.4) =>
@@ -53,6 +54,7 @@ const door = createActor({
   play: (t, walk) => neighbourPose(t, walk),
 });
 // With his son: down on one knee, then home.
+const HOME = CUES.flee + 0.5;
 const home = createActor({
   points: [
     [2.28, 8.88],
@@ -62,20 +64,20 @@ const home = createActor({
     [0.95, 10.35],
   ],
   pace: [
-    [46.4, 0],
-    [47.6, 0.42],
+    [HOME, 0],
+    [CUES.safe - 0.05, 0.42],
     [51.4, 0.44],
-    [52.9, 1.25],
-    [53.9, 1.4],
-    [55.0, 2.4],
+    [52.8, 1.25],
+    [53.6, 1.4],
+    [54.8, 2.15],
   ],
   step: 0.55,
   facing: (t, here) =>
     t < 51
       ? track(
           [
-            [46.4, 1.35],
-            [47.6, 1.95],
+            [HOME, 1.35],
+            [CUES.safe, 1.95],
             [50.5, 1.95],
             [51, 0.9],
           ],
@@ -106,11 +108,30 @@ function neighbourPose(t, walk) {
   const eye = [walk.x, walk.y + NEIGHBOUR_HEIGHT, walk.z];
   const leaning = 1 - smooth(CUES.leaves - 0.2, CUES.leaves + 0.4, t);
   j.spine[0] += 0.12 * leaning;
+  // He has run up and down these stairs: it shows in his shoulders.
+  const winded = 1 - 0.5 * smooth(24, 30, t);
+  const heave = Math.sin(t * 7.4) * winded;
+  j.clavicleL[2] += 0.055 * heave;
+  j.clavicleR[2] -= 0.055 * heave;
+  j.chest[0] -= 0.035 * heave;
+  j.head[0] += 0.02 * heave + 0.05 * noise(t * 2.3, 71);
+  j.head[1] += 0.07 * noise(t * 1.7, 72);
+  j.head[2] += 0.05 * noise(t * 1.3, 73);
+  // Eyes that never rest, brows drawn together.
+  pose.gaze.yaw +=
+    0.16 *
+    Math.sign(noise(t * 1.9, 74)) *
+    smooth(0.1, 0.25, Math.abs(noise(t * 1.9, 74)));
+  pose.gaze.pitch += 0.05 * noise(t * 2.7, 75);
+  pose.face.browDownLeft = 0.4 + 0.2 * noise(t * 1.1, 76);
+  pose.face.browDownRight = 0.35 + 0.2 * noise(t * 1.1, 77);
+  pose.face.browInnerUp = 0.95;
   // He keeps checking the stairs behind him.
   const glance = [
     [7.4, 8.3],
     [12.55, 13.2],
     [16.0, 16.9],
+    [18.35, 19.1],
     [19.4, 21.6],
   ].reduce((sum, [a, b]) => Math.max(sum, between(t, a, b, 0.3)), 0);
   const adam = [1.5, 1.58, 6.85];
@@ -124,7 +145,7 @@ function neighbourPose(t, walk) {
       weight: glance,
       chest: 0.12,
     });
-  } else if (t < 47.4)
+  } else if (t < CUES.safe)
     lookAt(pose, { eye, yaw: walk.yaw, target: childHead(t) ?? down });
   else if (t < 51.6) {
     lookAt(pose, { eye, yaw: walk.yaw, target: childHead(t), weight: 0.8 });
@@ -161,31 +182,45 @@ function neighbourPose(t, walk) {
     });
   }
   // Both hands on the rail, then held out to his son.
-  const rail = between(t, CUES.leaves + 1.5, 46.7, 0.4);
+  const rail = between(t, CUES.leaves + 1.5, CUES.flee + 0.9, 0.4);
   if (rail > 0)
     for (const [side, x] of [
       ["L", 2.55],
       ["R", 2.55],
     ])
       hands[side].push({
-        weight: rail * (side === "R" ? 1 : 1 - 0.95 * between(t, 44.6, 47.4)),
+        weight:
+          rail *
+          (side === "R"
+            ? 1
+            : 1 - 0.95 * between(t, CUES.flee - 0.7, CUES.safe + 0.3)),
         target: [x - 0.05, 1.02, side === "L" ? 8.52 : 8.72],
         fingers: [0.95, -0.1, side === "L" ? 0.3 : -0.3],
         palm: [0, -1, 0],
         curl: 0.8,
         elbow: [0, -1, side === "L" ? -0.4 : 0.4],
       });
-  const call = between(t, 44.6, 47.0, 0.4);
-  if (call > 0)
+  const child = childAt(t);
+  // Bent double over the stairs, a hand down to the height of his son.
+  const call = between(t, CUES.flee - 0.7, CUES.safe + 0.15, 0.45);
+  if (call > 0 && child) {
+    const [cx, cy, cz] = child.position;
     hands.L.push({
       weight: call,
-      target: [2.75, 1.12, 8.35],
-      fingers: [0.9, 0.1, -0.35],
-      palm: [0, 0.8, -0.5],
-      curl: 0.2,
-      elbow: [0, -1, -0.3],
+      target: [
+        Math.min(cx - 0.06, 2.86),
+        Math.max(cy + 0.86, 0.6),
+        mix(8.4, cz, 0.6),
+      ],
+      fingers: [0.9, -0.3, -0.2],
+      palm: [-0.2, 0.3, -0.8],
+      curl: 0.2 + 0.25 * smooth(CUES.safe - 0.3, CUES.safe, t),
+      elbow: [0, -0.8, -0.6],
     });
-  const child = childAt(t);
+    j.hips[0] += 0.32 * call;
+    j.spine[0] += 0.28 * call;
+    j.chest[0] += 0.12 * call;
+  }
   const kneel = kneelAt(t);
   if (kneel > 0 && child) {
     const [cx, cy, cz] = child.position;
@@ -221,10 +256,10 @@ function neighbourPose(t, walk) {
   j.spine[0] += 0.18 * kneel;
   return { pose, hands, curl };
 }
-const kneelAt = (t) => between(t, 47.9, 51.4, 0.55);
+const kneelAt = (t) => between(t, CUES.safe + 0.1, 51.4, 0.55);
 export function neighbourAt(t) {
   if (t > 55.9) return null;
-  const state = (t < 46.4 ? door : home).at(t);
+  const state = (t < HOME ? door : home).at(t);
   const kneel = kneelAt(t);
   state.position[1] -= 0.36 * kneel;
   return state;
@@ -248,10 +283,15 @@ const up = createActor({
     [CUES.child, 1.3],
     [CUES.child + 1.5, 2.75],
     [CUES.child + 2.9, 4.3],
-    [CUES.child + 4.6, 5.25],
-    [CUES.flee, 5.35],
-    [CUES.flee + 1.25, 6.45],
-    [CUES.flee + 1.95, 7.0],
+    [CUES.child + 4.4, 4.95],
+    // Up a step backwards, then another.
+    [CUES.stare + 0.5, 5.02],
+    [CUES.stare + 1.3, 5.2],
+    [CUES.stare + 2.9, 5.26],
+    [CUES.hunt - 0.2, 5.42],
+    [CUES.flee, 5.5],
+    [CUES.flee + 1.05, 6.45],
+    [CUES.safe, 7.0],
   ],
   step: 0.42,
   width: 0.065,
@@ -268,8 +308,8 @@ const inside = createActor({
     [2.34, 9.12],
     [1.9, 9.43],
     [1.35, 9.52],
-    [1.0, 9.85],
-    [0.9, 10.5],
+    [0.95, 9.85],
+    [0.76, 10.42],
   ],
   pace: [
     [50.6, 0],
@@ -288,13 +328,26 @@ function childPose(t, walk) {
   const j = pose.joints;
   const eye = [walk.x, walk.y + CHILD_HEIGHT, walk.z];
   const frozen = between(t, CUES.child + 3.3, CUES.flee + 0.1, 0.5);
-  if (frozen > 0)
+  if (frozen > 0) {
+    // At it, at his father, at it again.
+    const plea = Math.max(
+      between(t, 41.0, 42.1, 0.25),
+      between(t, 43.3, 44.2, 0.25),
+      smooth(CUES.hunt + 0.2, CUES.hunt + 0.5, t),
+    );
+    const [fx, fy, fz] = firstHead(t);
     lookAt(pose, {
       eye,
       yaw: walk.yaw,
-      target: [4.9, -0.1, 8.1],
+      target: [mix(fx, 2.35, plea), mix(fy, 1.45, plea), mix(fz, 8.75, plea)],
       weight: frozen,
     });
+    // His knees give; it goes up to his shoulders.
+    j.hips[2] += 0.016 * frozen * Math.sin(t * 41);
+    j.spine[2] -= 0.02 * frozen * Math.sin(t * 41 + 0.7);
+    j.hips[0] += 0.02 * frozen * Math.sin(t * 53);
+    j.spine[0] -= 0.1 * frozen * smooth(CUES.stare, CUES.stare + 0.3, t);
+  }
   const huddle = kneelAt(t);
   // Arms gathered against him, shoulders up.
   for (const [side, s] of [
@@ -310,7 +363,19 @@ function childPose(t, walk) {
   j.spine[0] += 0.12 * frozen + 0.2 * huddle;
   j.head[0] += 0.2 * huddle;
   pose.face.jawOpen = Math.max(0.25, 0.8 * speech("enfant", t));
-  return { pose, curl: { L: 0.6, R: 0.6 } };
+  // One hand clings to a bar of the rail, and will not hold still.
+  const hands = { L: [], R: [] };
+  const cling = between(t, CUES.child + 3.6, CUES.flee + 0.15, 0.4);
+  if (cling > 0)
+    hands.L.push({
+      weight: cling,
+      target: [3.33, walk.y + 0.76 + 0.006 * noise(t * 9, 33), 8.5],
+      fingers: [0.5, 0.35, 0.75],
+      palm: [0.75, 0, -0.5],
+      curl: 0.75 + 0.22 * noise(t * 3.1, 34),
+      elbow: [-0.5, -0.8, 0],
+    });
+  return { pose, hands, curl: { L: 0.6, R: 0.6 + 0.2 * noise(t * 2.7, 35) } };
 }
 export function childAt(t) {
   if (t < CUES.child - 1.2 || t > 55.6) return null;
@@ -346,9 +411,9 @@ const first = createActor({
     [CUES.trip + 0.5, 2.2],
     [CUES.stare + 0.6, 2.24],
     [CUES.hunt, 2.6],
-    [45.6, 2.95],
-    [46.3, 3.03],
-    [47.4, 3.4],
+    [CUES.flee - 0.1, 2.93],
+    [CUES.flee + 0.6, 3.02],
+    [CUES.grab, 3.4],
     [CUES.hit, 4.35],
     [CUES.hit + 0.4, 4.42],
   ],
@@ -377,7 +442,7 @@ const first = createActor({
     const eye = [walk.x, walk.y + 1.6, walk.z];
     // On his hands, up again as if pulled by a string; then the head snaps.
     const down = between(t, CUES.trip, CUES.stare - 0.35, 0.55);
-    const slip = between(t, 45.5, 46.9, 0.35);
+    const slip = between(t, CUES.flee - 0.2, CUES.flee + 1.1, 0.35);
     const stoop = Math.max(down, 0.6 * slip);
     j.hips[0] += 0.75 * stoop;
     j.spine[0] += 0.5 * stoop;
@@ -402,20 +467,35 @@ const first = createActor({
       pose.face.eyeBlinkLeft *= 1 - seen;
       pose.face.eyeWideLeft = pose.face.eyeWideRight = 0.7 * seen;
     }
+    // The head never settles: it sinks, is caught, rolls to the other side.
+    const drift = smooth(CUES.stare + 0.4, CUES.stare + 1.2, t);
+    j.head[2] += drift * (0.3 * noise(t * 0.75, 90) + 0.1 * noise(t * 2.9, 91));
+    j.head[1] += 0.14 * drift * noise(t * 0.6, 92);
+    const spasm = (seed) => Math.max(0, noise(t * 3.4, seed)) ** 2;
     const drop = 0.42 * down + 0.2 * slip;
     return {
       pose,
       position: [walk.x, walk.y - 0.07 - drop, walk.z],
-      curl: { L: 0.55, R: mix(0.45, 0.25, hunt) },
+      curl: {
+        L: 0.35 + 0.9 * spasm(93),
+        R: mix(0.4, 0.2, hunt) + 0.8 * spasm(94),
+      },
     };
   },
 });
 
-/** Face down on the steps once the trolley has taken his legs away. */
+/** Pushed back by the trolley, bent over it, then face down on the steps. */
+const BACK = 0.57; // Metres down the stairs before it slips by.
+const LOW = 1.08; // How deep he folds over the basket.
 function fallen(t) {
-  const state = first.at(Math.min(t, CUES.hit + 0.12));
+  const state = first.at(Math.min(t, CUES.hit));
   const u = t - CUES.hit;
-  const f = smooth(0.02, 0.62, u) ** 1.4;
+  const v = t - CUES.topple;
+  // Carried by the basket for as long as it is in front of him.
+  const pushed = (at) =>
+    clamp(bumperAt(at)[0] + 0.15 - state.position[0], 0, BACK);
+  const carry = mix(pushed(Math.min(t, CUES.topple)), BACK, smooth(0, 0.3, v));
+  const f = smooth(-0.04, 0.55, v) ** 1.4;
   const wake = smooth(53.2, 55.5, t);
   const push = track(
     [
@@ -439,12 +519,24 @@ function fallen(t) {
   for (const name of ["hips", "spine", "chest"])
     j[name] = j[name].map((v) => v * (1 - 0.85 * k));
   // Thrown out in front of him, then hauling.
-  const struck = pulse(u, 0.1, 0.09, 0.45);
-  const fold = pulse(u, 0.3, 0.26, 0.45);
-  j.hips[1] -= 0.45 * struck;
-  j.chest[1] -= 0.35 * struck;
-  j.spine[2] += 0.12 * struck;
-  j.head[2] -= 0.35 * struck;
+  // The blow first throws his chest back and his head after it…
+  const struck = pulse(u, 0.07, 0.07, 0.22);
+  j.spine[0] -= 0.55 * struck;
+  j.chest[0] -= 0.35 * struck;
+  j.neck[0] +=
+    0.3 * pulse(u, 0.05, 0.05, 0.12) - 0.45 * pulse(u, 0.17, 0.08, 0.2);
+  // …then he doubles up over the basket, and hangs on to it.
+  const bent = smooth(0.16, 0.42, u) * (1 - smooth(0, 0.3, v));
+  j.hips[0] += 0.3 * bent;
+  j.spine[0] += 0.42 * bent * LOW;
+  j.chest[0] += 0.25 * bent * LOW;
+  j.head[2] += 0.25 * bent * Math.sin(u * 13);
+  // It slips away under his right arm: he turns with it, and has nothing left.
+  const lost = pulse(v, 0.12, 0.14, 0.4);
+  j.hips[1] -= 0.4 * lost;
+  j.chest[1] -= 0.3 * lost;
+  j.spine[2] += 0.12 * lost;
+  const fold = pulse(v, 0.24, 0.24, 0.4);
   j.hips[0] += 0.35 * fold;
   const twitch = 0.12 * wake * noise(t * 2.6, 60);
   j.upperArmL = [
@@ -475,17 +567,56 @@ function fallen(t) {
       chest: 0.05,
     });
   const [x, y, z] = state.position;
-  const impact = pulse(t, CUES.hit + 0.62, 0.04, 0.3);
+  const impact = pulse(v, 0.55, 0.04, 0.3);
+  // Two steps back that he never decided, dragged more than walked.
+  const grip = 1 - smooth(-0.02, 0.14, v);
+  const feet = {};
+  for (const [side, at] of [
+    ["R", 0.08],
+    ["L", 0.3],
+  ]) {
+    const foot = state.feet[side];
+    const w = smooth(at, at + 0.26, u);
+    const fx = foot.x + (BACK - 0.06) * w;
+    feet[side] = {
+      ...foot,
+      x: fx,
+      y:
+        mix(foot.y, groundAt(fx, foot.z, foot.y), smooth(0.35, 1, w)) +
+        0.05 * Math.sin(Math.PI * w),
+      pitch: 0.35 * Math.sin(Math.PI * w),
+      swing: w > 0 && w < 1 ? w : 0,
+    };
+  }
+  // Both hands on the wire, one each side.
+  const cling = smooth(0.1, 0.24, u) * (1 - smooth(-0.1, 0.1, v));
+  const hold = (s) => ({
+    weight: cling,
+    target: onCart(t, [0.27, 0.93, 0.2 * s]),
+    fingers: [-0.8, -0.5, 0.2 * s],
+    palm: [-0.3, -0.9, -0.3 * s],
+    curl: 0.8,
+    elbow: [0.4, -0.3, s],
+  });
   return {
     ...state,
     pose,
+    feet,
+    hands: { L: [hold(-1)], R: [hold(1)] },
     position: [
-      x + 0.62 * f - 0.35 * push,
-      y - 0.3 * f + 0.12 * lie + 0.03 * impact + 0.1 * push - 0.16 * fold,
+      x + carry + 0.05 * f - 0.35 * push,
+      y -
+        0.625 * carry -
+        0.06 * bent +
+        0.056 * f +
+        0.12 * lie +
+        0.03 * impact +
+        0.1 * push +
+        0.1 * fold,
       z + 0.05 * f,
     ],
     tilt: [1.02 * lie + 0.12 * push, 0.1 * lie],
-    grip: 1 - smooth(0, 0.12, u),
+    grip,
     curl: { L: 0.4, R: 0.5 },
   };
 }
@@ -494,8 +625,10 @@ export function firstAt(t) {
   return t < CUES.hit ? first.at(t) : fallen(t);
 }
 export const firstHead = (t) => {
-  const s = firstAt(clamp(t, CUES.follower, CUES.hit));
-  return [s.position[0], s.position[1] + 1.6, s.position[2]];
+  const s = firstAt(clamp(t, CUES.follower, CUES.topple + 0.1));
+  // Doubled up, his head comes down.
+  const low = 0.35 * smooth(CUES.hit + 0.15, CUES.hit + 0.45, t);
+  return [s.position[0], s.position[1] + 1.6 - low, s.position[2]];
 };
 
 /* ---- The others -------------------------------------------------------- */
@@ -522,6 +655,12 @@ function follower({
   crouch = 0.05,
   step = 0.5,
   trips = [],
+  // How far each one is from the usual sleepwalker: arms, trunk, a wall.
+  reach = 1,
+  dead = 0,
+  stoop = 0,
+  tempo = 1,
+  wall = 0,
 }) {
   return createActor({
     points,
@@ -538,8 +677,26 @@ function follower({
     play(t, walk) {
       const alert = CUES.cry + 0.3 * Math.abs(noise(seed, 5));
       const hunt = mix(0.12, 1, smoother(alert, alert + 0.7, t));
-      const pose = infected(t, { ...walk, hunt, seed, lame, hang });
+      const pose = infected(t * tempo, { ...walk, hunt, seed, lame, hang });
       const j = pose.joints;
+      // Not everyone holds out both arms; one of them cannot.
+      const bad = lame > 0 ? "L" : "R";
+      for (const side of ["L", "R"]) {
+        const slack = Math.max(1 - reach, side === bad ? dead : 0);
+        const sign = side === "L" ? 1 : -1;
+        const late = 0.16 * Math.sin(Math.PI * walk.phase - 2.4 + sign);
+        const to = [
+          [`upperArm${side}`, 0, 0.12 + late],
+          [`upperArm${side}`, 2, 0.07 * sign],
+          [`forearm${side}`, 0, -0.18],
+          [`hand${side}`, 0, 0.25],
+        ];
+        for (const [name, axis, value] of to)
+          j[name][axis] = mix(j[name][axis], value, slack);
+      }
+      j.spine[0] += stoop;
+      j.neck[0] -= 0.6 * stoop;
+      j.chest[0] += 0.05 * Math.sin(t * 2.6 * tempo + seed);
       const seen = smooth(alert, alert + 0.14, t);
       if (seen > 0) {
         j.neck[0] *= 1 - seen;
@@ -572,7 +729,32 @@ function follower({
       return {
         pose,
         position: [walk.x, walk.y - crouch - drop, walk.z],
-        curl: { L: 0.45, R: mix(0.45, 0.2, hunt) },
+        // One goes down leaning on the wall, hand after hand.
+        hands: {
+          L: [],
+          R:
+            wall > 0
+              ? [
+                  {
+                    weight: wall * smooth(0.4, 1.2, walk.phase),
+                    target: [
+                      walk.x - 0.36 + 0.12 * Math.sin(Math.PI * walk.phase),
+                      walk.y + 1.22 + 0.05 * noise(t * 0.8, seed),
+                      9.68,
+                    ],
+                    fingers: [-0.7, 0.6, 0.2],
+                    palm: [0, 0, 1],
+                    curl: 0.15,
+                    elbow: [0.2, -1, 0.1],
+                  },
+                ]
+              : [],
+        },
+        curl: {
+          L: 0.35 + 0.4 * Math.max(0, noise(t * 2.9, seed + 2)),
+          R:
+            mix(0.45, 0.2, hunt) + 0.35 * Math.max(0, noise(t * 3.3, seed + 3)),
+        },
       };
     },
   });
@@ -581,8 +763,13 @@ const H = CUES.horde;
 const horde = [
   // The one whose hand is seen first: she trails it along the rail.
   follower({
+    // Fast, arms loose, always about to fall.
     seed: 21,
     lame: -1,
+    reach: 0.35,
+    stoop: 0.2,
+    tempo: 1.35,
+    step: 0.56,
     points: above(8.32, 5.05, WALL, 2.2, 9.4),
     pace: [
       [H - 3.6, 0],
@@ -598,6 +785,7 @@ const horde = [
     trips: [71.6],
   }),
   follower({
+    // Straight at him: the only one with both arms out.
     seed: 34,
     lame: 1,
     lunge: true,
@@ -615,8 +803,13 @@ const horde = [
     hang: 0.7,
   }),
   follower({
+    // Along the wall, a hand on it, one leg dragging.
     seed: 47,
     lame: -1,
+    reach: 0.5,
+    wall: 1,
+    tempo: 0.75,
+    step: 0.4,
     points: above(8.3, 5.55, WALL, 3.0, 9.42),
     pace: [
       [H, 0],
@@ -631,8 +824,13 @@ const horde = [
     hang: 1.2,
   }),
   follower({
+    // Upright, head on one side, an arm that no longer answers.
     seed: 58,
     lame: 1,
+    reach: 0.55,
+    dead: 1,
+    stoop: -0.12,
+    tempo: 0.9,
     points: above(7.85, 5.65, RAIL, 3.45, 8.95),
     pace: [
       [H + 1.4, 0],

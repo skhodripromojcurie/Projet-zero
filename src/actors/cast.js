@@ -7,7 +7,11 @@ import { createLegs } from "./legs.js";
 const vector = (v) => new Vector3(...v);
 
 /** Puts a loaded character under the orders of the actors' states. */
-export function createPlayer(scene, character, { tint, strands = 5000 } = {}) {
+export function createPlayer(
+  scene,
+  character,
+  { tint, soiled = false, strands = 5000 } = {},
+) {
   const { root } = character;
   root.rotation.order = "YXZ";
   scene.add(root);
@@ -31,7 +35,8 @@ export function createPlayer(scene, character, { tint, strands = 5000 } = {}) {
     }
     const { name } = object.material;
     const kind = { Haut: "haut", Pantalon: "bas", Peau: "peau" }[name];
-    if (kind) object.material = relief(object.material.clone(), kind);
+    if (kind)
+      object.material = relief(object.material.clone(), kind, 1, soiled);
     // Cards fade out on the samples of a pixel instead of a coarse stipple.
     if (/Cheveux|Sourcils/.test(name)) {
       object.material.alphaHash = false;

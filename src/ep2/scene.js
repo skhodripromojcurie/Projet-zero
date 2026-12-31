@@ -11,7 +11,7 @@ import { createViewer } from "../pov/viewer.js";
 import { samplePov } from "../pov/timeline.js";
 import { childAt, firstAt, hordeAt, neighbourAt, railHand } from "./people.js";
 import { lampAt } from "./light.js";
-import { cartAt, neighbourDoorAt } from "./props.js";
+import { cartAt, neighbourDoorAt, parcelAt } from "./props.js";
 import { CUES, sampleEpisode } from "./timeline.js";
 
 /** cast: Adam, the neighbour, his son, the first one, then those upstairs. */
@@ -54,7 +54,7 @@ export function createLandingShot(canvas, config, cast) {
   const people = {
     father: createPlayer(scene, father, { strands }),
     son: createPlayer(scene, son, { strands }),
-    first: createPlayer(scene, first, { strands }),
+    first: createPlayer(scene, first, { strands, soiled: true }),
     others: others.map((one, i) =>
       createPlayer(scene, one, {
         strands,
@@ -110,6 +110,9 @@ export function createLandingShot(canvas, config, cast) {
       landing.cart.root.position.set(...cart.position);
       landing.cart.root.rotation.set(cart.roll, cart.yaw, cart.pitch, "YZX");
       for (const wheel of landing.cart.wheels) wheel.rotation.z = cart.spin;
+      const parcel = parcelAt(time);
+      landing.cart.parcel.position.set(...parcel.position);
+      landing.cart.parcel.rotation.x = 0.25 * parcel.turn;
       landing.doors.neighbour.rotation.y = neighbourDoorAt(time);
       scene.updateMatrixWorld(true);
 
@@ -124,7 +127,12 @@ export function createLandingShot(canvas, config, cast) {
       reflection.update(
         apart *
           smooth(CUES.leaves, CUES.open, time) *
-          mix(0.14 + 0.12 * close, 0.42 + 0.5 * faces, lamp),
+          mix(
+            // The window behind them is enough to tell one face from the next.
+            0.14 + 0.12 * close + 0.13 * smooth(72.4, 73.4, time),
+            0.42 + 0.5 * faces,
+            lamp,
+          ),
         mix(0.75, 0.2, close),
       );
       panel.mesh.renderOrder = 5;

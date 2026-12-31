@@ -66,7 +66,7 @@ export function createFirstBloodShot(canvas, config, cast) {
   const bar = createIronBar(scene);
 
   const people = {
-    first: createPlayer(scene, first, { strands }),
+    first: createPlayer(scene, first, { strands, soiled: true }),
     others: [
       createPlayer(scene, c, { strands }),
       createPlayer(scene, d, { strands }),
