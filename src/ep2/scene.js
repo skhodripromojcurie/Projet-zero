@@ -116,10 +116,15 @@ export function createLandingShot(canvas, config, cast) {
       viewer.look(s);
       // At the very end the face of the first one has to be seen.
       const close = smooth(CUES.lunge + 0.2, CUES.end - 0.3, time);
+      // Dark, but what the System names must be recognised on a phone.
+      const faces =
+        smooth(CUES.stare, CUES.stare + 0.3, time) *
+        (1 -
+          smooth(CUES.flee, CUES.flee + 1, time) * (1 - smooth(72, 73, time)));
       reflection.update(
         apart *
           smooth(CUES.leaves, CUES.open, time) *
-          mix(0.12 + 0.12 * close, 0.42, lamp),
+          mix(0.14 + 0.12 * close, 0.42 + 0.5 * faces, lamp),
         mix(0.75, 0.2, close),
       );
       panel.mesh.renderOrder = 5;
