@@ -132,6 +132,7 @@ export function createPovShot(canvas, config, character, stranger) {
 
   return {
     camera,
+    pipeline,
     render(time) {
       const s = samplePov(time);
       viewer.stand(s, config, time);

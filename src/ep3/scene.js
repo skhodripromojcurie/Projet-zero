@@ -29,7 +29,7 @@ export const zonesAt = (t) => ({
 export function createFirstBloodShot(canvas, config, cast) {
   const [adam, first, d, c, b, c2, worker] = cast;
   // Fewer strands of hair when it plays live, on a phone.
-  const strands = config.quality === "haute" ? 5000 : 1800;
+  const strands = config.quality === "standard" ? 1800 : 5000;
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0b1015");
@@ -176,6 +176,7 @@ export function createFirstBloodShot(canvas, config, cast) {
     },
     scene,
     camera,
+    pipeline,
     people,
   };
 }

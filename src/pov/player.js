@@ -21,9 +21,9 @@ export async function playEpisode({
   const scene = $("scene");
   const captions = $("captions");
   // ?qualite=haute: contact shadows, for the films rather than for phones.
-  const { quality } = sanitizeConfig({
-    quality: new URLSearchParams(location.search).get("qualite"),
-  });
+  const wanted = new URLSearchParams(location.search).get("qualite");
+  const quality =
+    wanted === "film" ? wanted : sanitizeConfig({ quality: wanted }).quality;
   const config = { ...DEFAULT_CONFIG, quality };
   const drawCaptions = (canvas, time) => drawText(canvas, time, textAt(time));
   let shot,

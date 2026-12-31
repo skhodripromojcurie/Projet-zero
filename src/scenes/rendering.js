@@ -12,6 +12,9 @@ export const QUALITY_PRESETS = {
   basse: { post: false, ao: false, shadow: 512, pixelRatio: 1 },
   standard: { post: true, ao: false, shadow: 1024, pixelRatio: 1.5 },
   haute: { post: true, ao: true, shadow: 2048, pixelRatio: 1.75 },
+  // For tools/video: each image is the average of several, slightly shifted,
+  // which already smooths the grain of the contact shadows.
+  film: { post: true, ao: true, shadow: 2048, pixelRatio: 1, averaged: true },
 };
 
 // Display-referred grade: split toning (cold shadows, warm highlights),
@@ -51,7 +54,12 @@ function keepLightOut(ao) {
     this.scene.traverse((object) => {
       if (!object.visible || !(object.isMesh || object.isPoints)) return;
       const [material] = [object.material].flat();
-      if (object.isPoints || material.transparent || !material.depthWrite) {
+      if (
+        object.isPoints ||
+        object.name === "Mèches" ||
+        material.transparent ||
+        !material.depthWrite
+      ) {
         object.visible = false;
         this._visibilityCache.push(object);
       }
@@ -111,10 +119,15 @@ export function createPipeline(renderer, scene, camera, effects = []) {
       ao.updateGtaoMaterial({
         radius: 0.32,
         distanceExponent: 1.4,
-        samples: 12,
+        samples: preset.averaged ? 6 : 12,
       });
       ao.updatePdMaterial({ radius: 5, samples: 12 });
       keepLightOut(ao);
+      if (preset.averaged) {
+        // Contact shadows are soft: half the size is enough, at a third the time.
+        const full = ao.setSize.bind(ao);
+        ao.setSize = (w, h) => full(Math.ceil(w / 2), Math.ceil(h / 2));
+      }
       composer.addPass(ao);
     }
     composer.addPass(
@@ -136,6 +149,10 @@ export function createPipeline(renderer, scene, camera, effects = []) {
       height = h;
       renderer.setSize(w, h, false);
       composer?.setSize(w, h);
+    },
+    /** false: the shadow maps of the previous image serve once more. */
+    refreshShadows(on) {
+      renderer.shadowMap.autoUpdate = on;
     },
     /** `contact`: how much the contact shadows count at this instant. */
     render(time, contact = 1) {
