@@ -219,14 +219,14 @@ function shelving(parent, name, { length, depth, height, tiers }, look) {
 }
 
 const PACKET = [
-  "#b5402f",
-  "#d8a72c",
-  "#3f6fa3",
-  "#4d8a57",
-  "#8b4a86",
-  "#d9d2c0",
-  "#c96a2c",
-  "#5b3a28",
+  "#7d3f35",
+  "#a08748",
+  "#4d6580",
+  "#55705a",
+  "#6a4f68",
+  "#a8a393",
+  "#8f5e3e",
+  "#54443a",
 ];
 
 export function createShop(scene) {
@@ -527,7 +527,7 @@ export function createShop(scene) {
   const till = group(root, "Caisse enregistreuse", [
     counter.x - 0.02,
     counter.height,
-    counter.from - 0.42,
+    counter.from - 0.22,
   ]);
   till.rotation.y = 0.12;
   box(till, "Tiroir", [0.4, 0.1, 0.42], [0, 0.05, 0], dark);
@@ -538,7 +538,7 @@ export function createShop(scene) {
     [-0.08, 0.13, 0.02],
     material("#3d4447", 0.6),
   ).rotation.z = 0.25;
-  box(till, "Écran", [0.03, 0.2, 0.28], [0.08, 0.26, 0], dark).rotation.z =
+  box(till, "Écran", [0.03, 0.13, 0.24], [0.1, 0.21, 0], dark).rotation.z =
     0.25;
   packets(
     root,
@@ -708,8 +708,8 @@ export function createShop(scene) {
     material("#ffffff", 0.95, { map: cartonTexture(seed) }),
   );
   for (const [size, at, turn, k] of [
-    [[0.42, 0.32, 0.34], [-18.95, 0.16, -0.62], 0.3, 1],
-    [[0.36, 0.26, 0.3], [-18.9, 0.45, -0.58], 0.7, 0],
+    [[0.42, 0.32, 0.34], [-17.3, 0.16, -0.62], 0.3, 1],
+    [[0.36, 0.26, 0.3], [-17.26, 0.45, -0.58], 0.7, 0],
     [[0.4, 0.3, 0.32], [-15.5, 0.15, -3.75], 0.2, 2],
   ])
     box(root, "Carton", size, at, cartons[k]).rotation.y = turn;
@@ -764,7 +764,7 @@ export function createShop(scene) {
     Array.from({ length: 16 }, (_, i) => [
       [0.09, 0.12 + 0.05 * random(), 0.12],
       [-0.36 + 0.1 * (i % 8), i < 8 ? 0.8 : 0.2, -0.06],
-      ["#cdd3d4", "#3f6fa3", "#d8a72c", "#8d2f2a"][i % 4],
+      ["#a3a8a8", "#54697d", "#9a8449", "#70423c"][i % 4],
       0.3 * (random() - 0.5),
     ]),
     label,

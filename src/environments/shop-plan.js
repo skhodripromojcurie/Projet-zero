@@ -47,6 +47,6 @@ export const LOAD = [
 ];
 /** Where the bar waits: low end on the floor, high end on the broken unit. */
 export const BAR_HOME = {
-  low: [-18.93, 0.015, -1.86],
-  high: [-19.36, 0.7, -2.2],
+  low: [-18.88, 0.02, -1.86],
+  high: [-19.12, 0.77, -2.12],
 };

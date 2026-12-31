@@ -6,7 +6,13 @@ export default defineConfig({
   base: "/Projet-zero/",
   build: {
     rolldownOptions: {
-      input: ["index.html", "episode-1.html", "episode-2.html", "modeles.html"],
+      input: [
+        "index.html",
+        "episode-1.html",
+        "episode-2.html",
+        "episode-3.html",
+        "modeles.html",
+      ],
     },
   },
 });

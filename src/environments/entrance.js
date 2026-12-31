@@ -136,7 +136,7 @@ export function createEntrance(scene, walls) {
     }
   }
 
-  /* The street door: iron and wired glass, opens inwards. */
+  /* The street door: iron and wired glass, opens outwards. */
   const iron = material("#26312f", 0.5, { metalness: 0.45 });
   for (const s of [-1, 1]) {
     const from = DOOR.z + s * DOOR.half;
