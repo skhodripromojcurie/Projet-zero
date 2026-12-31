@@ -7,7 +7,7 @@ import { createLegs } from "./legs.js";
 const vector = (v) => new Vector3(...v);
 
 /** Puts a loaded character under the orders of the actors' states. */
-export function createPlayer(scene, character, { tint } = {}) {
+export function createPlayer(scene, character, { tint, strands = 5000 } = {}) {
   const { root } = character;
   root.rotation.order = "YXZ";
   scene.add(root);
@@ -40,7 +40,9 @@ export function createPlayer(scene, character, { tint } = {}) {
     }
     if (name === "Cheveux" && object.isSkinnedMesh) hair.push(object);
   });
-  hair.forEach((object, i) => addStrands(object, { seed: 7 + i }));
+  hair.forEach((object, i) =>
+    addStrands(object, { seed: 7 + i, count: strands }),
+  );
   return {
     root,
     character,

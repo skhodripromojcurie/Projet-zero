@@ -28,6 +28,8 @@ export const zonesAt = (t) => ({
 /** cast: Adam, the first one, the three others, the one who worked here. */
 export function createFirstBloodShot(canvas, config, cast) {
   const [adam, first, d, c, b, c2, worker] = cast;
+  // Fewer strands of hair when it plays live, on a phone.
+  const strands = config.quality === "haute" ? 5000 : 1800;
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0b1015");
@@ -63,14 +65,14 @@ export function createFirstBloodShot(canvas, config, cast) {
   const bar = createIronBar(scene);
 
   const people = {
-    first: createPlayer(scene, first),
+    first: createPlayer(scene, first, { strands }),
     others: [
-      createPlayer(scene, c),
-      createPlayer(scene, d),
-      createPlayer(scene, b),
-      createPlayer(scene, c2, { tint: "#6f7f8c" }),
+      createPlayer(scene, c, { strands }),
+      createPlayer(scene, d, { strands }),
+      createPlayer(scene, b, { strands }),
+      createPlayer(scene, c2, { strands, tint: "#6f7f8c" }),
     ],
-    worker: createPlayer(scene, worker),
+    worker: createPlayer(scene, worker, { strands }),
   };
   const viewer = createViewer(scene, camera, adam);
   const { panel, eyes } = viewer;

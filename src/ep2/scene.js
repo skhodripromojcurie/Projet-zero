@@ -16,6 +16,8 @@ import { CUES, sampleEpisode } from "./timeline.js";
 /** cast: Adam, the neighbour, his son, the first one, then those upstairs. */
 export function createLandingShot(canvas, config, cast) {
   const [adam, father, son, first, ...others] = cast;
+  // Fewer strands of hair when it plays live, on a phone.
+  const strands = config.quality === "haute" ? 5000 : 1800;
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0b1015");
@@ -49,11 +51,14 @@ export function createLandingShot(canvas, config, cast) {
   scene.add(dawn);
 
   const people = {
-    father: createPlayer(scene, father),
-    son: createPlayer(scene, son),
-    first: createPlayer(scene, first),
+    father: createPlayer(scene, father, { strands }),
+    son: createPlayer(scene, son, { strands }),
+    first: createPlayer(scene, first, { strands }),
     others: others.map((one, i) =>
-      createPlayer(scene, one, { tint: [null, null, null, "#6f7f8c"][i] }),
+      createPlayer(scene, one, {
+        strands,
+        tint: [null, null, null, "#6f7f8c"][i],
+      }),
     ),
   };
   const viewer = createViewer(scene, camera, adam);
