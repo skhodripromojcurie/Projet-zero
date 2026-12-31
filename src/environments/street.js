@@ -67,6 +67,49 @@ export function createStreet(scene) {
   ground.receiveShadow = true;
   street.add(ground);
   const kerb = material("#7b7f80", 0.9);
+  // Slabs of asphalt between granite kerbs, patched and stained.
+  const chance = seeded(77);
+  const slabs = canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#c9c9c6";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5200; i++) {
+      ctx.fillStyle =
+        chance() < 0.5 ? "rgba(40,42,44,0.16)" : "rgba(255,255,255,0.13)";
+      ctx.fillRect(
+        w * chance(),
+        h * chance(),
+        1 + 2 * chance(),
+        1 + 2 * chance(),
+      );
+    }
+    ctx.filter = "blur(6px)";
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = `rgba(48,50,52,${0.08 + 0.16 * chance()})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        w * chance(),
+        h * chance(),
+        8 + 30 * chance(),
+        6 + 18 * chance(),
+        chance() * 3,
+        0,
+        7,
+      );
+      ctx.fill();
+    }
+    ctx.filter = "none";
+    ctx.fillStyle = "rgba(38,40,42,0.55)";
+    ctx.fillRect(0, 0, w, 2);
+    ctx.fillRect(w / 2 - 1, 0, 2, h);
+    ctx.fillStyle = "#dcdcd8";
+    for (const x of [0, w - 20]) ctx.fillRect(x, 0, 20, h);
+    ctx.fillStyle = "rgba(38,40,42,0.7)";
+    for (const x of [20, w - 22]) ctx.fillRect(x, 0, 2, h);
+  });
+  slabs.wrapS = slabs.wrapT = THREE.RepeatWrapping;
+  slabs.repeat.set(1, 30);
+  slabs.anisotropy = 8;
+  kerb.map = slabs;
   box(street, "Trottoir côté Adam", [2.2, 0.14, 60], [-4.3, 0.07, 0], kerb);
   box(street, "Trottoir d’en face", [2.4, 0.14, 60], [-14, 0.07, 0], kerb);
   const paint = material("#b9bab4", 0.8);

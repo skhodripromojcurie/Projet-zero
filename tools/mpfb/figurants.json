@@ -98,10 +98,10 @@
       "haut": {
         "manches": 1.0,
         "motif": "pyjama",
-        "couleur": [0.15, 0.24, 0.42]
+        "couleur": [0.25, 0.31, 0.4]
       },
       "bas": {
-        "couleur": [0.15, 0.24, 0.42],
+        "couleur": [0.25, 0.31, 0.4],
         "motif": "pyjama"
       },
       "chaussures": null

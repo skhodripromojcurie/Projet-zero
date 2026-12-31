@@ -6,6 +6,7 @@ import { box, material } from "../environments/objects.js";
 import { mix, smooth } from "../animations/curves.js";
 import { createPipeline, createRenderer } from "../scenes/rendering.js";
 import { createPlayer } from "../actors/cast.js";
+import { createReflection } from "../pov/reflection.js";
 import { createViewer } from "../pov/viewer.js";
 import { samplePov } from "../pov/timeline.js";
 import { childAt, firstAt, hordeAt, neighbourAt, railHand } from "./people.js";
@@ -57,6 +58,7 @@ export function createLandingShot(canvas, config, cast) {
   };
   const viewer = createViewer(scene, camera, adam);
   const { panel, eyes } = viewer;
+  const reflection = createReflection(scene, camera);
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
   pipeline.setQuality(config.quality);
 
@@ -114,6 +116,7 @@ export function createLandingShot(canvas, config, cast) {
       scene.updateMatrixWorld(true);
 
       viewer.look(s);
+      reflection.update(apart * smooth(CUES.leaves, CUES.open, time));
       panel.mesh.renderOrder = 5;
       renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
       scene.environmentIntensity = 0.05 + 0.02 * apart;

@@ -459,7 +459,7 @@ def dessiner_motif(objet, img, motif, epaule, coude, taille_m):
                     c = case + [dx, dy, dz]
                     ecart = np.stack([bruit(c + 0.5, 1.0, g) for g in (51, 52, 53)], 1) * 0.5 + 0.25
                     d = np.minimum(d, np.linalg.norm(q - c - ecart, axis=1))
-        return [0.62, 0.7, 0.8], pente(-d * pas, -0.0062, -0.005) * 0.85
+        return [0.62, 0.7, 0.8], pente(-d * pas, -0.0078, -0.0064) * 0.8
 
     couches = {
         "badge": [boutonnage, carreaux([0.62, 0.6, 0.52], 0.3, 0.012, 0.05, 0.75, 0), etiquette],

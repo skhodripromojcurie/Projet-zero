@@ -8,6 +8,7 @@ import { createShop } from "../environments/shop.js";
 import { createStreet } from "../environments/street.js";
 import { createPipeline, createRenderer } from "../scenes/rendering.js";
 import { createPlayer } from "../actors/cast.js";
+import { createReflection } from "../pov/reflection.js";
 import { createViewer } from "../pov/viewer.js";
 import { CUES as BEFORE } from "../ep2/cues.js";
 import { cartAt } from "../ep2/props.js";
@@ -73,6 +74,7 @@ export function createFirstBloodShot(canvas, config, cast) {
   };
   const viewer = createViewer(scene, camera, adam);
   const { panel, eyes } = viewer;
+  const reflection = createReflection(scene, camera);
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
   pipeline.setQuality(config.quality);
 
@@ -152,6 +154,7 @@ export function createFirstBloodShot(canvas, config, cast) {
       scene.updateMatrixWorld(true);
 
       viewer.look(s);
+      reflection.update(1 - smooth(8.5, 10.5, time));
       panel.mesh.renderOrder = 5;
       const out = smooth(9.5, 12.4, time) * (1 - smooth(50.5, 51.5, time));
       const inside = smooth(21.5, 23.4, time);
