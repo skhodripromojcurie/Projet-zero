@@ -7,13 +7,13 @@ import { createStreet, STREET_Y } from "../environments/street.js";
 import { createHallway } from "../environments/hallway.js";
 import { createBelongings } from "../environments/belongings.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
-import { dressStranger } from "./stranger.js";
+import { createPlayer } from "../actors/cast.js";
 import { createViewer } from "./viewer.js";
 import { FACADE, createDistance, createWatcher } from "./across.js";
 import { chainLineAt } from "../ep2/props.js";
 import { LEVER, samplePov } from "./timeline.js";
 
-export function createPovShot(canvas, config, character, stranger) {
+export function createPovShot(canvas, config, [character, runner, walker]) {
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0e151b");
@@ -86,12 +86,15 @@ export function createPovShot(canvas, config, character, stranger) {
     for (const z of [-0.036, 0.036])
       box(hinge, "Moulure", [0.8, h, 0.014], [-0.59, y, z], moulding);
 
-  // The other person: same skeleton, kept too dark to be recognised.
-  let dress;
-  if (stranger) {
-    dress = dressStranger(stranger.root);
-    scene.add(stranger.root);
-  }
+  const people = {
+    // Adam's body, kept too dark to be recognised.
+    runner: createPlayer(scene, runner, { strands: 0, shade: 0.3 }),
+    walker: createPlayer(scene, walker, {
+      soiled: true,
+      shade: 0.68,
+      fill: 0.7,
+    }),
+  };
   const watcher = createWatcher();
   scene.add(watcher.root);
   const shade = apartment.lamp.parent.getObjectByName("Table de chevet");
@@ -118,15 +121,15 @@ export function createPovShot(canvas, config, character, stranger) {
       const s = samplePov(time);
       viewer.stand(s, config, time);
       const other = s.street.passerby;
-      if (stranger) {
-        stranger.root.visible = Boolean(other);
-        if (other) {
-          stranger.applyPose(other.pose, config, time);
-          const [x, y, z] = other.position;
-          stranger.root.position.set(x, STREET_Y + y, z);
-          stranger.root.rotation.y = other.yaw;
-          dress(other.torn, time);
-        }
+      for (const [who, player] of Object.entries(people)) {
+        const [x, y, z] = other?.position ?? [];
+        player.apply(
+          other?.who === who
+            ? { ...other, position: [x, STREET_Y + y, z] }
+            : null,
+          config,
+          time,
+        );
       }
       hinge.rotation.y = s.door;
       latch.rotation.z = -s.latch;
@@ -143,7 +146,8 @@ export function createPovShot(canvas, config, character, stranger) {
       // Eyes shut: everything goes but the panel.
       for (const object of scene.children)
         if (object !== panel.mesh) object.visible = !s.inner;
-      if (stranger && !other) stranger.root.visible = false;
+      for (const who in people)
+        if (other?.who !== who) people[who].root.visible = false;
       if (!s.hall.on) hall.root.visible = false;
       if (s.unseen) character.root.visible = false;
       scene.background.set(s.inner ? "#000000" : "#0e151b");

@@ -336,7 +336,7 @@ function passerby(t) {
   });
   return {
     pose,
-    torn: true,
+    who: "walker",
     position: [-8.5 + 0.025 * travelled, -drop, 5.1 - travelled],
     yaw: Math.PI - 0.12,
   };
@@ -448,9 +448,9 @@ export function samplePov(time) {
           [31.5, 76],
           [34, 64],
           [41, 64],
-          [44.6, 38],
-          [46.8, 33],
-          [49.6, 33],
+          [44.6, 37],
+          [46.8, 28],
+          [49.6, 28],
           [50.3, 76],
           [62, 76],
           [67.5, 70],

@@ -86,6 +86,25 @@ export function relief(material, kind, strength = 1, soiled = false) {
   return material;
 }
 
+/** Worn cloth and dry skin: headlights that graze them leave no sheen. */
+export function matte(material) {
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <lights_physical_fragment>",
+      `#include <lights_physical_fragment>
+      material.specularColor = vec3(0.003);
+      material.specularColorBlended = vec3(0.003);
+      material.specularF90 = 0.02;`,
+    );
+  };
+  material.customProgramCacheKey = () => `${key}-mat`;
+  material.needsUpdate = true;
+  return material;
+}
+
 /**
  * Dark hair drinks the light: whatever a lamp a metre away sends, only part of
  * it comes back. Without this, the top of a head shines like a felt cap.

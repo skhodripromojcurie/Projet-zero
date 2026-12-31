@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
 import { addStrands } from "../characters/strands.js";
-import { darkHair, relief } from "../characters/surface.js";
+import { darkHair, matte, relief } from "../characters/surface.js";
 import { groundAt } from "../environments/stairs-plan.js";
 import { createLegs } from "./legs.js";
 
@@ -11,7 +11,7 @@ const vector = (v) => new Vector3(...v);
 export function createPlayer(
   scene,
   character,
-  { tint, soiled = false, strands = 5000 } = {},
+  { tint, shade, fill, soiled = false, strands = 5000 } = {},
 ) {
   const { root } = character;
   root.rotation.order = "YXZ";
@@ -30,6 +30,14 @@ export function createPlayer(
       object.material.envMapIntensity = 0.15;
       object.material.roughness = 0.7;
     }
+    // Less light on him than on the road: from a silhouette to a stranger.
+    if (shade) {
+      object.material = object.material.clone();
+      // Blender may have numbered the name: « Chaussures.001 ».
+      const [called] = object.material.name.split(".");
+      const own = { Peau: 0.62, Chaussures: 0.3 }[called] ?? 1;
+      object.material.color.multiplyScalar(shade * own);
+    }
     if (tint && /Haut|Pantalon/.test(object.material.name)) {
       object.material = object.material.clone();
       object.material.color.set(tint);
@@ -38,6 +46,12 @@ export function createPlayer(
     const kind = { Haut: "haut", Pantalon: "bas", Peau: "peau" }[name];
     if (kind)
       object.material = relief(object.material.clone(), kind, 1, soiled);
+    // Seen from afar at night: a little sky of his own, so he can be read.
+    if (fill) {
+      object.material.envMap = scene.environment;
+      object.material.envMapIntensity = fill;
+      if (kind || /Chaussures/.test(name)) matte(object.material);
+    }
     // Cards fade out on the samples of a pixel instead of a coarse stipple.
     if (/Cheveux|Sourcils/.test(name)) {
       object.material.alphaHash = false;

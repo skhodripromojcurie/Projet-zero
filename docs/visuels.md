@@ -65,6 +65,15 @@ Tout est calculé : aucune image ni aucun modèle extérieur n'a été ajouté.
 - **Son** (`src/pov/breath.js`) : sept états de respiration réutilisables ; bruits
   de course calés sur chaque appui et déplacés dans l’espace.
 
+### Passant et voiture, deuxième relecture
+
+- Le passant est maintenant le premier infecté de l’épisode 2 (`createPlayer`) :
+  voûté, genoux fléchis, bras ballants. Tissu et peau mats (`matte`, dans
+  `src/characters/surface.js`) : les phares effaçaient les carreaux.
+- Regard plus serré sur lui (28° au lieu de 33°) quand il lève la tête.
+- Voiture arrêtée : l’embrasure est vraiment découpée derrière la portière
+  (`open` dans `src/environments/car.js`) ; sièges, volant, planche de bord.
+
 ## Épisode 2, corrections après relecture
 
 - **Chariot** (`src/ep2/props.js`, `fallen` dans `src/ep2/people.js`) : Adam

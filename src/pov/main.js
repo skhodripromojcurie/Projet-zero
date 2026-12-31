@@ -4,10 +4,10 @@ import { renderSoundtrack } from "./sound.js";
 import { CUES, DURATION, captionAt, gazeAt } from "./timeline.js";
 
 playEpisode({
-  // Twice the same file: Adam, and the person he sees in the street.
-  cast: ["adam", "adam"],
-  createShot: (canvas, config, [adam, stranger]) =>
-    createPovShot(canvas, config, adam, stranger),
+  // Adam, the one who runs away, and the first infected: episode 2 meets him
+  // again in the stairs.
+  cast: ["adam", "adam", "infecte-a"],
+  createShot: createPovShot,
   textAt: (time) => ({
     caption: captionAt(time),
     title: ["06 H 42", "PROJET ZÉRO · ÉPISODE 1"],

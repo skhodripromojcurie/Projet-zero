@@ -49,7 +49,64 @@ function lean(geometry) {
   return geometry;
 }
 
-export function createCar(parent, name, x, z, turn, color) {
+// The driver's doorway (his side is +x), up to the windscreen pillar.
+const DOORWAY = `
+  if (vCar.x > -0.7 && vCar.z > -0.4 && vCar.z < 0.62 && vCar.y > 0.33 &&
+      vCar.y < 1.42 && vCar.z < 0.9 - 1.6 * (vCar.y - 0.94)) discard;`;
+
+/** Same finish, with the doorway cut out and nothing shiny on the inside. */
+function opened(solid) {
+  const cut = solid.clone();
+  cut.side = THREE.DoubleSide;
+  cut.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vCar;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvCar = position;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vCar;")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>${DOORWAY}
+        if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.012);`,
+      );
+  };
+  cut.customProgramCacheKey = () => "portiere-ouverte";
+  return cut;
+}
+
+/** What the doorway shows: seats, dashboard, wheel, linings. */
+function furnish(root) {
+  const cloth = material("#1f2226", 0.95);
+  const lining = material("#111315", 0.9);
+  const part = (label, size, at, mat, tilt = 0) => {
+    box(root, label, size, at, mat).rotation.x = tilt;
+  };
+  part("Plancher", [1.44, 0.03, 1.9], [0, 0.345, -0.05], lining);
+  part("Garniture", [0.03, 0.6, 1.9], [-0.69, 0.64, -0.05], lining);
+  part("Tablier", [1.44, 0.6, 0.03], [0, 0.63, 0.9], lining);
+  part("Planche de bord", [1.42, 0.2, 0.32], [0, 0.85, 0.74], lining, 0.12);
+  part("Tunnel", [0.2, 0.16, 1.1], [0, 0.43, 0.1], lining);
+  for (const x of [-0.37, 0.37]) {
+    part("Assise", [0.5, 0.17, 0.52], [x, 0.53, -0.1], cloth, -0.12);
+    part("Dossier", [0.48, 0.62, 0.14], [x, 0.87, -0.42], cloth, -0.22);
+    part("Appui-tête", [0.26, 0.16, 0.09], [x, 1.24, -0.5], cloth, -0.22);
+  }
+  part("Banquette", [1.4, 0.6, 0.16], [0, 0.72, -1.1], cloth, -0.2);
+  const wheel = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.016, 10, 32),
+    lining,
+  );
+  wheel.name = "Volant";
+  wheel.position.set(0.37, 0.95, 0.5);
+  wheel.rotation.x = 0.45;
+  root.add(wheel);
+}
+
+/** `open`: the driver's door is a separate piece, see street.js. */
+export function createCar(parent, name, x, z, turn, color, open = false) {
   const root = group(parent, name, [x, 0, z]);
   root.rotation.y = turn;
   const paint = material(color, 0.32, { metalness: 0.35 });
@@ -64,8 +121,10 @@ export function createCar(parent, name, x, z, turn, color) {
     root.add(mesh);
     return mesh;
   };
-  add("Caisse", extrude(BODY, 1.72, 0.13), paint);
-  add("Vitrage", lean(extrude(CABIN, 1.52, 0.09)), glass);
+  const shell = (mat) => (open ? opened(mat) : mat);
+  add("Caisse", extrude(BODY, 1.72, 0.13), shell(paint));
+  add("Vitrage", lean(extrude(CABIN, 1.52, 0.09)), shell(glass));
+  if (open) furnish(root);
   // Roof and pillars, just proud of the glass.
   add(
     "Pavillon",
@@ -94,21 +153,24 @@ export function createCar(parent, name, x, z, turn, color) {
     pillar([0.95, 0.94], [0.17, 1.43], 0.06);
     pillar([-0.42, 0.94], [-0.45, 1.45], 0.08);
     pillar([-1.72, 0.96], [-1.32, 1.42], 0.2);
-    add("Rétroviseur", new THREE.BoxGeometry(0.16, 0.11, 0.08), paint, [
-      side * 0.9,
-      1.0,
-      0.62,
-    ]);
     add("Bas de caisse", new THREE.BoxGeometry(0.03, 0.1, 2.0), dark, [
       side * 0.85,
       0.3,
       0,
     ]);
-    add("Poignée", new THREE.BoxGeometry(0.03, 0.03, 0.16), steel, [
-      side * 0.865,
-      0.84,
-      -0.28,
-    ]);
+    // These two leave with the door.
+    if (!open || side < 0) {
+      add("Rétroviseur", new THREE.BoxGeometry(0.16, 0.11, 0.08), paint, [
+        side * 0.9,
+        1.0,
+        0.62,
+      ]);
+      add("Poignée", new THREE.BoxGeometry(0.03, 0.03, 0.16), steel, [
+        side * 0.865,
+        0.84,
+        -0.28,
+      ]);
+    }
     for (const wz of [-1.27, 1.25]) {
       const turned = (radius, width) =>
         new THREE.CylinderGeometry(radius, radius, width, 28).rotateZ(

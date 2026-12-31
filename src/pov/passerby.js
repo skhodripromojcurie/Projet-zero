@@ -7,7 +7,11 @@ const SHIN = 0.42;
 const HIP = 0.86;
 
 /** Two-bone leg: the ankle at `ahead` metres, `up` above its resting height. */
-function leg(joints, side, { ahead, up = 0, drop = 0, toe = 0, turn = 0 }) {
+function leg(
+  joints,
+  side,
+  { ahead, up = 0, drop = 0, toe = 0, turn = 0, spread = 0 },
+) {
   const down = HIP - drop - up;
   const reach = Math.min(Math.hypot(ahead, down), THIGH + SHIN - 0.002);
   const angle = (a, b, c) =>
@@ -16,6 +20,8 @@ function leg(joints, side, { ahead, up = 0, drop = 0, toe = 0, turn = 0 }) {
   const thigh = -(Math.atan2(ahead, down) + angle(THIGH, reach, SHIN));
   joints[`thigh${side}`][0] = thigh;
   joints[`thigh${side}`][1] = turn;
+  joints[`thigh${side}`][2] = spread;
+  joints[`foot${side}`][2] = -spread;
   joints[`shin${side}`][0] = knee;
   joints[`foot${side}`][0] = -(thigh + knee) + toe;
 }
@@ -59,7 +65,7 @@ export function runner(s) {
   j.head[1] = 0.7 * pulse(s, 1.2, 0.3, 0.6);
   return {
     pose,
-    torn: false,
+    who: "runner",
     position: [
       RUN.at(s)[0],
       0.07 * Math.abs(Math.cos(phase)) - 0.04,
@@ -103,18 +109,21 @@ export function limper(s, { halt, stare }) {
   const bad = LIMP.stride * (k - 0.62 + drag) + 0.36 - at;
   const fall = Math.sin(Math.PI * Math.min(1, p / PLANT)); // Over the good leg.
   const sink = smooth(PLANT - 0.06, PLANT + 0.1, p) * (1 - smooth(0.88, 1, p));
-  const drop = 0.012 + 0.02 * sink * (1 - still) + 0.012 * still;
+  // Knees never quite straight: he hangs from them.
+  const drop = 0.035 + 0.025 * sink * (1 - still) + 0.01 * still;
   leg(j, "L", {
     ahead: good,
     up: 0.035 * Math.sin(Math.PI * step),
     drop,
     toe: -0.25 * Math.sin(Math.PI * step),
+    spread: 0.07,
   });
   leg(j, "R", {
     ahead: Math.max(-0.42, bad),
     drop,
     toe: 0.42 * (1 - 0.5 * drag),
-    turn: -0.5,
+    turn: -0.42,
+    spread: -0.09,
   });
   // The weight drops on the bad side; the chest follows a beat later.
   const late = Math.sin((p - 0.16) * Math.PI * 2);
@@ -132,15 +141,15 @@ export function limper(s, { halt, stare }) {
   j.chest[1] = 0.14 - 0.12 * later * sway;
   j.clavicleR[2] = 0.18;
   j.clavicleL[2] = -0.16 * sag;
-  // Arms are dead weight: one swings from the shoulder, one is curled, broken.
+  // Arms are dead weight: both hang from the shoulders, late on the chest.
   j.upperArmL[0] = -0.16 - 0.3 * later * sway + 0.05 * noise(s * 1.3, 81);
   j.upperArmL[2] = 0.12 + 0.1 * late * sway;
   j.forearmL[0] = -0.1 - 0.16 * Math.max(0, late) * sway - 0.05 * lean;
   j.handL[0] = 0.35;
   j.upperArmR[0] = -0.12 + 0.14 * late * sway;
   j.upperArmR[2] = -0.22;
-  j.forearmR[0] = -0.85 + 0.12 * later * sway + 0.08 * lean;
-  j.handR[0] = 1.05;
+  j.forearmR[0] = -0.32 + 0.12 * later * sway + 0.08 * lean;
+  j.handR[0] = 0.5;
   // A spasm now and then, too quick to be a gesture.
   const jerk = [1.9, 3.55, halt + 0.8].reduce(
     (sum, t, i) => sum + (i % 2 ? -1 : 1) * pulse(s, t, 0.05, 0.16),
@@ -160,8 +169,9 @@ export function limper(s, { halt, stare }) {
   j.neck[0] = mix(0.42 + 0.08 * later * sway, -0.5, up);
   j.head[0] = mix(0.34, -0.55, up);
   j.chest[1] -= 0.3 * trunk;
+  j.spine[1] -= 0.28 * trunk;
   j.neck[1] = -0.55 * up;
   j.head[1] = mix(-0.15, -0.7, up);
   j.head[2] = mix(j.head[2], 0.3 + 0.12 * jerk, up);
-  return { pose, torn: true, travelled: at, drop };
+  return { pose, travelled: at, drop };
 }

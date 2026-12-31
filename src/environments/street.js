@@ -272,6 +272,7 @@ export function createStreet(scene) {
     -1.6,
     0.32,
     "#a9adad",
+    true,
   );
   // Hinged at the front edge, wide open on the driver's side.
   const door = group(stopped, "Portière ouverte", [0.86, 0, 0.62]);
@@ -287,6 +288,14 @@ export function createStreet(scene) {
   );
   box(door, "Cadre", [0.045, 0.04, 0.78], [0, 1.4, -0.63], skin);
   box(door, "Cadre", [0.045, 0.5, 0.04], [0, 1.16, -1.0], skin);
+  box(door, "Rétroviseur", [0.16, 0.11, 0.08], [0.08, 1.0, -0.1], skin);
+  box(
+    door,
+    "Poignée",
+    [0.03, 0.03, 0.16],
+    [0.045, 0.84, -0.88],
+    material("#7d8286", 0.35, { metalness: 0.8 }),
+  );
   const slope = box(door, "Cadre", [0.045, 0.56, 0.04], [0, 1.16, -0.13], skin);
   slope.rotation.x = -0.42;
   const amber = new THREE.MeshBasicMaterial({ color: "#ff9a2e", fog: false });
