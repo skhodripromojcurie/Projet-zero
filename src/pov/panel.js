@@ -48,7 +48,7 @@ export const PAGES = {
     title: "BONUS D’IMPROVISATION",
     lines: ["Élimination environnementale"],
     gain: `+${REWARDS.improvised} XP`,
-    tall: 610,
+    tall: 660,
   },
   level: {
     head: "ADAM MOREL",
