@@ -131,6 +131,7 @@ export function createPovShot(canvas, config, character, stranger) {
   const clockGlow = clockLight?.intensity ?? 0;
 
   return {
+    camera,
     render(time) {
       const s = samplePov(time);
       viewer.stand(s, config, time);

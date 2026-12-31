@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createHallway } from "../environments/hallway.js";
 import { createLanding } from "../environments/landing.js";
 import { box, material } from "../environments/objects.js";
+import { mix, smooth } from "../animations/curves.js";
 import { createPipeline, createRenderer } from "../scenes/rendering.js";
 import { createPlayer } from "../actors/cast.js";
 import { createViewer } from "../pov/viewer.js";
@@ -116,7 +117,11 @@ export function createLandingShot(canvas, config, cast) {
       panel.mesh.renderOrder = 5;
       renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
       scene.environmentIntensity = 0.05 + 0.02 * apart;
-      pipeline.render(time);
+      // Through the gap, the leaf would darken a face an arm's length behind it.
+      pipeline.render(
+        time,
+        mix(0.2, 1, smooth(CUES.leaves, CUES.unhook, time)),
+      );
     },
     setSize(width, height) {
       camera.aspect = width / height;

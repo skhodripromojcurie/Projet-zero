@@ -1,0 +1,67 @@
+// Relief computed on the body itself, in its rest pose: no seam, no texture to
+// load, and it follows the skin when the character moves.
+const NOISE = `
+varying vec3 vRest;
+float pzHash(vec3 p) { p = fract(p * vec3(0.1031, 0.11369, 0.13787)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+float pzNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(pzHash(i), pzHash(i + vec3(1,0,0)), f.x), mix(pzHash(i + vec3(0,1,0)), pzHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(pzHash(i + vec3(0,0,1)), pzHash(i + vec3(1,0,1)), f.x), mix(pzHash(i + vec3(0,1,1)), pzHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float pzRidge(vec3 p) { float v = 2.0 * pzNoise(p) - 1.0; return 1.08 - sqrt(v * v + 0.03); }
+`;
+// Heights in metres.
+const HEIGHTS = {
+  // Creases of a jersey: long, slanted, tighter towards the waist.
+  haut: `float pzHeight(vec3 p) {
+    p += 0.05 * (pzNoise(p * 7.0) - 0.5);
+    float slant = p.y + 0.4 * p.x + 0.05 * sin(p.x * 13.0 + p.z * 9.0);
+    float a = pzRidge(vec3(p.x * 13.0, slant * 6.0, p.z * 13.0));
+    float b = pzRidge(vec3(p.x * 7.0 + 9.0, slant * 19.0, p.z * 7.0));
+    return 0.0085 * a * a + 0.0055 * b * b * b + 0.0014 * pzNoise(p * 48.0);
+  }`,
+  // Trousers break across the leg, at the knee and over the shoe.
+  bas: `float pzHeight(vec3 p) {
+    p += 0.04 * (pzNoise(p * 8.0) - 0.5);
+    float a = pzRidge(vec3(p.x * 6.0, p.y * 15.0 + 3.0 * abs(p.x), p.z * 6.0));
+    float b = pzRidge(vec3(p.x * 14.0, p.y * 5.0, p.z * 14.0));
+    return 0.007 * a * a * a + 0.005 * b * b + 0.001 * pzNoise(p * 60.0);
+  }`,
+  peau: `float pzHeight(vec3 p) {
+    return 0.00035 * pzNoise(p * 420.0) + 0.00045 * pzNoise(p * vec3(170.0, 260.0, 170.0)) + 0.0006 * pzNoise(p * 70.0);
+  }`,
+};
+
+/** Adds the relief of `kind` ("haut", "bas" or "peau") to a standard material. */
+export function relief(material, kind, strength = 1) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvRest = position;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>\n${NOISE}\n${HEIGHTS[kind]}`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        {
+          vec3 px = dFdx(vRest), py = dFdy(vRest);
+          float h = pzHeight(vRest);
+          vec2 dh = ${strength.toFixed(3)} * vec2(pzHeight(vRest + px) - h, pzHeight(vRest + py) - h);
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1) * faceDirection;
+          normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2));
+          ${kind === "peau" ? "" : `diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.001, 0.007, h);`}
+        }`,
+      );
+  };
+  material.customProgramCacheKey = () => `relief-${kind}-${strength}`;
+  material.needsUpdate = true;
+  return material;
+}

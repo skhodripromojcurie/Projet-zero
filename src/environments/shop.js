@@ -47,8 +47,13 @@ function coversTexture(seed, columns = 8) {
   });
 }
 
-function poster(title, line, back, ink) {
+/** `behind`: the same sheet seen from the back, its print showing through. */
+function poster(title, line, back, ink, behind = false) {
   return canvasTexture(384, 512, (ctx, w, h) => {
+    if (behind) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.fillStyle = back;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = ink;
@@ -58,6 +63,17 @@ function poster(title, line, back, ink) {
     ctx.fillRect(40, 165, w - 80, 7);
     ctx.font = "600 34px Arial, sans-serif";
     line.forEach((text, i) => ctx.fillText(text, w / 2, 250 + i * 52, w - 40));
+    if (!behind) return;
+    ctx.fillStyle = "rgba(196,190,176,0.72)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(230,226,205,0.8)";
+    for (const [x, y] of [
+      [0, 0],
+      [w - 70, 0],
+      [0, h - 26],
+      [w - 70, h - 26],
+    ])
+      ctx.fillRect(x, y, 70, 26);
   });
 }
 
@@ -388,7 +404,10 @@ export function createShop(scene) {
     sheet.name = "Affiche";
     sheet.position.set(x + 0.012, y, z);
     sheet.rotation.y = Math.PI / 2;
-    const reverse = new THREE.Mesh(sheet.geometry, material(ground, 1));
+    const reverse = new THREE.Mesh(
+      sheet.geometry,
+      material("#ffffff", 1, { map: poster(title, text, ground, ink, true) }),
+    );
     reverse.position.set(x - 0.012, y, z);
     reverse.rotation.y = -Math.PI / 2;
     sheet.castShadow = true;

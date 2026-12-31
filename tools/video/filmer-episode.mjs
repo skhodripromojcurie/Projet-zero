@@ -1,6 +1,6 @@
 // Filme un épisode image par image, avec le son.
 //   npm run dev -- --port 5173   puis   node tools/video/filmer-episode.mjs sortie.mp4 [numéro]
-// Variables : CHROMIUM_PATH, LARGEUR (720), INSTANTS=1,2.5 (images seules, texte à part en PNG).
+// Variables : CHROMIUM_PATH, LARGEUR (720), QUALITE (haute), INSTANTS=1,2.5 (images seules, texte à part en PNG).
 // Les images sont filmées sans texte, puis les textes posés par-dessus :
 // REPRISE=1 garde les images déjà filmées (seuls les textes et le son changent).
 // Le flou de mouvement est réel : plusieurs instants moyennés par image.
@@ -17,7 +17,7 @@ const stills = process.env.INSTANTS?.split(",").map(Number);
 const FPS = 24;
 const url =
   process.env.ADRESSE ??
-  `http://127.0.0.1:5173/Projet-zero/episode-${process.argv[3] ?? 1}.html`;
+  `http://127.0.0.1:5173/Projet-zero/episode-${process.argv[3] ?? 1}.html?qualite=${process.env.QUALITE ?? "haute"}`;
 const launch = () =>
   chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -58,9 +58,18 @@ async function open(browser) {
         const b = gazeAt(t + exposure);
         const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
         // Hands move faster than his gaze here: never fewer than nine.
-        const least = fast.some(([a, b]) => t > a && t < b) ? 9 : 2;
+        const least = fast.some(([a, b]) => t > a && t < b) ? 9 : 4;
         const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));
         for (let i = 0; i < n; i++) {
+          // A fraction of a pixel each time: the average also smooths the edges.
+          shot.camera?.setViewOffset(
+            w,
+            h,
+            ((i * 0.618) % 1) - 0.5,
+            ((i * 0.382 + 0.25) % 1) - 0.5,
+            w,
+            h,
+          );
           shot.render(t + (exposure * i) / n);
           ctx.globalAlpha = 1 / (i + 1);
           ctx.drawImage(scene, 0, 0, w, h);

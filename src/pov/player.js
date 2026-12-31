@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG } from "../scenes/config.js";
+import { DEFAULT_CONFIG, sanitizeConfig } from "../scenes/config.js";
 import { readCharacterEntry } from "../characters/registry.js";
 import { loadRiggedCharacter } from "../characters/gltf.js";
 import { CAPTION_FONT, drawText } from "./captions.js";
@@ -20,7 +20,11 @@ export async function playEpisode({
 }) {
   const scene = $("scene");
   const captions = $("captions");
-  const config = { ...DEFAULT_CONFIG };
+  // ?qualite=haute: contact shadows, for the films rather than for phones.
+  const { quality } = sanitizeConfig({
+    quality: new URLSearchParams(location.search).get("qualite"),
+  });
+  const config = { ...DEFAULT_CONFIG, quality };
   const drawCaptions = (canvas, time) => drawText(canvas, time, textAt(time));
   let shot,
     sound,

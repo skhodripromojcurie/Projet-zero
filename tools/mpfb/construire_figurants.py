@@ -447,6 +447,20 @@ def dessiner_motif(objet, img, motif, epaule, coude, taille_m):
         haut_ = np.where((p[:, 1] < 0) & ((p[:, 2] - a[2]) * k > -0.13), np.abs(p[:, 0] * k) - 0.016, 1.0)
         return [0.62, 0.6, 0.52], pente(-haut_, -0.0015, 0.0015) * 0.8
 
+    def pois(p, rgb):
+        # Un point par case d'un réseau dans l'espace : rond partout, sans étirement.
+        pas = 0.034
+        q = p * k / pas
+        case = np.floor(q)
+        d = np.full(len(p), 9.0)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    c = case + [dx, dy, dz]
+                    ecart = np.stack([bruit(c + 0.5, 1.0, g) for g in (51, 52, 53)], 1) * 0.5 + 0.25
+                    d = np.minimum(d, np.linalg.norm(q - c - ecart, axis=1))
+        return [0.62, 0.7, 0.8], pente(-d * pas, -0.0062, -0.005) * 0.85
+
     couches = {
         "badge": [boutonnage, carreaux([0.62, 0.6, 0.52], 0.3, 0.012, 0.05, 0.75, 0), etiquette],
         "carreaux": [
@@ -454,7 +468,7 @@ def dessiner_motif(objet, img, motif, epaule, coude, taille_m):
             carreaux([0.5, 0.46, 0.38], 0.085, 0.004, 0.04, 0.55, 0), carreaux([0.5, 0.46, 0.38], 0.085, 0.004, 0.04, 0.55, 1),
         ],
         "rayures": [carreaux([0.5, 0.48, 0.44], 0.07, 0.022, 0, 0.9, 0)],
-        "pyjama": [carreaux([0.55, 0.65, 0.8], 0.05, 0.004, 0, 0.8, 1)],
+        "pyjama": [pois],
     }.get(motif, [])
     return par_position(objet, img, couches) if couches else img
 

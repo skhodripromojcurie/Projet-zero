@@ -502,7 +502,49 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   // End wall: a window at each half-landing, the only daylight there is.
   const pane = { w: 0.94, h: 1.15, y: 0.95 };
   const midZ = (front + back) / 2;
-  const glow = new THREE.MeshBasicMaterial({ color: "#6d8cab", fog: false });
+  // Wired, frosted panes: the building behind is only a darker shape in them.
+  const frosted = canvasTexture(256, 320, (ctx, w, h) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#ffffff");
+    sky.addColorStop(0.55, "#dfe6ea");
+    sky.addColorStop(1, "#a9b4ba");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(9px)";
+    ctx.fillStyle = "rgba(70,86,98,0.55)";
+    ctx.fillRect(-20, h * 0.5, w * 0.62, h);
+    ctx.fillRect(w * 0.52, h * 0.66, w, h);
+    ctx.fillStyle = "rgba(48,60,70,0.4)";
+    for (const [x, y] of [
+      [0.08, 0.58],
+      [0.34, 0.58],
+      [0.08, 0.8],
+      [0.34, 0.8],
+      [0.7, 0.78],
+    ])
+      ctx.fillRect(w * x, h * y, w * 0.13, h * 0.13);
+    // Years of dust in the corners.
+    ctx.strokeStyle = "rgba(60,62,56,0.6)";
+    ctx.lineWidth = 26;
+    ctx.strokeRect(0, 0, w / 2, h);
+    ctx.strokeRect(w / 2, 0, w / 2, h);
+    ctx.filter = "none";
+    ctx.strokeStyle = "rgba(70,82,90,0.28)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 256; i += 11) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, h);
+      ctx.moveTo(0, i * 1.25);
+      ctx.lineTo(w, i * 1.25);
+      ctx.stroke();
+    }
+  });
+  const glow = new THREE.MeshBasicMaterial({
+    color: "#7c9dbd",
+    map: frosted,
+    fog: false,
+  });
   const deep = back - front;
   const sideW = (deep - pane.w) / 2;
   for (const s of [-1, 1])
@@ -719,7 +761,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   emergency.shadow.camera.near = 0.2;
   emergency.shadow.bias = -0.0008;
   root.add(emergency, emergency.target);
-  const bounce = new THREE.PointLight("#b9cbc4", 0.55, 6, 1.4);
+  const bounce = new THREE.PointLight("#b9cbc4", 0.75, 6, 1.4);
   bounce.position.set(0.4, 2.2, 8.5);
   root.add(bounce);
   const dawn = [];
@@ -736,7 +778,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
     light.shadow.camera.near = 0.15;
     light.shadow.bias = -0.0008;
     root.add(light, light.target);
-    const fill = new THREE.PointLight("#8fabc9", power * 0.085, 6, 1.3);
+    const fill = new THREE.PointLight("#8fabc9", power * 0.12, 6, 1.3);
     fill.position.set(TURN + 0.35, y + 0.1, midZ);
     root.add(fill);
     dawn.push(light, fill);

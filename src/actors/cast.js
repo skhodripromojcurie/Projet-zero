@@ -1,5 +1,7 @@
 import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
+import { addStrands } from "../characters/strands.js";
+import { relief } from "../characters/surface.js";
 import { createLegs } from "./legs.js";
 
 const vector = (v) => new Vector3(...v);
@@ -12,6 +14,7 @@ export function createPlayer(scene, character, { tint } = {}) {
   root.updateMatrixWorld(true);
   const legs = createLegs(root);
   const arms = createArms(root);
+  const hair = [];
   root.traverse((object) => {
     if (!object.isMesh) return;
     object.castShadow = object.receiveShadow = true;
@@ -26,7 +29,18 @@ export function createPlayer(scene, character, { tint } = {}) {
       object.material = object.material.clone();
       object.material.color.set(tint);
     }
+    const { name } = object.material;
+    const kind = { Haut: "haut", Pantalon: "bas", Peau: "peau" }[name];
+    if (kind) object.material = relief(object.material.clone(), kind);
+    // Cards fade out on the samples of a pixel instead of a coarse stipple.
+    if (/Cheveux|Sourcils/.test(name)) {
+      object.material.alphaHash = false;
+      object.material.alphaToCoverage = true;
+      object.material.needsUpdate = true;
+    }
+    if (name === "Cheveux" && object.isSkinnedMesh) hair.push(object);
   });
+  hair.forEach((object, i) => addStrands(object, { seed: 7 + i }));
   return {
     root,
     character,

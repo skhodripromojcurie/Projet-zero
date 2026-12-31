@@ -45,6 +45,20 @@ const GradeShader = {
     }`,
 };
 
+// Glass, notices, light shafts and dust neither cast nor receive contact shadow.
+function keepLightOut(ao) {
+  ao._overrideVisibility = function () {
+    this.scene.traverse((object) => {
+      if (!object.visible || !(object.isMesh || object.isPoints)) return;
+      const [material] = [object.material].flat();
+      if (object.isPoints || material.transparent || !material.depthWrite) {
+        object.visible = false;
+        this._visibilityCache.push(object);
+      }
+    });
+  };
+}
+
 export function createRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -63,11 +77,12 @@ export function createPipeline(renderer, scene, camera, effects = []) {
   let quality = null,
     composer = null,
     grade = null,
+    ao = null,
     width = 1,
     height = 1;
   const build = () => {
     composer?.dispose();
-    composer = null;
+    composer = ao = null;
     const preset = QUALITY_PRESETS[quality];
     renderer.setPixelRatio(
       Math.min(window.devicePixelRatio, preset.pixelRatio),
@@ -76,6 +91,8 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     scene.traverse((object) => {
       if (object.isLight && object.castShadow) {
         object.shadow.mapSize.set(preset.shadow, preset.shadow);
+        // Grazing light on a curved back would draw the texels of the map.
+        object.shadow.normalBias ||= 0.025;
         object.shadow.map?.dispose();
         object.shadow.map = null;
       }
@@ -90,8 +107,14 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     composer.setSize(width, height);
     composer.addPass(new RenderPass(scene, camera));
     if (preset.ao) {
-      const ao = new GTAOPass(scene, camera, width, height);
-      ao.blendIntensity = 0.75;
+      ao = new GTAOPass(scene, camera, width, height);
+      ao.updateGtaoMaterial({
+        radius: 0.32,
+        distanceExponent: 1.4,
+        samples: 12,
+      });
+      ao.updatePdMaterial({ radius: 5, samples: 12 });
+      keepLightOut(ao);
       composer.addPass(ao);
     }
     composer.addPass(
@@ -114,8 +137,10 @@ export function createPipeline(renderer, scene, camera, effects = []) {
       renderer.setSize(w, h, false);
       composer?.setSize(w, h);
     },
-    render(time) {
+    /** `contact`: how much the contact shadows count at this instant. */
+    render(time, contact = 1) {
       if (!composer) return renderer.render(scene, camera);
+      if (ao) ao.blendIntensity = 0.8 * contact;
       grade.uniforms.uTime.value = time;
       composer.render();
     },
