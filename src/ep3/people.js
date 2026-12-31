@@ -88,6 +88,9 @@ function pursuer({
     splay: 0.2,
     lift: 0.06,
     crouch: 0.05,
+    lame,
+    lurch: 0.6,
+    sway: 0.04,
     play(t, walk) {
       const near = stops ? pulse(t, stops[0] - 0.3, 0.7, 1) || 0 : 0;
       const held = stops
@@ -127,8 +130,8 @@ function pursuer({
 const pack = [
   pursuer({
     from: [
-      [1.72, 8.62],
-      [1.95, 8.55],
+      [1.86, 8.7],
+      [2.0, 8.55],
     ],
     shift: -0.05,
     seed: 34,
@@ -152,8 +155,8 @@ const pack = [
   }),
   pursuer({
     from: [
-      [2.3, 9.2],
-      [2.2, 8.7],
+      [2.2, 9.4],
+      [2.2, 8.8],
     ],
     shift: 0.3,
     along: -0.3, // Up against the glass.
@@ -180,8 +183,8 @@ const pack = [
   }),
   pursuer({
     from: [
-      [2.7, 9.42],
-      [2.3, 9.0],
+      [3.0, 9.42],
+      [2.4, 9.05],
     ],
     shift: -0.32,
     along: 0.35,
@@ -204,7 +207,7 @@ const pack = [
   }),
   pursuer({
     from: [
-      [3.0, 9.0],
+      [3.45, 8.95],
       [2.35, 8.9],
     ],
     shift: 0.12,

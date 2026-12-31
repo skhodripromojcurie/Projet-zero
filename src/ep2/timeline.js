@@ -12,7 +12,15 @@ import { samplePov as lastEpisode } from "../pov/timeline.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES, DURATION } from "./cues.js";
 import { childAt, firstHead, POST, hordeAt, neighbourAt } from "./people.js";
-import { chainAt, doorAt, gripAt, latchAt, rattleAt } from "./props.js";
+import {
+  cartAt,
+  chainAt,
+  chainLineAt,
+  doorAt,
+  gripAt,
+  latchAt,
+  rattleAt,
+} from "./props.js";
 import { onLeaf } from "./set.js";
 export { CAPTIONS, CUES, DURATION, SHOTS } from "./cues.js";
 
@@ -66,8 +74,11 @@ const PATH = {
     [CUES.approach, 5.8],
     [CUES.approach + 2.5, 6.8],
     [22.3, 6.8],
-    [24.4, 6.62],
-    [CUES.open, 6.6],
+    [24.4, 6.74],
+    [CUES.unhook + 0.8, 6.74],
+    [CUES.handle + 0.1, 6.85],
+    [CUES.open + 0.2, 6.83],
+    [CUES.open + 1.0, 6.25],
     [CUES.open + 1.9, 5.98],
     [30.1, 6.05],
     [31.6, 7.1],
@@ -139,7 +150,7 @@ const LOOKS = [
   [19.5, 0.3, [1.12, 1.5, 7.9]],
   [20.4, 0.5, neighbour],
   [CUES.leaves + 0.5, 0.7, [1.3, 1.5, 7.9]],
-  [23.1, 0.6, () => [1.4, 1.36, 7.16]],
+  [23.1, 0.6, [1.33, 1.3, 7.16]],
   [CUES.unhook + 0.75, 0.5, [1.43, 1.2, 7.24]],
   [CUES.handle - 0.15, 0.4, [1.3, 1.08, 7.2]],
   [CUES.open + 0.5, 1.1, [1.1, 1.42, 8.6]],
@@ -274,7 +285,8 @@ export function sampleEpisode(time) {
           [CUES.fingers + 1.6, 48],
           [CUES.approach, 54],
           [CUES.approach + 2.6, 62],
-          [CUES.open, 64],
+          [24.4, 72],
+          [CUES.open, 72],
           [CUES.open + 2, 74],
           [CUES.follower, 70],
           [CUES.stare, 56],
@@ -330,7 +342,7 @@ export function sampleEpisode(time) {
   const tremble = (seed) => 0.005 * noise(t * 5, seed);
   const door = doorAt(t);
   const chain = chainAt(Math.min(t, CUES.unhook + 0.68));
-  const push = onLeaf(door, [0.6, 1.2, -0.03]);
+  const push = onLeaf(door, [0.55, 1.22, -0.03]);
   const lever = onLeaf(door, [0.765, 1.075, -0.067]);
   const inward = [Math.sin(door), 0, Math.cos(door)];
   const grip = gripAt(t);
@@ -340,13 +352,19 @@ export function sampleEpisode(time) {
   const holding =
     smoother(CUES.grab - 0.05, CUES.grab + 0.45, t) *
     (1 - smoother(CUES.shove + 0.42, CUES.shove + 0.75, t));
+  const { yaw: askew } = cartAt(t);
   const wheel = (z) => ({
     world: true,
     weight: holding,
-    target: [grip[0] - 0.085, grip[1] + 0.05, grip[2] + z],
+    target: [
+      grip[0] - 0.085 + z * Math.sin(askew),
+      grip[1] + 0.05,
+      grip[2] + z * Math.cos(askew),
+    ],
     fingers: [0.93, -0.3, 0],
     palm: [-0.2, -1, 0],
     curl: 0.35 + 0.75 * smoother(CUES.grab + 0.3, CUES.grab + 0.5, t),
+    grasp: 0.8 * smoother(CUES.grab + 0.3, CUES.grab + 0.5, t),
     elbow: [-0.3, -0.9, z * 2],
   });
   // A hand between them and his face.
@@ -367,20 +385,21 @@ export function sampleEpisode(time) {
           smoother(CUES.slack + 0.6, CUES.unhook - 0.25, t) *
           (1 - smoother(CUES.unhook + 0.7, CUES.unhook + 1.05, t)),
         target: [
-          chain[0] + 0.02 + tremble(2),
-          chain[1] - 0.045 + tremble(3),
-          chain[2] - 0.15,
+          chain[0] + 0.058 + 0.4 * tremble(2),
+          chain[1] - 0.012 + 0.4 * tremble(3),
+          chain[2] - 0.145,
         ],
         fingers: [-0.32, 0.28, 0.9],
         palm: [-0.75, -0.55, 0],
         curl: 0.5 + 0.3 * smooth(CUES.unhook - 0.35, CUES.unhook - 0.1, t),
+        grasp: 0.5 * smooth(CUES.unhook - 0.35, CUES.unhook - 0.1, t),
         elbow: [0.6, -0.8, -0.1],
       },
       {
         world: true,
         weight:
           smoother(CUES.handle - 0.25, CUES.handle + 0.15, t) *
-          (1 - smoother(CUES.open + 1.0, CUES.open + 1.5, t)),
+          (1 - smoother(CUES.open + 0.4, CUES.open + 0.85, t)),
         target: [
           lever[0] - 0.045 - 0.075 * inward[0],
           lever[1] + 0.047 - 0.045 * latchAt(t),
@@ -389,12 +408,13 @@ export function sampleEpisode(time) {
         fingers: [inward[0], -0.2, inward[2]],
         palm: [0, -1, -0.2],
         curl: 0.35 + 0.8 * smoother(CUES.handle + 0.05, CUES.handle + 0.25, t),
+        grasp: 0.8 * smoother(CUES.handle + 0.05, CUES.handle + 0.25, t),
         elbow: [0.7, -0.7, 0],
       },
       wheel(-0.17),
       {
         weight: 0.85 * shield,
-        target: [-0.2, -0.13, 0.42],
+        target: [-0.24, -0.2, 0.42],
         fingers: [0.2, 0.9, 0.35],
         palm: [0.1, -0.35, 0.95],
         curl: 0.15,
@@ -431,7 +451,7 @@ export function sampleEpisode(time) {
       wheel(0.17),
       {
         weight: shield,
-        target: [0.16, -0.09, 0.45],
+        target: [0.25, -0.2, 0.43],
         fingers: [-0.2, 0.9, 0.35],
         palm: [-0.1, -0.35, 0.95],
         curl: 0.12,
@@ -474,7 +494,7 @@ export function sampleEpisode(time) {
     door,
     latch: latchAt(t),
     rattle: rattleAt(t),
-    chain: chainAt(t),
+    chain: chainLineAt(t),
   };
 }
 

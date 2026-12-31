@@ -9,7 +9,9 @@ import {
 } from "../animations/curves.js";
 import { flow } from "../actors/route.js";
 import { CUES } from "./cues.js";
-import { onLeaf, PLATE, SLIDE, TAUT } from "./set.js";
+import { chainLine } from "../environments/chain.js";
+import { LINKS } from "../environments/hallway.js";
+import { CHAIN, onLeaf, PLATE, roundLeaf, SLIDE, TAUT } from "./set.js";
 
 // Doors, chain and trolley: absolute functions of time, like everything else.
 
@@ -57,12 +59,23 @@ export function chainAt(t) {
   const u = t - drop;
   const fall = smooth(0, 0.24, u);
   const swing = 0.55 * Math.exp(-u * 1.5) * Math.cos(u * 6.2 - 0.6) * fall;
+  // Along the frame and towards the room, never back into the leaf.
   const hung = [
-    PLATE[0] - 0.02 - 0.24 * Math.sin(swing) * 0.6,
-    PLATE[1] - 0.265 * Math.cos(swing),
-    PLATE[2] - 0.02 - 0.03 * fall,
+    PLATE[0] + 0.05 * Math.sin(swing),
+    PLATE[1] - (CHAIN - 0.004) * Math.cos(0.4 * swing),
+    PLATE[2] - 0.012 - 0.06 * Math.abs(Math.sin(swing)),
   ];
   return hook.map((v, i) => mix(v, hung[i], fall));
+}
+/** Every link, from the free end to the plate, round the edge of the door. */
+export function chainLineAt(t) {
+  const [head, corner, plate] = roundLeaf(doorAt(t), chainAt(t));
+  const drop = CUES.unhook + 0.68;
+  const loose = smooth(drop, drop + 0.2, t);
+  const bend = corner.map((v, i) =>
+    mix(v, (head[i] + plate[i]) / 2, i === 1 ? 1 : loose),
+  );
+  return chainLine([head, bend, plate], CHAIN, LINKS);
 }
 
 /** Rattle of the links: at the snap, then whenever something moves the door. */
@@ -110,8 +123,17 @@ export function cartAt(t) {
     position: [
       x,
       y + 0.05 * slide * Math.abs(Math.sin((t - hit) * 9)) * jolt,
+      // Shoved across the stairs: its corner takes his hip, it goes on by the
+      // rail while he falls along the wall.
       CART.z +
-        0.38 * smooth(hit - 0.02, hit + 0.4, t) +
+        track(
+          [
+            [shove + 0.08, 0],
+            [hit - 0.02, 0.31],
+            [hit + 0.5, 0.38],
+          ],
+          t,
+        ) +
         0.012 * noise(t * 9, 1) * over,
     ],
     pitch: track(
@@ -126,18 +148,22 @@ export function cartAt(t) {
     ),
     roll: track(
       [
-        [hit - 0.05, 0],
-        [hit + 0.5, 0.95],
-        [hit + 1.2, 1.75],
-        [hit + 1.45, 1.5],
-        [hit + 1.75, 1.57],
+        // Upright as far as the half-landing, between the wall and the rail.
+        [hit + 0.75, 0],
+        [hit + 1.25, 1.2],
+        [hit + 1.5, 1.72],
+        [hit + 1.65, 1.5],
+        [hit + 1.85, 1.57],
       ],
       t,
     ),
     yaw: track(
       [
-        [hit - 0.03, 0],
-        [hit + 0.25, -0.4],
+        [shove - 0.05, 0],
+        [shove + 0.4, -0.3],
+        [hit + 0.05, -0.16],
+        [hit + 0.4, 0],
+        [hit + 0.8, 0],
         [hit + 1.6, 0.5],
       ],
       t,
@@ -147,10 +173,11 @@ export function cartAt(t) {
 }
 /** Middle of its handle while he holds it. */
 export function gripAt(t) {
-  const { position, pitch } = cartAt(t);
+  const { position, pitch, yaw } = cartAt(t);
+  const back = CART.handle * Math.cos(pitch) - Math.sin(pitch);
   return [
-    position[0] + CART.handle * Math.cos(pitch) - 1.0 * Math.sin(pitch) * 0,
-    position[1] + 1.0,
-    position[2],
+    position[0] + back * Math.cos(yaw),
+    position[1] + Math.cos(pitch) + CART.handle * Math.sin(pitch),
+    position[2] - back * Math.sin(yaw),
   ];
 }

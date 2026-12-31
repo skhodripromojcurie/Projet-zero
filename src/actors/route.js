@@ -118,7 +118,12 @@ export function footprints(route, { step, width = 0.09, splay = 0.12 }) {
 const STANCE = 0.3;
 
 /** Feet and phase for a body that has walked `d` metres along the route. */
-export function gaitAt(route, prints, d, { lift = 0.07, settle = 0 } = {}) {
+export function gaitAt(
+  route,
+  prints,
+  d,
+  { lift = 0.07, settle = 0, lame = 0 } = {},
+) {
   let k = prints.findIndex((p) => p.d > d);
   if (k < 0) k = prints.length - 1;
   k = Math.max(0, k - 1);
@@ -147,7 +152,9 @@ export function gaitAt(route, prints, d, { lift = 0.07, settle = 0 } = {}) {
       a = print(m - 1);
       w = (f + 1 - STANCE) / (1 - 2 * STANCE);
     }
-    const go = smoother(0, 1, w);
+    // The bad foot is not lifted: it is dragged, toes behind, turned out.
+    const bad = lame !== 0 && (side === "L") === lame > 0;
+    const go = bad ? smooth(0.12, 1, w) : smoother(0, 1, w);
     const rises = b.y > a.y + 0.02;
     const drop = b.y < a.y - 0.02;
     const y = mix(
@@ -159,17 +166,19 @@ export function gaitAt(route, prints, d, { lift = 0.07, settle = 0 } = {}) {
     const z = mix(a.z, b.z, go);
     // Stopped with a foot in the air, he puts it down where it is.
     const ground = settle > 0 ? groundAt(x, z, mix(a.y, b.y, go)) : 0;
-    const air = y + lift * Math.sin(Math.PI * w);
+    const air = y + lift * (bad ? 0.2 : 1) * Math.sin(Math.PI * w);
     feet[side] = {
       x,
       z,
       y: settle > 0 ? mix(air, ground, settle) : air,
-      yaw: mix(a.yaw, b.yaw, go),
+      yaw: mix(a.yaw, b.yaw, go) + (bad ? 0.3 * lame : 0),
       // Heel first off the ground, toes up before it lands.
       pitch:
         (1 - settle) *
-        (0.5 * Math.sin(Math.PI * clamp(w * 1.7, 0, 1)) -
-          0.25 * Math.sin(Math.PI * clamp((w - 0.5) * 2, 0, 1))),
+        (bad
+          ? 0.6 * Math.sin(Math.PI * clamp(w * 1.1, 0, 1))
+          : 0.5 * Math.sin(Math.PI * clamp(w * 1.7, 0, 1)) -
+            0.25 * Math.sin(Math.PI * clamp((w - 0.5) * 2, 0, 1))),
       swing: w > 0 && w < 1 ? w : 0,
     };
   }

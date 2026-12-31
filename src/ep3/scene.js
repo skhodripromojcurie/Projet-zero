@@ -11,6 +11,7 @@ import { createPlayer } from "../actors/cast.js";
 import { createReflection } from "../pov/reflection.js";
 import { createViewer } from "../pov/viewer.js";
 import { CUES as BEFORE } from "../ep2/cues.js";
+import { lampAt } from "../ep2/light.js";
 import { cartAt } from "../ep2/props.js";
 import { mix, smooth } from "../animations/curves.js";
 import { firstAt, packAt, runnerAt, stoopedAt, workerAt } from "./people.js";
@@ -156,7 +157,11 @@ export function createFirstBloodShot(canvas, config, cast) {
       scene.updateMatrixWorld(true);
 
       viewer.look(s);
-      reflection.update(1 - smooth(8.5, 10.5, time));
+      // The same dying block as before; daylight comes up from the hall.
+      const lamp = lampAt(BEFORE.end + time);
+      const day = smooth(6.5, 11, time);
+      stairs.dim(mix(lamp, 1, day), mix(1, 1.6, day));
+      reflection.update((1 - smooth(8.5, 10.5, time)) * mix(0.12, 0.42, lamp));
       panel.mesh.renderOrder = 5;
       const out = smooth(9.5, 12.4, time) * (1 - smooth(50.5, 51.5, time));
       const inside = smooth(21.5, 23.4, time);
@@ -165,7 +170,9 @@ export function createFirstBloodShot(canvas, config, cast) {
       scene.fog.density = mix(0.03, 0.022, out);
       renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
       scene.environmentIntensity =
-        0.07 + 0.2 * out * (1 - inside) + 0.03 * inside;
+        mix(0.032, 0.07, smooth(6.5, 11, time)) +
+        0.2 * out * (1 - inside) +
+        0.03 * inside;
       pipeline.render(time);
     },
     setSize(width, height) {

@@ -16,6 +16,7 @@ playEpisode({
   createShot: createFirstBloodShot,
   textAt: (time) => ({
     caption: captionAt(time),
+    title: ["PREMIER SANG", "PROJET ZÉRO · ÉPISODE 3"],
     card: { text: "ÉPISODE 4", start: CUES.end + 1, end: DURATION },
   }),
   renderSoundtrack,

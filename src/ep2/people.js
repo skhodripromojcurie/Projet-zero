@@ -62,8 +62,8 @@ const home = createActor({
     [0.95, 10.35],
   ],
   pace: [
-    [47.2, 0],
-    [48.4, 0.42],
+    [46.4, 0],
+    [47.6, 0.42],
     [51.4, 0.44],
     [52.9, 1.25],
     [53.9, 1.4],
@@ -74,9 +74,9 @@ const home = createActor({
     t < 51
       ? track(
           [
-            [47, 1.35],
-            [48.2, 1.75],
-            [50.5, 1.6],
+            [46.4, 1.35],
+            [47.6, 1.95],
+            [50.5, 1.95],
             [51, 0.9],
           ],
           t,
@@ -161,7 +161,7 @@ function neighbourPose(t, walk) {
     });
   }
   // Both hands on the rail, then held out to his son.
-  const rail = between(t, CUES.leaves + 1.5, 47.3, 0.5);
+  const rail = between(t, CUES.leaves + 1.5, 46.7, 0.4);
   if (rail > 0)
     for (const [side, x] of [
       ["L", 2.55],
@@ -175,7 +175,7 @@ function neighbourPose(t, walk) {
         curl: 0.8,
         elbow: [0, -1, side === "L" ? -0.4 : 0.4],
       });
-  const call = between(t, 44.6, 47.5, 0.4);
+  const call = between(t, 44.6, 47.0, 0.4);
   if (call > 0)
     hands.L.push({
       weight: call,
@@ -224,7 +224,7 @@ function neighbourPose(t, walk) {
 const kneelAt = (t) => between(t, 47.9, 51.4, 0.55);
 export function neighbourAt(t) {
   if (t > 55.9) return null;
-  const state = (t < 47.2 ? door : home).at(t);
+  const state = (t < 46.4 ? door : home).at(t);
   const kneel = kneelAt(t);
   state.position[1] -= 0.36 * kneel;
   return state;
@@ -239,18 +239,18 @@ const up = createActor({
     [5.25, 8.75],
     [5.1, 8.2],
     [4.5, 8.2],
-    [2.7, 8.32],
-    [1.98, 8.8],
+    [2.8, 8.3],
+    [2.26, 8.76],
   ],
   near: -2.1,
   pace: [
     [CUES.child - 1.2, 0],
     [CUES.child, 1.3],
     [CUES.child + 1.5, 2.75],
-    [CUES.child + 2.9, 3.9],
-    [CUES.child + 4.6, 4.75],
-    [CUES.flee, 4.85],
-    [CUES.flee + 1.25, 6.2],
+    [CUES.child + 2.9, 4.3],
+    [CUES.child + 4.6, 5.25],
+    [CUES.flee, 5.35],
+    [CUES.flee + 1.25, 6.45],
     [CUES.flee + 1.95, 7.0],
   ],
   step: 0.42,
@@ -264,8 +264,8 @@ const up = createActor({
 // Round his father, not through him, and in first.
 const inside = createActor({
   points: [
-    [1.98, 8.8],
-    [2.27, 9.12],
+    [2.26, 8.76],
+    [2.34, 9.12],
     [1.9, 9.43],
     [1.35, 9.52],
     [1.0, 9.85],
@@ -341,22 +341,25 @@ const first = createActor({
   near: -2.1,
   pace: [
     [CUES.follower - 1.4, 0],
-    [CUES.follower, 1.15],
+    [CUES.follower, 0.7],
     [CUES.trip, 1.95],
-    [CUES.trip + 0.5, 2.25],
-    [CUES.stare + 0.6, 2.3],
-    [CUES.hunt, 2.85],
-    [45.6, 3.2],
-    [46.3, 3.27],
-    [47.4, 3.7],
+    [CUES.trip + 0.5, 2.2],
+    [CUES.stare + 0.6, 2.24],
+    [CUES.hunt, 2.6],
+    [45.6, 2.95],
+    [46.3, 3.03],
+    [47.4, 3.4],
     [CUES.hit, 4.35],
     [CUES.hit + 0.4, 4.42],
   ],
   step: 0.5,
   width: 0.11,
   splay: 0.2,
-  lift: 0.05,
+  lift: 0.06,
   crouch: 0.07,
+  lame: 1,
+  lurch: 0.8,
+  sway: 0.05,
   play(t, walk) {
     const hunt = track(
       [
@@ -436,6 +439,13 @@ function fallen(t) {
   for (const name of ["hips", "spine", "chest"])
     j[name] = j[name].map((v) => v * (1 - 0.85 * k));
   // Thrown out in front of him, then hauling.
+  const struck = pulse(u, 0.1, 0.09, 0.45);
+  const fold = pulse(u, 0.3, 0.26, 0.45);
+  j.hips[1] -= 0.45 * struck;
+  j.chest[1] -= 0.35 * struck;
+  j.spine[2] += 0.12 * struck;
+  j.head[2] -= 0.35 * struck;
+  j.hips[0] += 0.35 * fold;
   const twitch = 0.12 * wake * noise(t * 2.6, 60);
   j.upperArmL = [
     mix(j.upperArmL[0], -2.5 + twitch, k),
@@ -451,10 +461,10 @@ function fallen(t) {
   j.forearmR[0] = mix(j.forearmR[0], -1.1, k);
   j.neck = [mix(j.neck[0], 0.1 - 0.35 * wake, k), 0.25 * k, 0];
   j.head = [mix(j.head[0], 0.05 - 0.3 * wake, k), 0.5 * k, j.head[2] * (1 - k)];
-  j.thighL[0] = -0.12 * k - 0.9 * push;
-  j.thighR[0] = 0.1 * k - 1.2 * push;
-  j.shinL[0] = 0.35 * k + 1.1 * push;
-  j.shinR[0] = 0.2 * k + 1.4 * push;
+  j.thighL[0] = -0.12 * k - 0.9 * push - 0.75 * fold;
+  j.thighR[0] = 0.1 * k - 1.2 * push - 0.5 * fold;
+  j.shinL[0] = 0.35 * k + 1.1 * push + 1.3 * fold;
+  j.shinR[0] = 0.2 * k + 1.4 * push + 1.1 * fold;
   j.footL[0] = j.footR[0] = 0.7 * k;
   if (push > 0.05)
     lookAt(pose, {
@@ -471,8 +481,8 @@ function fallen(t) {
     pose,
     position: [
       x + 0.62 * f - 0.35 * push,
-      y - 0.3 * f + 0.12 * lie + 0.03 * impact + 0.1 * push,
-      z - 0.02,
+      y - 0.3 * f + 0.12 * lie + 0.03 * impact + 0.1 * push - 0.16 * fold,
+      z + 0.05 * f,
     ],
     tilt: [1.02 * lie + 0.12 * push, 0.1 * lie],
     grip: 1 - smooth(0, 0.12, u),
@@ -498,7 +508,7 @@ const above = (down, turn, up, lastX, lastZ) => [
   [4.6, down],
   [turn, 8.6],
   [4.65, up],
-  [2.7, up],
+  ...(lastX < 2.6 ? [[2.7, up]] : []),
   [lastX, lastZ],
 ];
 /** One of those upstairs: when, how lame, how fast, and what he does last. */
@@ -520,8 +530,11 @@ function follower({
     step,
     width: 0.11,
     splay: 0.22,
-    lift: 0.05,
+    lift: 0.06,
     crouch,
+    lame,
+    lurch: 0.75,
+    sway: 0.045,
     play(t, walk) {
       const alert = CUES.cry + 0.3 * Math.abs(noise(seed, 5));
       const hunt = mix(0.12, 1, smoother(alert, alert + 0.7, t));
@@ -570,7 +583,7 @@ const horde = [
   follower({
     seed: 21,
     lame: -1,
-    points: above(8.32, 5.05, WALL, 2.3, 9.2),
+    points: above(8.32, 5.05, WALL, 2.2, 9.4),
     pace: [
       [H - 3.6, 0],
       [H - 1.1, 2.52],
@@ -578,7 +591,8 @@ const horde = [
       [H + 2, 3.1],
       [CUES.cry, 4.0],
       [CUES.cry + 1.2, 4.3],
-      [74, 6.0],
+      [74, 6.1],
+      [75.4, 6.95],
       [CUES.end, 7.2],
     ],
     trips: [71.6],
@@ -587,15 +601,15 @@ const horde = [
     seed: 34,
     lame: 1,
     lunge: true,
-    points: above(7.85, 5.35, RAIL, 1.72, 8.62),
+    points: above(7.85, 5.35, RAIL, 1.86, 8.7),
     pace: [
       [H - 1.2, 0],
       [H + 1.2, 1.6],
-      [CUES.cry - 0.4, 3.1],
-      [CUES.cry + 0.9, 3.35],
+      [CUES.cry - 0.4, 2.95],
+      [CUES.cry + 0.9, 3.3],
       [72.4, 4.5],
       [74.6, 5.7],
-      [CUES.lunge, 6.5],
+      [CUES.lunge, 6.3],
       [CUES.end, 7.85],
     ],
     hang: 0.7,
@@ -603,13 +617,14 @@ const horde = [
   follower({
     seed: 47,
     lame: -1,
-    points: above(8.3, 5.55, WALL, 2.7, 9.42),
+    points: above(8.3, 5.55, WALL, 3.0, 9.42),
     pace: [
       [H, 0],
-      [H + 2.6, 1.7],
-      [CUES.cry + 0.6, 2.6],
-      [73, 3.9],
-      [75.4, 5.0],
+      [H + 2.6, 1.05],
+      [CUES.cry + 0.6, 1.75],
+      [71.4, 2.05],
+      [73, 3.45],
+      [75.4, 4.85],
       [CUES.end, 5.9],
     ],
     trips: [68.0, 73.2],
@@ -618,12 +633,13 @@ const horde = [
   follower({
     seed: 58,
     lame: 1,
-    points: above(7.85, 5.65, RAIL, 3.0, 9.0),
+    points: above(7.85, 5.65, RAIL, 3.45, 8.95),
     pace: [
       [H + 1.4, 0],
-      [H + 4.2, 1.6],
-      [72, 2.7],
-      [75, 4.0],
+      [H + 4.2, 0.9],
+      [71.6, 1.45],
+      [73.4, 2.6],
+      [75.4, 3.95],
       [CUES.end, 5.2],
     ],
     hang: 1,

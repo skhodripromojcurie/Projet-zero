@@ -32,3 +32,19 @@ Tout est calculé : aucune image ni aucun modèle extérieur n'a été ajouté.
 - Les visages restent simples en gros plan.
 - Les plis sont dessinés sur le tissu : ils ne changent pas avec le mouvement.
 - La fluidité sur un vrai téléphone n'a pas été mesurée.
+
+## Épisode 2, deuxième passe
+
+- **Chaînette** (`src/environments/chain.js`) : longueur constante, elle contourne
+  l’arête de la porte au lieu de traverser le bois ; un test le vérifie.
+- **Mains** : Adam est assez près pour atteindre la chaînette, la poignée et la
+  barre du chariot ; le pouce se referme sur ce qu’il tient.
+- **Infectés** : pied traîné, poids qui bascule d’une jambe sur l’autre, avance
+  par à-coups (`lame`, `lurch`, `sway` dans `src/actors/acting.js`).
+- **Distances** : testées entre Adam, le fils, le père et chaque infecté. Le
+  chariot frappe à la hanche et passe le long de la rampe.
+- **Lumière** (`src/ep2/light.js`) : bloc de secours en fin de batterie, qui
+  s’éteint au regard de l’infecté, au cri et à l’assaut ; l’épisode 3 enchaîne.
+- **Traces** : traînée au sol et main sur le mur, vers l’étage. Elles ne sont
+  expliquées nulle part : c’est une mise en scène, pas un fait établi.
+- **Titres** « DERRIÈRE LA PORTE » et « PREMIER SANG », comme pour l’épisode 1.

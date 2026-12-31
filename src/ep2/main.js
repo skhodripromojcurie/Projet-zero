@@ -17,6 +17,7 @@ playEpisode({
   createShot: createLandingShot,
   textAt: (time) => ({
     caption: captionAt(time),
+    title: ["DERRIÈRE LA PORTE", "PROJET ZÉRO · ÉPISODE 2"],
     card: { text: "ÉPISODE 3", start: CUES.end + 1, end: DURATION },
   }),
   renderSoundtrack,

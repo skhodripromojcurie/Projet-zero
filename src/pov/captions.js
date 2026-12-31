@@ -58,7 +58,11 @@ export function drawText(canvas, time, { caption, title, card }) {
   // The first image is already a promise: the hour, over the scream.
   const hour = title ? 1 - smooth(1.8, 2.15, time) : 0;
   if (hour > 0) {
-    centred(title[0], 0.43, 0.13, hour, 0.006);
+    // As big as the hour of the first episode, or as wide as the picture allows.
+    type(0.13, 0.006);
+    const wide = ctx.measureText(title[0]).width / w;
+    const size = 0.13 * Math.min(1, 0.84 / wide);
+    centred(title[0], 0.43, size, hour, 0.006);
     centred(title[1], 0.465, 0.032, hour * 0.8, 0.006);
   }
   // Cut to black, nothing, then two words.

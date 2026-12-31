@@ -10,6 +10,7 @@ import { createReflection } from "../pov/reflection.js";
 import { createViewer } from "../pov/viewer.js";
 import { samplePov } from "../pov/timeline.js";
 import { childAt, firstAt, hordeAt, neighbourAt, railHand } from "./people.js";
+import { lampAt } from "./light.js";
 import { cartAt, neighbourDoorAt } from "./props.js";
 import { CUES, sampleEpisode } from "./timeline.js";
 
@@ -67,10 +68,6 @@ export function createLandingShot(canvas, config, cast) {
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
   pipeline.setQuality(config.quality);
 
-  const end = new THREE.Vector3();
-  const lamps = [landing.emergency, landing.bounce, ...landing.dawn].map(
-    (light) => [light, light.intensity],
-  );
   const { door } = hall;
   // Lit from the landing, polished steel would burn a hole in the picture.
   door.slide.traverse((part) => {
@@ -95,13 +92,9 @@ export function createLandingShot(canvas, config, cast) {
       door.strip.visible = !moved;
       for (const shoe of door.shoes) shoe.visible = !moved;
       door.lamp.intensity = 9 * (1 - apart);
-      if (moved) {
-        end.set(...s.chain);
-        door.chain.parent.updateMatrixWorld(true);
-        door.chain.worldToLocal(end);
-        hall.hang(end, time, s.rattle);
-      }
-      for (const [light, power] of lamps) light.intensity = power * apart;
+      hall.hang(s.chain, time, s.rattle);
+      const lamp = lampAt(time);
+      landing.dim(lamp * apart, apart);
 
       people.father.apply(neighbourAt(time), config, time);
       people.son.apply(childAt(time), config, time);
@@ -121,10 +114,17 @@ export function createLandingShot(canvas, config, cast) {
       scene.updateMatrixWorld(true);
 
       viewer.look(s);
-      reflection.update(apart * smooth(CUES.leaves, CUES.open, time));
+      // At the very end the face of the first one has to be seen.
+      const close = smooth(CUES.lunge + 0.2, CUES.end - 0.3, time);
+      reflection.update(
+        apart *
+          smooth(CUES.leaves, CUES.open, time) *
+          mix(0.12 + 0.12 * close, 0.42, lamp),
+        mix(0.75, 0.2, close),
+      );
       panel.mesh.renderOrder = 5;
       renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
-      scene.environmentIntensity = 0.05 + 0.02 * apart;
+      scene.environmentIntensity = 0.05 - 0.018 * apart;
       // Through the gap, the leaf would darken a face an arm's length behind it.
       pipeline.render(
         time,

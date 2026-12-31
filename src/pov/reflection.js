@@ -10,11 +10,12 @@ export function createReflection(scene, camera, power = 3) {
   scene.add(light, light.target);
   const ahead = new Vector3();
   return {
-    update(level) {
+    /** `height`: above his eyes; lower for a face at arm's length. */
+    update(level, height = 0.75) {
       light.intensity = power * level;
       camera.getWorldDirection(ahead);
       light.position.copy(camera.position);
-      light.position.y += 0.75;
+      light.position.y += height;
       light.target.position.copy(camera.position).addScaledVector(ahead, 3);
       light.target.updateMatrixWorld();
       light.updateMatrixWorld();

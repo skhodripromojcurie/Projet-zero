@@ -75,7 +75,7 @@ export function darkHair(material) {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float back = dot(outgoingLight, vec3(0.3333));
-      outgoingLight *= vec3(1.0, 0.86, 0.74) / (1.0 + 12.0 * back);
+      outgoingLight *= vec3(1.0, 0.86, 0.74) / (1.0 + 34.0 * back);
       #include <opaque_fragment>`,
     );
   };

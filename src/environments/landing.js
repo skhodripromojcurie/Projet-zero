@@ -430,6 +430,89 @@ function storey(parent, level, look) {
   return root;
 }
 
+/** Somebody was dragged across the landing, and up. Nobody says who. */
+function createTraces(parent) {
+  const random = seeded(733);
+  const dried = (map) =>
+    new THREE.MeshStandardMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.45,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+  const drag = canvasTexture(1024, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 150; i++) {
+      const y = h * (0.5 + 0.3 * (random() + random() - 1));
+      const x = w * random() * 0.5;
+      const long = w * (0.1 + 0.45 * random());
+      const g = ctx.createLinearGradient(x, 0, x + long, 0);
+      const a = 0.1 + 0.28 * random();
+      g.addColorStop(0, "rgba(120,14,11,0)");
+      g.addColorStop(0.2, `rgba(120,14,11,${a})`);
+      g.addColorStop(1, "rgba(84,9,8,0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2 + random() * 11;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(
+        x + long / 2,
+        y + 26 * (random() - 0.5),
+        x + long,
+        y + 20 * (random() - 0.5),
+      );
+      ctx.stroke();
+    }
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.62), dried(drag));
+  floor.name = "Traînée";
+  floor.rotation.set(-Math.PI / 2, 0, -0.12);
+  floor.position.set(1.55, 0.004, 9.12);
+  // Four fingers and a palm, then the wall all the way to the stairs.
+  const hand = canvasTexture(1024, 512, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    for (let k = 0; k < 5; k++) {
+      const y = h * (0.3 + 0.085 * k);
+      for (let i = 0; i < 26; i++) {
+        const x = 70 + 12 * Math.abs(k - 1.5) + random() * w * 0.4;
+        const long = w * (0.08 + 0.4 * random());
+        const g = ctx.createLinearGradient(x, 0, x + long, 0);
+        g.addColorStop(0, `rgba(128,15,12,${0.12 + 0.3 * random()})`);
+        g.addColorStop(1, "rgba(90,9,8,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2 + random() * (k === 4 ? 26 : 13);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 12 * (random() - 0.5));
+        ctx.lineTo(x + long, y + 26 * (random() - 0.5) - long * 0.12);
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 90 + random() * w * 0.35;
+      ctx.strokeStyle = "rgba(96,10,9,0.55)";
+      ctx.lineWidth = 2 + random() * 3;
+      ctx.beginPath();
+      ctx.moveTo(x, h * 0.55);
+      ctx.lineTo(x + 2, h * (0.68 + 0.28 * random()));
+      ctx.stroke();
+    }
+  });
+  const smear = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), dried(hand));
+  smear.name = "Main sur le mur";
+  // On the far wall, from the door towards the stairs up.
+  smear.rotation.y = Math.PI;
+  smear.scale.x = -1;
+  smear.material.side = THREE.DoubleSide;
+  smear.position.set(2.45, 1.28, LANDING.back - 0.012);
+  for (const mark of [floor, smear]) {
+    mark.receiveShadow = true;
+    parent.add(mark);
+  }
+}
+
 /**
  * `street`: the stairwell goes on down to the ground-floor hall, whose end wall
  * is left open for the way out (see entrance.js).
@@ -807,5 +890,18 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   root.add(turn);
   dawn.push(turn);
   const walls = { wall, floor: look.floor, ceiling: look.ceiling, trim, brass };
-  return { root, doors, cart, walls, emergency, bounce, dawn, glow, inside };
+  createTraces(root);
+
+  const full = [emergency, bounce, ...dawn].map(({ intensity }) => intensity);
+  /** The block and the morning, 0–1 each: what is left of them that day. */
+  const dim = (lamp, day) => {
+    emergency.intensity = full[0] * 0.62 * lamp;
+    bounce.intensity = full[1] * 0.28 * lamp;
+    dawn.forEach((light, i) => {
+      const kept = light.isSpotLight ? 0.6 : 0.3;
+      light.intensity = full[i + 2] * kept * day;
+    });
+    sign.color.setScalar(0.06 + 0.74 * lamp);
+  };
+  return { root, doors, cart, walls, dim, inside };
 }

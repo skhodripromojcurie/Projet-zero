@@ -11,10 +11,16 @@ import {
 } from "../src/ep2/timeline.js";
 import { samplePov } from "../src/pov/timeline.js";
 import { PAGES } from "../src/pov/panel.js";
-import { CHAIN } from "../src/environments/hallway.js";
 import { groundAt } from "../src/environments/stairs-plan.js";
-import { PLATE } from "../src/ep2/set.js";
-import { chainAt, doorAt, neighbourDoorAt } from "../src/ep2/props.js";
+import { CHAIN, onLeaf, PLATE } from "../src/ep2/set.js";
+import { lampAt, OUTAGES } from "../src/ep2/light.js";
+import {
+  cartAt,
+  chainAt,
+  chainLineAt,
+  doorAt,
+  neighbourDoorAt,
+} from "../src/ep2/props.js";
 import { childAt, firstAt, hordeAt, neighbourAt } from "../src/ep2/people.js";
 
 const between = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
@@ -86,6 +92,62 @@ test("épisode 2 : la chaînette retient la porte puis pend à son cadre", () =>
   assert.ok(doorAt(CUES.open + 2) > 1.4);
   assert.ok(between(chainAt(CUES.open + 2), PLATE) < CHAIN + 0.05);
   assert.equal(neighbourDoorAt(CUES.bolt), 0);
+});
+
+test("épisode 2 : la chaînette contourne la porte sans la traverser", () => {
+  for (let t = CUES.snap; t < CUES.open + 1; t += 1 / 24) {
+    const angle = doorAt(t);
+    for (const [x, , z] of chainLineAt(t)) {
+      // The same point, seen from the leaf: across it, and into its thickness.
+      const [ox, , oz] = onLeaf(angle, [0, 0, 0]);
+      const [dx, dz] = [x - ox, z - oz];
+      const across = dx * Math.cos(angle) - dz * Math.sin(angle);
+      const deep = dx * Math.sin(angle) + dz * Math.cos(angle);
+      const inWood = across < 0.914 && deep > 0.002 && deep < 0.058;
+      assert.ok(!inWood, `dans le bois à ${t.toFixed(2)} s`);
+    }
+  }
+});
+
+test("épisode 2 : vivants et infectés gardent leurs distances", () => {
+  const flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  for (let t = 0; t < CUES.end; t += 1 / 12) {
+    const at = `à ${t.toFixed(2)} s`;
+    const eye = sampleEpisode(t).camera.path;
+    const [son, father, first] = [childAt(t), neighbourAt(t), firstAt(t)];
+    // Once through their door, nobody sees them any more.
+    if (son && father && t < CUES.thanks + 1)
+      assert.ok(flat(son.position, father.position) > 0.36, `famille ${at}`);
+    if (first) {
+      assert.ok(flat(first.position, eye) > 1.3, `Adam ${at}`);
+      if (son)
+        assert.ok(flat(first.position, son.position) > 0.85, `fils ${at}`);
+    }
+    const pack = hordeAt(t).filter(Boolean);
+    pack.forEach((one, i) => {
+      const level = Math.abs(one.position[1] + 1.6 - eye[1]);
+      if (level < 1) assert.ok(flat(one.position, eye) > 0.95, `horde ${at}`);
+      for (const other of pack.slice(i + 1))
+        assert.ok(between(one.position, other.position) > 0.5, `mêlée ${at}`);
+    });
+  }
+});
+
+test("épisode 2 : le chariot prend l’infecté à la hanche, pas au travers", () => {
+  for (let t = CUES.hit; t < CUES.hit + 1; t += 1 / 24) {
+    const { position } = cartAt(t);
+    const aside = position[2] - firstAt(t).position[2];
+    assert.ok(aside > 0.4, `${aside.toFixed(2)} m à ${t.toFixed(2)} s`);
+    // Nor through the rail.
+    assert.ok(position[2] + 0.27 < 8.56 + 0.01);
+  }
+});
+
+test("épisode 2 : la lumière manque aux moments prévus, puis revient", () => {
+  for (const [from, to] of OUTAGES) {
+    assert.ok(lampAt((from + to) / 2) < 0.05);
+    assert.ok(lampAt(to + 0.03) > 0.5);
+  }
 });
 
 test("épisode 2 : le Système ne montre que « Infecté »", () => {

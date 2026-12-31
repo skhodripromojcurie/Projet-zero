@@ -1,6 +1,7 @@
 import { noise } from "../animations/curves.js";
 import { createMixer } from "../pov/mixer.js";
 import { STRIDE } from "../pov/take.js";
+import { OUTAGES } from "./light.js";
 import { CART } from "./props.js";
 import { childAt, firstAt, hordeAt, neighbourAt } from "./people.js";
 import {
@@ -616,6 +617,44 @@ export async function renderSoundtrack(rate = 44100) {
     horde[1],
     stairs,
   );
+
+  /* ---- The block above the door, dying ------------------------------------- */
+  const block = placed(towards(() => [0.98, 2, 9.6]));
+  const buzz = (from, to, level) => {
+    for (const [f, share] of [
+      [100, 1],
+      [200, 0.5],
+      [1500, 0.05],
+    ])
+      send(
+        chain(
+          tone("sawtooth", f, from, to),
+          filter("bandpass", 420 + f, 0.8),
+          envelope([
+            [from, 0],
+            [from + 0.02, level * share],
+            [to - 0.04, level * share * 0.7],
+            [to, 0],
+          ]),
+        ),
+        block,
+        stairs,
+      );
+  };
+  for (const [out, back] of OUTAGES) {
+    click(out, 0.35, [block, stairs]);
+    buzz(back, back + 0.08, 0.16);
+    buzz(back + 0.12, back + 0.45, 0.1);
+    click(back + 0.12, 0.25, [block]);
+  }
+  buzz(55.8, 62.1, 0.018);
+  // Something is dragged over the ceiling, long before anybody comes down.
+  for (const [at, length, level] of [
+    [30.9, 1.5, 0.35],
+    [32.9, 1.0, 0.28],
+    [59.2, 1.9, 0.5],
+  ])
+    play("pas-traine-2", at, { level, rate: 0.55, length }, floor);
 
   /* ---- Black --------------------------------------------------------------- */
   thump(CUES.end, 74, 24, 2.4, 1.3, [master, stairs]);

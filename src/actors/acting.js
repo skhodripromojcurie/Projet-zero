@@ -100,13 +100,15 @@ export function infected(
   const late = Math.sin(beat - Math.PI / 2 - 0.9) * move;
   // The weight falls on the bad side, and the chest follows a beat later.
   const sink = Math.max(0, lame * s);
-  j.hips[1] = -0.16 * s;
-  j.hips[2] = lame * (-0.06 - 0.12 * sink);
+  // Thrown forward by each step, the trunk is always late on the legs.
+  const thrown = Math.sin(2 * beat - 1.1) * move;
+  j.hips[1] = -0.2 * s;
+  j.hips[2] = lame * (-0.06 - 0.17 * sink);
   j.hips[0] = 0.08 + 0.12 * hunt;
-  j.spine[0] = 0.16 + 0.12 * hunt + 0.07 * sink;
+  j.spine[0] = 0.16 + 0.12 * hunt + 0.13 * sink + 0.05 * thrown;
   j.spine[2] = lame * (0.12 + 0.12 * late * lame) + 0.05 * noise(t * 0.9, seed);
-  j.chest[0] = 0.1 + 0.05 * Math.sin(t * 3.1 + seed);
-  j.chest[1] = 0.16 * late + 0.12 * noise(t * 0.6, seed + 1);
+  j.chest[0] = 0.1 + 0.05 * Math.sin(t * 3.1 + seed) + 0.05 * thrown;
+  j.chest[1] = 0.24 * late + 0.12 * noise(t * 0.6, seed + 1);
   // One shoulder lower than the other.
   j[lame > 0 ? "clavicleL" : "clavicleR"][2] = -0.2 * lame;
   // Tics: too quick to be a gesture.
@@ -123,14 +125,22 @@ export function infected(
   arms(
     j,
     good,
-    mix(-0.1 + 0.3 * late, -1.32 + 0.12 * noise(t * 2.1, seed + 4), reach),
+    mix(
+      -0.1 + 0.42 * late,
+      -1.32 + 0.12 * noise(t * 2.1, seed + 4) + 0.12 * thrown,
+      reach,
+    ),
     mix(-0.25, -0.42 + 0.25 * noise(t * 1.7, seed + 5), reach),
     mix(0.1, 0.12, reach),
   );
   arms(
     j,
     bad,
-    mix(-0.28 - 0.22 * late, -0.82 + 0.16 * noise(t * 1.6, seed + 6), reach),
+    mix(
+      -0.28 - 0.22 * late,
+      -0.82 + 0.16 * noise(t * 1.6, seed + 6) + 0.2 * late,
+      reach,
+    ),
     mix(-0.95, -0.85 + 0.2 * noise(t * 2.3, seed + 7), reach),
     mix(0.2, 0.26, reach),
   );
@@ -139,7 +149,7 @@ export function infected(
   j[`hand${bad}`][0] = mix(0.9, 0.5, reach);
   j[`upperArm${bad}`][1] = 0.2 * out(bad);
   const fall = 1 - smoother(0.2, 0.75, hunt);
-  j.neck[0] = 0.32 * hang * fall - 0.18 * reach + 0.06 * late;
+  j.neck[0] = 0.32 * hang * fall - 0.18 * reach + 0.06 * late - 0.09 * thrown;
   j.head[0] = 0.22 * hang * fall - 0.1 * reach;
   j.head[2] = lame * (0.3 * hang) + 0.14 * late + 0.34 * tic;
   j.head[1] = 0.1 * noise(t * 0.8, seed + 8) + 0.2 * tic;
@@ -164,6 +174,8 @@ export function infected(
 /**
  * An actor walks a route: `pace` is [[time, metres], …]. `play(t, walk)` returns
  * his pose; `walk` has phase, speed, position, yaw. Everything is absolute.
+ * `lame` (+1: left leg), `lurch` 0–1 and `sway` (metres): he goes by fits and
+ * starts, thrown forward by the good leg and held back by the other.
  */
 export function createActor({
   points,
@@ -174,14 +186,31 @@ export function createActor({
   splay = 0.12,
   lift = 0.07,
   crouch = 0.03,
+  lame = 0,
+  lurch = 0,
+  sway = 0,
   facing,
   play,
 }) {
   const route = createRoute(points, { near });
   const total = pace.at(-1)[1];
   // `pace` may be written in shares of the way: the last one is the whole.
-  const walked = flow(pace.map(([t, d]) => [t, (d / total) * route.length]));
+  const steady = flow(pace.map(([t, d]) => [t, (d / total) * route.length]));
   const prints = footprints(route, { step, width, splay });
+  const walked = (t) => {
+    const d = steady(t);
+    if (!lurch) return d;
+    const beat = Math.PI * gaitAt(route, prints, d).phase;
+    // Never backwards: the two swings together stay below the pace itself.
+    const uneven = -0.55 * lame * Math.sin(beat) - 0.22 * Math.sin(2 * beat);
+    return (
+      d +
+      ((lurch * step) / Math.PI) *
+        uneven *
+        smooth(0, 0.3, d) *
+        smooth(0, 0.3, route.length - d)
+    );
+  };
   return {
     route,
     walked,
@@ -190,23 +219,25 @@ export function createActor({
       const speed = (walked(t + 0.06) - walked(t - 0.06)) / 0.12;
       const here = route.at(d);
       const settle = 1 - smooth(0.05, 0.35, Math.abs(speed));
-      const { phase, feet } = gaitAt(route, prints, d, { lift, settle });
+      const { phase, feet } = gaitAt(route, prints, d, { lift, settle, lame });
       const wanted = facing?.(t, here);
       const yaw = wanted ?? here.yaw;
       const stairs = Math.abs(route.at(d + 0.25).y - route.at(d - 0.25).y);
       const bob = 0.018 * Math.cos(2 * Math.PI * phase) * (1 - settle);
+      // The weight goes over the foot that carries it.
+      const over = -sway * Math.cos(Math.PI * phase) * (1 - 0.6 * settle);
       const walk = {
         phase,
         speed,
         settle,
-        x: here.x,
+        x: here.x + over * Math.cos(yaw),
         y: here.y,
-        z: here.z,
+        z: here.z - over * Math.sin(yaw),
         yaw,
       };
       const acted = play(t, walk);
       return {
-        position: [here.x, here.y - crouch - 0.22 * stairs - bob, here.z],
+        position: [walk.x, here.y - crouch - 0.22 * stairs - bob, walk.z],
         yaw,
         feet,
         grip: 1,
