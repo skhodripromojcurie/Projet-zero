@@ -794,13 +794,13 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
       flatDoor(root, { number, at, turn, colour: "#5b3c2b", brass });
   // What shows of the neighbour's flat when he opens: a dark entrance.
   const inside = group(root, "Entrée du voisin", [doorX, 0, back + 0.05]);
-  box(inside, "Fond", [1.0, 2.2, 0.02], [0, 1.1, 0.9], material("#2b2a28", 1));
+  box(inside, "Fond", [1.0, 2.2, 0.02], [0, 1.1, 1.9], material("#2b2a28", 1));
   for (const s of [-1, 1])
     box(
       inside,
       "Côté",
-      [0.02, 2.2, 0.9],
-      [s * 0.46, 1.1, 0.45],
+      [0.02, 2.2, 1.9],
+      [s * 0.46, 1.1, 0.95],
       material("#4a463e", 1),
     );
 

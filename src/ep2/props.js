@@ -97,7 +97,7 @@ export const rattleAt = (t) =>
 
 /** The neighbour left his own door wide open. */
 export const neighbourDoorAt = (t) =>
-  1.25 * (1 - smoother(CUES.shut, CUES.shut + 0.5, t));
+  1.4 * (1 - smoother(CUES.shut, CUES.shut + 0.5, t));
 
 /* ---- The trolley ------------------------------------------------------- */
 export const CART = { x: 2.02, z: 7.86, handle: -0.46 };
@@ -214,7 +214,7 @@ export function parcelAt(t) {
     0.13 * pulse(t, topple + 0.25, 0.09, 0.2) +
     0.1 * pulse(t, topple + 0.75, 0.08, 0.2);
   return {
-    position: [0.24 * forward, hop, 0.1 * over],
+    position: [0.13 * forward, hop, 0.1 * over],
     turn: 0.5 * forward + 0.8 * over,
   };
 }

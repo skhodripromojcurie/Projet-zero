@@ -7,10 +7,16 @@ import {
   smoother,
   track,
 } from "../animations/curves.js";
-import { createActor, infected, living, lookAt } from "../actors/acting.js";
+import {
+  createActor,
+  infected,
+  living,
+  lookAt,
+  weighty,
+} from "../actors/acting.js";
 import { timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES } from "./cues.js";
-import { groundAt } from "../environments/stairs-plan.js";
+import { groundAt, LANDING } from "../environments/stairs-plan.js";
 import { bumperAt, doorAt, onCart } from "./props.js";
 import { onLeaf } from "./set.js";
 
@@ -34,7 +40,7 @@ function speech(who, t) {
 const NEIGHBOUR_HEIGHT = 1.62;
 const door = createActor({
   points: [
-    [1.27, 7.63],
+    [1.23, 7.66],
     [1.4, 8.2],
     [1.8, 8.75],
     [2.28, 8.88],
@@ -54,14 +60,14 @@ const door = createActor({
   play: (t, walk) => neighbourPose(t, walk),
 });
 // With his son: down on one knee, then home.
-const HOME = CUES.flee + 0.5;
+const HOME = CUES.flee + 0.15;
 const home = createActor({
   points: [
     [2.28, 8.88],
     [1.7, 9.0],
     [1.15, 9.22],
-    [1.1, 9.7],
-    [1.02, 10.35],
+    [1.03, 9.7],
+    [0.95, 10.75],
   ],
   pace: [
     [HOME, 0],
@@ -69,7 +75,7 @@ const home = createActor({
     [51.4, 0.44],
     [52.9, 1.22],
     [53.6, 1.4],
-    [54.8, 2.15],
+    [55.0, 2.56],
   ],
   step: 0.55,
   facing: (t, here) =>
@@ -169,15 +175,28 @@ function neighbourPose(t, walk) {
   const grab =
     smoother(CUES.fingers, CUES.fingers + 0.55, t) *
     (1 - smoother(CUES.leaves - 0.35, CUES.leaves + 0.1, t));
+  // First in front of the gap, then through it: never across the frame.
+  const ready =
+    smoother(CUES.fingers - 0.5, CUES.fingers - 0.05, t) *
+    (1 - smoother(CUES.leaves - 0.05, CUES.leaves + 0.4, t));
+  if (ready > 0)
+    hands.R.push({
+      weight: ready,
+      target: [1.32, 1.22, 7.46],
+      fingers: [0.5, 0.1, -0.85],
+      palm: [-0.85, 0, -0.5],
+      curl: 0.3,
+      elbow: [-0.7, -1, 0.35],
+    });
   if (grab > 0) {
     const a = doorAt(t);
-    const [x, y, z] = onLeaf(a, [0.87, 1.25 + 0.008 * noise(t * 2, 3), 0.13]);
+    const [x, y, z] = onLeaf(a, [0.89, 1.25 + 0.008 * noise(t * 2, 3), 0.18]);
     hands.R.push({
       weight: grab,
       target: [x, y, z],
-      fingers: [0.22, 0.1, -1],
-      palm: [-1, 0, -0.2],
-      curl: 0.75 + 0.2 * smooth(CUES.fingers + 0.3, CUES.fingers + 0.7, t),
+      fingers: [0.5, 0.1, -0.85],
+      palm: [-0.85, 0, -0.5],
+      curl: 0.45 + 0.15 * smooth(CUES.fingers + 0.3, CUES.fingers + 0.7, t),
       // Tucked in: past the frame there is only wall.
       elbow: [-0.7, -1, 0.35],
     });
@@ -204,54 +223,59 @@ function neighbourPose(t, walk) {
   const child = childAt(t);
   // Bent double over the stairs, a hand down to the height of his son.
   const call = between(t, CUES.flee - 0.7, CUES.safe + 0.15, 0.45);
+  // A hand on him stays on his father's side of him, never across him.
+  const [cx, cy, cz] = child?.position ?? [0, 0, 0];
+  const apart = Math.hypot(walk.x - cx, walk.z - cz) || 1;
+  const [nx, nz] = [(walk.x - cx) / apart, (walk.z - cz) / apart];
   if (call > 0 && child) {
-    const [cx, cy, cz] = child.position;
     hands.L.push({
       weight: call,
       target: [
-        Math.min(cx - 0.06, 2.86),
-        Math.max(cy + 0.86, 0.6),
-        mix(8.4, cz, 0.6),
+        Math.min(cx + 0.17 * nx, 2.36),
+        Math.max(cy + 0.93, 0.9),
+        Math.max(cz + 0.17 * nz, 8.42),
       ],
-      fingers: [0.9, -0.3, -0.2],
-      palm: [-0.2, 0.3, -0.8],
+      fingers: [nz, 0.15, -nx],
+      palm: [-nx, -0.1, -nz],
       curl: 0.2 + 0.25 * smooth(CUES.safe - 0.3, CUES.safe, t),
       elbow: [0, -0.8, -0.6],
     });
-    j.hips[0] += 0.32 * call;
-    j.spine[0] += 0.28 * call;
-    j.chest[0] += 0.12 * call;
+    // He straightens as the boy gets there: heads must not meet.
+    const bent = call * (1 - 0.75 * smooth(45.75, 46.3, t));
+    j.hips[0] += 0.32 * bent;
+    j.spine[0] += 0.28 * bent;
+    j.chest[0] += 0.12 * bent;
   }
   const kneel = kneelAt(t);
   if (kneel > 0 && child) {
-    const [cx, cy, cz] = child.position;
+    // Held by both arms, one hand each side.
     for (const [side, s] of [
-      ["L", -1],
-      ["R", 1],
+      ["L", 1],
+      ["R", -1],
     ])
       hands[side].push({
         weight: smooth(0.3, 0.9, kneel),
-        target: [cx + 0.02, cy + 0.88, cz + 0.17 * s],
-        fingers: [0.7, 0.1, -0.5 * s],
-        palm: [0.1, 0, -s],
-        curl: 0.3,
-        elbow: [0, -0.8, s],
+        target: [
+          cx + 0.08 * nx - 0.19 * s * nz,
+          cy + 0.88,
+          cz + 0.08 * nz + 0.19 * s * nx,
+        ],
+        fingers: [-nx, 0.15, -nz],
+        palm: [s * nz, 0, -s * nx],
+        curl: 0.25,
+        elbow: [-0.7 * s * nz, -0.8, 0.7 * s * nx],
       });
   }
   // A hand on his son's back all the way to the door.
-  const lead = between(t, 51.3, 54.9, 0.35);
+  const lead = between(t, 51.35, 52.95, 0.35);
   if (lead > 0 && child)
-    hands.R.push({
+    hands.L.push({
       weight: lead,
-      target: [
-        child.position[0] + 0.04,
-        child.position[1] + 1.0,
-        child.position[2] - 0.1,
-      ],
-      fingers: [-0.4, 0.1, 0.9],
-      palm: [0, -0.3, 0.9],
-      curl: 0.25,
-      elbow: [0.3, -1, -0.3],
+      target: [cx + 0.18 * nx, cy + 0.97, cz + 0.18 * nz],
+      fingers: [-nz, 0.35, nx],
+      palm: [-nx, -0.1, -nz],
+      curl: 0.2,
+      elbow: [0.5, -1, -0.3],
     });
   j.hips[0] += 0.25 * kneel;
   j.spine[0] += 0.18 * kneel;
@@ -263,6 +287,9 @@ export function neighbourAt(t) {
   const state = (t < HOME ? door : home).at(t);
   const kneel = kneelAt(t);
   state.position[1] -= 0.36 * kneel;
+  // Through his own doorway: elbows in.
+  if (t > 52.5)
+    state.walls = [[[-1, 0, 0], -mix(1.9, 1.37, smooth(52.5, 53.2, t))]];
   return state;
 }
 
@@ -279,8 +306,9 @@ const up = createActor({
     [5.25, 8.75],
     [5.1, 8.12],
     [4.5, 8.1],
-    [2.8, 8.2],
-    [2.26, 8.76],
+    [2.9, 8.2],
+    [2.32, 8.33],
+    [2.18, 8.74],
   ],
   near: -2.1,
   pace: [
@@ -296,7 +324,7 @@ const up = createActor({
     [CUES.hunt - 0.2, 5.42],
     [CUES.flee, 5.5],
     [CUES.flee + 1.05, 6.45],
-    [CUES.safe, 7.0],
+    [CUES.safe, 7.1],
   ],
   step: 0.42,
   stair: 0.28,
@@ -310,18 +338,18 @@ const up = createActor({
 // Round his father, not through him, and in first.
 const inside = createActor({
   points: [
-    [2.26, 8.76],
+    [2.18, 8.74],
     [2.34, 9.12],
-    [1.9, 9.43],
-    [1.3, 9.5],
+    [1.9, 9.4],
+    [1.25, 9.42],
     [0.8, 9.75],
-    [0.67, 10.2],
+    [0.6, 10.55],
   ],
   pace: [
     [50.6, 0],
     [51.6, 1.05],
     [52.6, 2.15],
-    [53.7, 2.75],
+    [53.9, 3.1],
   ],
   step: 0.4,
   width: 0.065,
@@ -414,6 +442,12 @@ function childHead(t) {
   );
 }
 
+/** The two long walls of the stairwell: nobody's arm goes into them. */
+const WALLS = [
+  [[0, 0, 1], LANDING.front + 0.01],
+  [[0, 0, -1], -LANDING.back],
+];
+
 /* ---- The first one ----------------------------------------------------- */
 const RISE_START = CUES.rising;
 const first = createActor({
@@ -422,8 +456,8 @@ const first = createActor({
     [4.7, 9.1],
     [5.3, 8.75],
     [5.1, 8.05],
-    [4.5, 7.8],
-    [3.1, 7.76],
+    [4.5, 7.83],
+    [3.1, 7.8],
   ],
   near: -2.1,
   pace: [
@@ -652,6 +686,10 @@ function struck(t) {
       z0 - 0.03 * lie,
     ],
     tilt: [tilt, 0],
+    walls: WALLS,
+    floor: slope,
+    // The ground only counts once he is on it.
+    give: 0.5 * (1 - smooth(0.5, 1.1, v)),
     grip: 1 - smooth(0.02, 0.2, v),
     curl: { L: 0.4, R: 0.5 },
   };
@@ -714,18 +752,36 @@ function crawling(t) {
     position: [
       x + 0.62 - 0.35 * push,
       y - 0.3 + 0.12 * k + 0.1 * push,
-      z + 0.05,
+      z + 0.06,
     ],
+    walls: WALLS,
+    floor: y,
     tilt: [1.02 * k + 0.12 * push, 0.1 * k],
     grip: 0,
     curl: { L: 0.4, R: 0.5 },
   };
 }
-export function firstAt(t) {
+function firstRaw(t) {
   if (t < CUES.follower - 1.4) return null;
-  if (t < CUES.hit) return first.at(t);
+  if (t < CUES.hit) {
+    const state = first.at(t);
+    // Just before the blow: the same hands as after it, not yet on the wire.
+    const hands = t > CUES.hit - 0.1 ? struck(CUES.hit).hands : undefined;
+    return {
+      ...state,
+      ...(hands && { hands }),
+      walls: WALLS,
+      floor: state.position[1],
+    };
+  }
   return t < CUES.reward ? struck(t) : crawling(t);
 }
+const heavyFirst = weighty(firstRaw, 0.08);
+export const firstAt = (t) =>
+  // Not across the moment he turns over, out of sight.
+  t < CUES.follower - 1.3 || Math.abs(t - CUES.reward) < 0.1
+    ? firstRaw(t)
+    : heavyFirst(t);
 export const firstHead = (t) => {
   const s = firstAt(clamp(t, CUES.follower, CUES.topple + 0.1));
   // Doubled up, his head comes down.
@@ -927,7 +983,7 @@ const horde = [
     step: 0.5,
     stair: 0.56,
     loose: 1.2,
-    points: above(8.32, 5.05, WALL, 2.2, 9.4),
+    points: above(8.26, 5.18, WALL, 2.2, 9.4),
     pace: [
       [H - 3.6, 0],
       [H - 1.1, 2.52],
@@ -968,7 +1024,7 @@ const horde = [
     wall: 1,
     tempo: 0.75,
     step: 0.4,
-    points: above(8.3, 5.55, WALL, 3.0, 9.42),
+    points: above(8.24, 5.55, WALL, 3.0, 9.42),
     pace: [
       [H, 0],
       [H + 2.6, 1.05],
@@ -1006,7 +1062,9 @@ const horde = [
 ];
 export const hordeAt = (t) =>
   horde.map((actor, i) =>
-    t < H - 3.6 + [0, 2.4, 3.6, 5][i] ? null : actor.at(t),
+    t < H - 3.6 + [0, 2.4, 3.6, 5][i]
+      ? null
+      : { ...weighty(actor.at)(t), walls: WALLS },
   );
 /** The post at the turn of the stairs, where her hand is seen first. */
 export const POST = [4.6, 2.36, 8.6];

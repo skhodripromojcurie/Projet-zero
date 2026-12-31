@@ -235,7 +235,7 @@ export async function renderSoundtrack(rate = 44100) {
     [CUES.stare + 0.1, 0.3, 1.2, 0.45, 1.05],
     [46.9, 2.2, 2.6, 0.45, 1.05],
     [51.2, 0.1, 5.2, 0.5, 1.02],
-    [62.6, 1.2, 1.3, 0.4, 0.95],
+    [63.15, 1.2, 1.3, 0.4, 0.95],
     [66.9, 3.6, 2.4, 0.3, 0.95],
     [CUES.cry + 0.3, 0.1, 5.4, 0.55, 1.08],
     [CUES.lunge, 2.4, 1.45, 0.8, 1.15],
@@ -267,7 +267,7 @@ export async function renderSoundtrack(rate = 44100) {
     [35.8, 1.4, 0.55],
     [38, 1.4, 0.5],
     [55.95, 1.5, 0.6],
-    [60.9, 1.4, 0.55],
+    [61.8, 1.0, 0.5],
   ])
     breathe(...breath);
   for (const [at, length, level] of [
@@ -730,7 +730,7 @@ export async function renderSoundtrack(rate = 44100) {
     buzz(back + 0.12, back + 0.45, 0.1);
     click(back + 0.12, 0.25, [block]);
   }
-  buzz(55.8, 62.1, 0.018);
+  buzz(55.8, 62.65, 0.018);
   // Something is dragged over the ceiling, long before anybody comes down.
   for (const [at, length, level] of [
     [30.9, 1.5, 0.35],

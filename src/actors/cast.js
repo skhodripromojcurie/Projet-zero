@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
 import { addStrands } from "../characters/strands.js";
 import { darkHair, relief } from "../characters/surface.js";
+import { groundAt } from "../environments/stairs-plan.js";
 import { createLegs } from "./legs.js";
 
 const vector = (v) => new Vector3(...v);
@@ -77,6 +78,19 @@ export function createPlayer(
             palm: vector(goal.palm),
             elbow: vector(goal.elbow),
           });
+        if (state.walls)
+          arms.clear(side, [
+            ...state.walls,
+            ...(state.floor === undefined
+              ? []
+              : [
+                  [
+                    [0, 1, 0],
+                    ({ x, z }) =>
+                      groundAt(x, z, state.floor, false) - (state.give ?? 0),
+                  ],
+                ]),
+          ]);
       }
     },
   };

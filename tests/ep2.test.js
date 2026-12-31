@@ -181,7 +181,7 @@ test("épisode 2 : l’identification ne dit que « Infecté »", () => {
   assert.match(page, /Infecté/);
   assert.doesNotMatch(page, /niveau|vie|PV|XP|\d/i);
   assert.ok(sampleEpisode(CUES.identify + 1).system > 0.9);
-  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.5, 53, 61.5, 70])
+  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.5, 53, 62.1, 70])
     assert.equal(sampleEpisode(t).system, 0);
 });
 
@@ -213,6 +213,9 @@ test("épisode 2 : la quête secondaire remplit la moitié de la barre", () => {
   assert.ok(system > 0.95);
   assert.equal(countdown, 0.5);
   assert.equal(sampleEpisode(CUES.reward + 0.6).countdown, 0);
+  // Two full seconds to look at the bar once it has stopped.
+  for (let t = CUES.reward + 1.9; t < CUES.reward + 3.8; t += 0.1)
+    assert.ok(sampleEpisode(t).system > 0.95, `quête à ${t.toFixed(1)} s`);
   // Not before the boy is home, and the other half waits for episode 3.
   assert.ok(CUES.reward > CUES.bolt);
   assert.equal(REWARDS.rescue, REWARDS.infected + REWARDS.improvised);
@@ -221,10 +224,29 @@ test("épisode 2 : la quête secondaire remplit la moitié de la barre", () => {
 
 test("épisode 2 : ni bras dans le mur, ni main au travers de la rampe", () => {
   for (let t = CUES.fingers + 0.6; t < CUES.leaves - 0.4; t += 0.25) {
-    // The opening stops at 1.44 m: a wrist is six centimetres wide.
-    const [{ target, elbow }] = neighbourAt(t).hands.R;
-    assert.ok(target[0] < 1.41 && elbow[0] < 0, `voisin à ${t} s`);
+    // The opening stops at 1.44 m, and the hand goes round the leaf (0.914 m
+    // wide), not into it: the wrist stays well in front of the wood.
+    const { target, elbow } = neighbourAt(t).hands.R.at(-1);
+    assert.ok(target[0] < 1.43 && elbow[0] < 0, `voisin à ${t} s`);
+    const face = onLeaf(doorAt(t), [0.89, target[1], 0.15]);
+    assert.ok(target[2] > face[2], `main dans la porte à ${t} s`);
   }
+  // His father's hand stays on his own side of the boy.
+  for (let t = CUES.flee + 0.4; t < 52.8; t += 0.1) {
+    const [son, father] = [childAt(t).position, neighbourAt(t)];
+    for (const { target, weight } of father.hands.L) {
+      if (weight < 0.95 || target[0] < 0.2) continue;
+      const [ax, az] = [
+        father.position[0] - son[0],
+        father.position[2] - son[2],
+      ];
+      const side = (target[0] - son[0]) * ax + (target[2] - son[2]) * az;
+      assert.ok(side > 0, `père à ${t.toFixed(1)} s`);
+    }
+  }
+  // Nobody of those who touch the walls is without them.
+  for (const t of [CUES.hunt, CUES.topple, CUES.thanks, CUES.rising + 1])
+    assert.ok(firstAt(t).walls && firstAt(t).floor !== undefined, `mur ${t} s`);
   for (let t = CUES.child + 3.6; t < CUES.flee; t += 0.1)
     for (const { target } of Object.values(childAt(t).hands).flat())
       assert.ok(target[2] < 8.53, `enfant à ${t.toFixed(1)} s`);

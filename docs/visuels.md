@@ -103,3 +103,15 @@ l’auteur ; à rediscuter avec l’épisode 3.
 
 À revoir avec l’épisode 3 : Adam y dit « De l’expérience… ? » comme s’il n’en
 avait jamais reçu.
+
+## Épisode 2, troisième relecture : plus aucun membre dans les murs
+
+- Un bras s’arrête à un mur ou au sol quoi que demande la pose
+  (`clear` dans `src/pov/arms.js`, `walls` et `floor` dans l’état d’un acteur).
+- La main du voisin contourne le battant au lieu d’y entrer ; sa main sur son
+  fils reste toujours de son côté à lui ; le garçon évite le poteau et le chariot.
+- Une secousse dure quelques images, jamais une seule (`weighty`,
+  `src/actors/acting.js`) : la horde et la chute n’ont plus d’à-coups.
+- La récompense reste affichée une seconde de plus (57,9 à 61,95 s) ; les bruits
+  de l’étage et la panne de lumière sont décalés d’une demi-seconde.
+- Restent des pieds qui mordent de quelques centimètres sur les marches.

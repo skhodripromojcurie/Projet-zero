@@ -121,10 +121,10 @@ const TURNS = [
   [55.0, 1.6],
   [55.6, 0.1],
   // He turns by his right, and goes on that way round to the stairs.
-  [60.6, 0.0],
-  [61.6, -2.6],
-  [62.5, -2.75],
-  [64.2, -4.93],
+  [61.5, 0.0],
+  [62.4, -2.6],
+  [63.1, -2.75],
+  [64.6, -4.93],
   [69.7, -4.93],
   [70.5, -3.78],
   [71.1, -3.78],
@@ -176,9 +176,9 @@ const LOOKS = [
   // The mat, the scattered shoes; then up, to what lights up before him.
   [56.5, 0.55, [1.16, 1.0, 9.68]],
   [CUES.reward + 0.05, 0.4, [1.04, 1.5, 9.7]],
-  [60.85, 0.85, [1.05, 1.3, 7.3]],
-  [CUES.thud + 0.3, 0.75, [2.6, 2.3, 8.35]],
-  [CUES.thud2 + 0.35, 1.0, [4.9, 2.55, 8.9]],
+  [61.7, 0.75, [1.05, 1.3, 7.3]],
+  [CUES.thud + 0.3, 0.7, [2.6, 2.3, 8.35]],
+  [CUES.thud2 + 0.3, 0.8, [4.9, 2.55, 8.9]],
   [CUES.hand - 0.1, 0.5, POST],
   [CUES.horde + 1.5, 0.8, horde(0)],
   [CUES.horde + 3.2, 0.6, horde(1)],
@@ -331,7 +331,7 @@ export function sampleEpisode(time) {
       t,
       [
         3.3, 7.4, 12.6, 16.3, 22.5, 24.5, 30.5, 34.0, 39.6, 47.0, 52.0, 57.0,
-        61.1, 64.9, 68.4, 72.7,
+        62.0, 65.2, 68.4, 72.7,
       ],
     ),
     0.35 * pulse(t, CUES.snap, 0.06, 0.25),
@@ -482,7 +482,7 @@ export function sampleEpisode(time) {
   const rewarded = t > reward - 0.1;
   const lit =
     smooth(reward, reward + 0.35, t) *
-    (1 - smooth(60.8, 61.0, t)) *
+    (1 - smooth(61.75, 61.95, t)) *
     (t < reward + 0.45 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1);
   const gained = 0.5 * smoother(reward + 0.9, reward + 1.9, t);
   const [fx, fy, fz] = firstHead(t);

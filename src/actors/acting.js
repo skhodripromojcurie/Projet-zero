@@ -259,3 +259,47 @@ export function createActor({
     },
   };
 }
+
+/** Weighted mean of states of the same shape; angles near the first one. */
+function blend(states, weights, key = "") {
+  const [one] = states;
+  if (typeof one === "number") {
+    const turn = /yaw/i.test(key) ? wrap : (d) => d;
+    return states.reduce((sum, v, i) => sum + weights[i] * turn(v - one), one);
+  }
+  if (Array.isArray(one))
+    return one.map((_, i) =>
+      states.every((s) => s.length === one.length)
+        ? blend(
+            states.map((s) => s[i]),
+            weights,
+          )
+        : one[i],
+    );
+  if (one && typeof one === "object")
+    return Object.fromEntries(
+      Object.keys(one).map((k) => [
+        k,
+        states.every((s) => s[k] !== undefined)
+          ? blend(
+              states.map((s) => s[k]),
+              weights,
+              k,
+            )
+          : one[k],
+      ]),
+    );
+  return one;
+}
+
+/**
+ * A body has weight: a jolt takes a few images, never a single one. Still a
+ * pure function of time, `width` seconds on each side.
+ */
+export const weighty =
+  (at, width = 0.07) =>
+  (t) =>
+    blend(
+      [0, -0.5, 0.5, -1, 1].map((k) => at(t + k * width)),
+      [0.3, 0.23, 0.23, 0.12, 0.12],
+    );

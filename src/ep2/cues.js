@@ -28,9 +28,9 @@ export const CUES = {
   thanks: 53.3,
   shut: 55.0,
   bolt: 55.7,
-  thud: 62.2,
-  thud2: 63.3,
-  hand: 64.6,
+  thud: 62.75,
+  thud2: 63.75,
+  hand: 64.85,
   horde: 65.4,
   cry: 69.2,
   rising: 70.6,
@@ -45,7 +45,7 @@ export const SHOTS = [
   { id: "B04", title: "Le palier", start: 30 },
   { id: "B05", title: "Le chariot", start: 45 },
   { id: "B06", title: "La porte d’en face", start: 55 },
-  { id: "B07", title: "La horde", start: 62.2 },
+  { id: "B07", title: "La horde", start: 62.7 },
   { id: "B08", title: "« Oh merde… »", start: 71.5 },
 ];
 
