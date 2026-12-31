@@ -9,7 +9,7 @@ export const SHOP = {
   back: -19.6,
   left: -0.1, // On one's left when coming in.
   right: -4.9,
-  door: { z: -1.05, half: 0.46, height: 2.1 },
+  door: { z: -1.05, half: 0.46, height: 2.2 },
   window: { from: -1.75, to: -4.7, low: 0.5, high: 2.35 },
   counter: { x: -17.1, from: -2.55, to: -4.55, height: 1.0, depth: 0.55 },
   inner: { z: -1.0, half: 0.44, height: 2.05 }, // Door to the storeroom.

@@ -42,12 +42,21 @@ const DOWN = [
 const DOOR = 13; // Rank of the street door, and of the shop window, on that way.
 const WINDOW = 18;
 
-function pursuer({ from, shift, seed, lame, hang, keys, stops }) {
+function pursuer({
+  from,
+  shift,
+  along = shift * 1.4,
+  seed,
+  lame,
+  hang,
+  keys,
+  stops,
+}) {
   // Everybody keeps a little to one side, or they would walk in each other.
   const points = [
     ...from,
     ...DOWN.map(([x, z], i) => [
-      x + (i >= WINDOW ? shift * 1.4 : 0),
+      x + (i >= WINDOW ? along : 0),
       z + (i < DOOR ? shift * 0.35 : i < WINDOW ? shift : 0),
     ]),
   ];
@@ -147,6 +156,7 @@ const pack = [
       [2.2, 8.7],
     ],
     shift: 0.3,
+    along: -0.3, // Up against the glass.
     seed: 21,
     lame: -1,
     hang: 1,
@@ -174,6 +184,7 @@ const pack = [
       [2.3, 9.0],
     ],
     shift: -0.32,
+    along: 0.35,
     seed: 47,
     lame: -1,
     hang: 1.2,

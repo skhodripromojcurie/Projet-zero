@@ -472,7 +472,7 @@ export function createShop(scene) {
   leaf.add(hung);
   const bell = group(root, "Clochette", [
     x - 0.17,
-    door.height + 0.12,
+    door.height + 0.03,
     door.z - 0.1,
   ]);
   const brass = material("#b08d47", 0.3, { metalness: 0.85 });
@@ -503,7 +503,7 @@ export function createShop(scene) {
     root,
     "Patte de la clochette",
     [0.15, 0.006, 0.014],
-    [x - 0.1, door.height + 0.124, door.z - 0.1],
+    [x - 0.1, door.height + 0.034, door.z - 0.1],
     brass,
   );
 
@@ -559,8 +559,10 @@ export function createShop(scene) {
     root,
     "Journaux",
     [0.3, 0.12, 0.42],
-    [counter.x + 0.02, counter.height + 0.06, cz - 0.05],
-    material("#cfcbbd", 0.95),
+    [counter.x + 0.02, counter.height + 0.06, counter.to + 0.3],
+    material("#ffffff", 0.95, {
+      map: poster("L’ÉCHO", ["Édition", "du matin"], "#a9a598", "#25282a"),
+    }),
   );
 
   /* ---- Magazines and newspapers ------------------------------------------- */
