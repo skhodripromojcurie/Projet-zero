@@ -111,10 +111,10 @@ function paint(ctx, page, countdown) {
   if (page.gain) line(page.gain, H - 90, 130, "#f0fcff", 600);
   if (page.level) {
     ctx.shadowColor = "#7fdcff";
-    ctx.shadowBlur = 60;
-    line(page.level, 660, 400, "#ffffff", 600, "center");
+    ctx.shadowBlur = 36;
+    line(page.level, 655, 390, "#cfeffb", 600, "center");
     ctx.shadowBlur = 0;
-    line(page.foot[0], 750, 44, "#c4ecf8", 400, "center");
+    line(page.foot[0], 752, 47, "#c4ecf8", 400, "center");
     line(page.foot[1], 825, 56, "#f0fcff", 600, "center");
   }
   page.lines?.forEach((text, i) => line(text, 400 + i * 78, 56, "#c4ecf8"));

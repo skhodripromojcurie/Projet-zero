@@ -1040,7 +1040,7 @@ export function createShop(scene) {
   tube(root, [-16.6, height - 0.08, -1.4], tubeOn);
   tube(root, [-16.6, height - 0.08, -3.6], tubeOff);
   const weak = new THREE.MeshBasicMaterial({ color: "#cfd6cf" });
-  tube(store, [-22.3, STORE.height - 0.08, -0.9], weak);
+  tube(store, [-21.85, STORE.height - 0.08, -0.9], weak);
   const neon = new THREE.PointLight("#dcebf2", 5.5, 9, 1.5);
   neon.position.set(-16.7, height - 0.22, -1.5);
   const day = new THREE.SpotLight("#9dc0ea", 40, 12, 0.72, 0.85, 1.2);
@@ -1051,14 +1051,14 @@ export function createShop(scene) {
   day.shadow.camera.near = 0.4;
   day.shadow.bias = -0.0008;
   const bulb = new THREE.SpotLight("#d6e0d6", 13, 8, 1.35, 0.8, 1.25);
-  bulb.position.set(-22.3, STORE.height - 0.14, -0.8);
+  bulb.position.set(-21.85, STORE.height - 0.14, -0.8);
   bulb.target.position.set(-22.0, 0, -1.0);
   bulb.castShadow = true;
   bulb.shadow.mapSize.set(1024, 1024);
   bulb.shadow.camera.near = 0.15;
   bulb.shadow.bias = -0.0008;
-  const bounce = new THREE.PointLight("#8f9a98", 0.9, 6, 1.2);
-  bounce.position.set(-21.6, 0.9, -0.7);
+  const bounce = new THREE.PointLight("#a3aca8", 1.5, 6, 1.2);
+  bounce.position.set(-20.7, 1.95, -0.2);
   const high = new THREE.PointLight("#86a8cf", 1.6, 5, 1.3);
   high.position.set(STORE.back + 0.35, 2.0, slot.z);
   root.add(neon, day, day.target);

@@ -251,10 +251,10 @@ const LOOKS = [
   // The wall, and his hand on it.
   [
     CUES.miss + 0.02,
-    0.45,
+    0.5,
     (t) => {
       const [x, y] = pathAt(t);
-      return [x + 1.0, y - 0.62, 7.62];
+      return [x + 0.55, y - 0.36, 7.5];
     },
   ],
   [7.15, 0.6, [5.75, -3.15, 9.25]],
@@ -451,7 +451,7 @@ const NOTICES = [
   ["optional", CUES.optional, 47.35, 0.84, 0, 0.1],
   ["kill", CUES.xp, 70.55, 0.84, 0, 0.09],
   ["bonus", CUES.bonus, 73.6, 0.84, 0, 0.09],
-  ["level", CUES.level, 90, 0.98, 0, 0.06],
+  ["level", CUES.level, 90, 0.98, 0, 0.085],
 ];
 
 export function sampleEpisode(time) {
@@ -638,7 +638,7 @@ export function sampleEpisode(time) {
         world: true,
         weight: between(CUES.miss - 0.02, CUES.miss + 0.24, 7.35, 7.8),
         target: [
-          mix(path[0] + 0.4, pathAt(7.0)[0] + 0.3, smooth(6.6, 6.95, t)),
+          mix(path[0] + 0.45, pathAt(7.0)[0] + 0.4, smooth(6.6, 6.95, t)),
           path[1] - 0.24,
           7.555,
         ],
@@ -788,7 +788,9 @@ export function sampleEpisode(time) {
     page = name;
     const flicker = t < a + 0.45 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
     system = smooth(a, a + 0.35, t) * (1 - smooth(b - 0.2, b, t)) * flicker;
-    glow = pulse(t, a + 0.1, 0.1, name === "level" ? 1.1 : 0.5);
+    glow =
+      (name === "level" ? 0.5 : 0.8) *
+      pulse(t, a + 0.1, 0.1, name === "level" ? 1.1 : 0.5);
     // It hangs in the air where it appeared: his eyes move, not the pane.
     const seen = Math.min(t, a + 0.75);
     const base = { ...look(seen), path: pathAt(seen) };
