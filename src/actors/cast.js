@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
 import { addStrands } from "../characters/strands.js";
-import { relief } from "../characters/surface.js";
+import { darkHair, relief } from "../characters/surface.js";
 import { createLegs } from "./legs.js";
 
 const vector = (v) => new Vector3(...v);
@@ -38,7 +38,10 @@ export function createPlayer(scene, character, { tint, strands = 5000 } = {}) {
       object.material.alphaToCoverage = true;
       object.material.needsUpdate = true;
     }
-    if (name === "Cheveux" && object.isSkinnedMesh) hair.push(object);
+    if (name === "Cheveux" && object.isSkinnedMesh) {
+      darkHair(object.material);
+      hair.push(object);
+    }
   });
   hair.forEach((object, i) =>
     addStrands(object, { seed: 7 + i, count: strands }),

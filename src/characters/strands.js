@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { darkHair } from "./surface.js";
 import { seeded } from "./adam-parts.js";
 
 // Hair cards read as a helmet: this lays thin strands over them, combed away
@@ -191,6 +192,7 @@ export function addStrands(hair, { count = 5000, seed = 7, length = 1 } = {}) {
       envMapIntensity: 0.7,
     }),
   );
+  darkHair(mesh.material);
   mesh.name = "Mèches";
   mesh.material.name = "Mèches";
   mesh.frustumCulled = false;

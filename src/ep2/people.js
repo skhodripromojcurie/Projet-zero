@@ -261,22 +261,26 @@ const up = createActor({
     here.yaw + 1.35 * between(t, CUES.child + 3.3, CUES.flee + 0.1, 0.6),
   play: childPose,
 });
+// Round his father, not through him, and in first.
 const inside = createActor({
   points: [
     [1.98, 8.8],
-    [1.5, 9.15],
-    [1.08, 9.5],
+    [2.27, 9.12],
+    [1.9, 9.43],
+    [1.35, 9.52],
+    [1.0, 9.85],
     [0.9, 10.5],
   ],
   pace: [
-    [51.2, 0],
-    [53.4, 1.7],
-    [54.2, 2.3],
+    [50.6, 0],
+    [51.6, 0.85],
+    [52.6, 1.85],
+    [53.7, 2.75],
   ],
   step: 0.4,
   width: 0.065,
   facing: (t, here) =>
-    mix(1.2, here.yaw + (here.yaw < 0 ? 0 : 0), smoother(51.2, 51.9, t)),
+    mix(1.2, here.yaw + (here.yaw < 0 ? 0 : 0), smoother(50.6, 51.2, t)),
   play: childPose,
 });
 function childPose(t, walk) {
@@ -310,7 +314,7 @@ function childPose(t, walk) {
 }
 export function childAt(t) {
   if (t < CUES.child - 1.2 || t > 55.6) return null;
-  return (t < 51.2 ? up : inside).at(t);
+  return (t < 50.6 ? up : inside).at(t);
 }
 function childHead(t) {
   const child = childAt(t);

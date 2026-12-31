@@ -65,3 +65,21 @@ export function relief(material, kind, strength = 1) {
   material.needsUpdate = true;
   return material;
 }
+
+/**
+ * Dark hair drinks the light: whatever a lamp a metre away sends, only part of
+ * it comes back. Without this, the top of a head shines like a felt cap.
+ */
+export function darkHair(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `float back = dot(outgoingLight, vec3(0.3333));
+      outgoingLight *= vec3(1.0, 0.86, 0.74) / (1.0 + 12.0 * back);
+      #include <opaque_fragment>`,
+    );
+  };
+  material.customProgramCacheKey = () => "cheveux";
+  material.needsUpdate = true;
+  return material;
+}
