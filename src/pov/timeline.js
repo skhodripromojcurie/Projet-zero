@@ -685,6 +685,8 @@ export function samplePov(time) {
   return {
     pose: up ? body.pose : sampleA01(track(BODY, t), 8, 1),
     standing: up ? { yaw: body.yaw } : null,
+    // Bent over the sill after the runner, he looks past his own chest.
+    unseen: t > 36.3 && t < 39.9,
     camera,
     lids,
     // Behind closed lids there is nothing left but the System.

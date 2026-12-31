@@ -145,6 +145,7 @@ export function createPovShot(canvas, config, character, stranger) {
         if (object !== panel.mesh) object.visible = !s.inner;
       if (stranger && !other) stranger.root.visible = false;
       if (!s.hall.on) hall.root.visible = false;
+      if (s.unseen) character.root.visible = false;
       scene.background.set(s.inner ? "#000000" : "#0e151b");
 
       const dawn = config.coldLight;
