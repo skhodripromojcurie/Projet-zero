@@ -20,8 +20,32 @@ function climbed(x, sharp) {
     : clamp(RISE * (run + 0.5), 0, FLOOR / 2);
 }
 
+// Outside, two storeys down: Adam's front steps, the road, the shop opposite.
+export const STREET = {
+  hall: -2 * FLOOR,
+  door: -3.3,
+  steps: { from: -3.62, tread: 0.3, count: 3 },
+  pavement: -6.06,
+  road: -6.2,
+  kerbs: [-5.4, -12.8],
+};
+function outside(x, sharp) {
+  const { hall, pavement, road, steps, kerbs } = STREET;
+  const down = (steps.from - x) / steps.tread;
+  const k = sharp
+    ? clamp(Math.floor(down) + 1, 0, steps.count)
+    : clamp(down + 0.5, 0, steps.count);
+  if (x > -4.9) return hall + ((pavement - hall) * k) / steps.count;
+  const edge = sharp ? 0.001 : 0.15;
+  const inRoad =
+    clamp((kerbs[0] - x) / edge + 0.5, 0, 1) *
+    clamp((x - kerbs[1]) / edge + 0.5, 0, 1);
+  return pavement + (road - pavement) * inRoad;
+}
+
 /** Height of the ground at (x, z), on the storey nearest to `near`. */
 export function groundAt(x, z, near = 0, sharp = true) {
+  if (x < STREET.door && near < -4) return outside(x, sharp);
   const up = z > WELL ? 1 : -1;
   const y = up * climbed(x, sharp);
   return y + FLOOR * Math.round((near - y) / FLOOR);

@@ -89,7 +89,9 @@ test("épisode 2 : la chaînette retient la porte puis pend à son cadre", () =>
 });
 
 test("épisode 2 : le Système ne montre que « Infecté »", () => {
-  const page = JSON.stringify(PAGES.infected);
+  const { tall, ...said } = PAGES.infected;
+  assert.ok(tall < 400);
+  const page = JSON.stringify(said);
   assert.match(page, /Infecté/);
   assert.doesNotMatch(page, /niveau|vie|PV|XP|\d/i);
   assert.ok(sampleEpisode(CUES.identify + 1).system > 0.9);

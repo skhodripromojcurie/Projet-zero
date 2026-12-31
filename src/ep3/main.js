@@ -1,0 +1,29 @@
+import { playEpisode } from "../pov/player.js";
+import { createFirstBloodShot } from "./scene.js";
+import { renderSoundtrack } from "./sound.js";
+import { CUES, DURATION, captionAt, gazeAt } from "./timeline.js";
+
+playEpisode({
+  cast: [
+    "adam",
+    "infecte-a",
+    "infecte-d",
+    "infecte-c",
+    "infecte-b",
+    "infecte-c",
+    "infecte-employe",
+  ],
+  createShot: createFirstBloodShot,
+  textAt: (time) => ({
+    caption: captionAt(time),
+    card: { text: "ÉPISODE 4", start: CUES.end + 1, end: DURATION },
+  }),
+  renderSoundtrack,
+  duration: DURATION,
+  gazeAt,
+  fast: [
+    [0.2, 7.5],
+    [16, 18.2],
+    [54.1, 63],
+  ],
+});

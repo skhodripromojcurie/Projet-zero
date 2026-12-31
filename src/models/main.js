@@ -5,7 +5,12 @@ import { infected, living } from "../actors/acting.js";
 import { createPlayer } from "../actors/cast.js";
 import { readCharacterEntry } from "../characters/registry.js";
 import { loadRiggedCharacter } from "../characters/gltf.js";
+import { createIronBar } from "../environments/iron-bar.js";
 import { createCart } from "../environments/landing.js";
+import { createShop } from "../environments/shop.js";
+import { SHOP, STORE } from "../environments/shop-plan.js";
+import { cartonAt } from "../ep3/props.js";
+import { createPanel } from "../pov/panel.js";
 import { DEFAULT_CONFIG } from "../scenes/config.js";
 import { createRenderer } from "../scenes/rendering.js";
 
@@ -17,8 +22,72 @@ const MODELS = [
   { id: "infecte-b", name: "Infecté 2", ill: true },
   { id: "infecte-c", name: "Infecté 3", ill: true },
   { id: "infecte-d", name: "Infectée 4", ill: true },
+  { id: "infecte-employe", name: "L’ex-employé", ill: true },
   { id: "chariot", name: "Chariot", height: 1.05, build: buildCart },
+  { id: "barre", name: "Barre de fer", height: 0.84, build: buildBar },
+  {
+    id: "commerce",
+    name: "Commerce et réserve",
+    height: 1.4,
+    face: 0.35,
+    above: 1.5,
+    build: buildShop,
+  },
+  { id: "carte-arme", name: "Carte d’arme", ...card("bar") },
+  { id: "carte-experience", name: "Expérience", ...card("kill") },
+  { id: "carte-bonus", name: "Bonus", ...card("bonus") },
+  { id: "carte-niveau", name: "Niveau", ...card("level") },
 ];
+
+/** A page of the System, as it is drawn in the episodes. */
+function card(page) {
+  const build = (parent) => {
+    const root = new THREE.Group();
+    const { mesh, set } = createPanel();
+    set(page, 1, 0, 0);
+    mesh.scale.setScalar(2.4);
+    mesh.position.y = 0.6;
+    root.add(mesh);
+    parent.add(root);
+    return root;
+  };
+  return { height: 1.2, face: 0.6, build };
+}
+
+function buildBar(parent) {
+  const root = new THREE.Group();
+  createIronBar(root).position.y = 0.15;
+  parent.add(root);
+  return root;
+}
+
+/** The set without its roof, as a model on a table. */
+function buildShop(parent) {
+  const root = new THREE.Group();
+  const small = new THREE.Group();
+  const { root: shop, load } = createShop(small);
+  for (const name of ["Faux plafond", "Plafond"])
+    shop.getObjectByName(name).visible = false;
+  load.forEach((one, i) => {
+    const { position, rotation } = cartonAt(i, 0);
+    one.position.set(position[0], position[1] - SHOP.floor, position[2]);
+    one.rotation.set(...rotation, "YXZ");
+  });
+  shop.position.set(
+    -(SHOP.front + STORE.back) / 2,
+    0,
+    -(SHOP.left + SHOP.right) / 2,
+  );
+  small.scale.setScalar(0.12);
+  small.position.y = 0.02;
+  // Its own lights are made for the real size.
+  small.traverse((one) => {
+    if (one.isLight) one.visible = false;
+  });
+  root.add(small);
+  parent.add(root);
+  return root;
+}
 
 function buildCart(scene) {
   const root = new THREE.Group();
@@ -72,7 +141,7 @@ function show() {
   const far = near
     ? 1.35
     : (height + 0.35) / (2 * Math.tan((13 * Math.PI) / 180));
-  camera.position.set(0, aim + 0.02, far);
+  camera.position.set(0, aim + 0.02 + (current.above ?? 0) * far * 0.4, far);
   camera.lookAt(0, aim, 0);
   renderer.render(scene, camera);
 }

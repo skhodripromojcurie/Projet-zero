@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { canvasTexture } from "../environments/objects.js";
+import { REWARDS, weaponPage } from "../rpg/items.js";
 
 // The System, seen by Adam: a pane of light at arm's length. The XP needed for
 // the next level is never shown: the bible keeps thresholds hidden.
@@ -28,7 +29,36 @@ export const PAGES = {
     ],
     countdown: true,
   },
-  infected: { head: "IDENTIFICATION", title: "Infecté", short: true },
+  infected: { head: "IDENTIFICATION", title: "Infecté", tall: 340 },
+  bar: weaponPage("barre-de-fer"),
+  optional: {
+    head: "72 PREMIÈRES HEURES",
+    title: "OBJECTIF OPTIONNEL ACCOMPLI",
+    lines: ["Obtenir une arme de mêlée"],
+    tall: 480,
+  },
+  kill: {
+    head: "COMBAT",
+    title: "INFECTÉ ÉLIMINÉ",
+    gain: `+${REWARDS.infected} XP`,
+    tall: 540,
+  },
+  bonus: {
+    head: "COMBAT",
+    title: "BONUS D’IMPROVISATION",
+    lines: ["Élimination environnementale"],
+    gain: `+${REWARDS.improvised} XP`,
+    tall: 660,
+  },
+  level: {
+    head: "ADAM MOREL",
+    title: "NIVEAU SUPÉRIEUR",
+    level: "2",
+    foot: [
+      "Toutes les caractéristiques ont augmenté.",
+      `+${REWARDS.pointsPerLevel} points disponibles`,
+    ],
+  },
 };
 const W = 1024;
 const H = 900;
@@ -41,13 +71,14 @@ const clock = (seconds) =>
 function paint(ctx, page, countdown) {
   ctx.clearRect(0, 0, W, 900);
   // A label rather than a window: only the top of the pane is drawn.
-  const H = page.short ? 340 : 900;
+  const H = page.tall ?? 900;
   ctx.fillStyle = "rgba(10,60,84,0.42)";
   ctx.fillRect(30, 30, W - 60, H - 60);
-  ctx.strokeStyle = "rgba(120,220,255,0.55)";
-  ctx.lineWidth = 3;
+  // Equipment wears the colour of its rarity.
+  ctx.strokeStyle = page.accent ?? "rgba(120,220,255,0.55)";
+  ctx.lineWidth = page.accent ? 6 : 3;
   ctx.strokeRect(30, 30, W - 60, H - 60);
-  ctx.strokeStyle = "#bff2ff";
+  ctx.strokeStyle = page.accent ?? "#bff2ff";
   ctx.lineWidth = 9;
   for (const [x, y, sx, sy] of [
     [30, 30, 1, 1],
@@ -72,13 +103,27 @@ function paint(ctx, page, countdown) {
   line(page.head, 125, 32, "#7fdcff", 400, "right");
   ctx.fillStyle = "rgba(127,220,255,0.5)";
   ctx.fillRect(90, 165, W - 180, 3);
-  line(page.title, 280, 66, "#f0fcff", 600);
+  line(page.title, 280, 66, "#f0fcff", 600, page.level ? "center" : "left");
+  if (page.tag) {
+    line(page.tag, 350, 42, page.accent, 600);
+    line(page.note, 350, 42, "#c4ecf8", 400, "right");
+  }
+  if (page.gain) line(page.gain, H - 90, 130, "#f0fcff", 600);
+  if (page.level) {
+    ctx.shadowColor = "#7fdcff";
+    ctx.shadowBlur = 36;
+    line(page.level, 655, 390, "#cfeffb", 600, "center");
+    ctx.shadowBlur = 0;
+    line(page.foot[0], 752, 47, "#c4ecf8", 400, "center");
+    line(page.foot[1], 825, 56, "#f0fcff", 600, "center");
+  }
   page.lines?.forEach((text, i) => line(text, 400 + i * 78, 56, "#c4ecf8"));
+  const first = page.tag ? 470 : 430;
   page.rows?.forEach(([label, value], i) => {
-    line(label, 430 + i * 130, 56, "#9bdcf0");
-    line(value, 430 + i * 130, 64, "#f0fcff", 600, "right");
+    line(label, first + i * 130, 56, "#9bdcf0");
+    line(value, first + i * 130, 64, "#f0fcff", 600, "right");
     ctx.fillStyle = "rgba(127,220,255,0.25)";
-    ctx.fillRect(90, 462 + i * 130, W - 180, 2);
+    ctx.fillRect(90, first + 32 + i * 130, W - 180, 2);
   });
   if (page.countdown)
     line(clock(countdown), 780, 150, "#f0fcff", 300, "center");
