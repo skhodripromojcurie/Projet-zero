@@ -107,7 +107,7 @@ const BUMPER = [0.44, 0.82];
 const nose = (t) =>
   track(
     [
-      [shove + 0.3, 0],
+      [shove + 0.42, 0],
       // Front wheels over the edge, then all four on the slope.
       [hit, -0.24],
       [topple, -0.44],
@@ -118,9 +118,10 @@ const nose = (t) =>
     t,
   );
 const roll = flow([
-  [shove - 0.35, CART.x],
-  [shove, CART.x - 0.06],
-  [shove + 0.45, 2.16],
+  // Drawn back, then thrown.
+  [shove - 0.4, CART.x],
+  [shove, CART.x - 0.12],
+  [shove + 0.4, 2.13],
   [hit, 2.4],
   [topple, 2.8],
   [topple + 0.25, 3.2],
@@ -134,7 +135,7 @@ export function cartAt(t) {
   // the rail, goes down alone and ends up on its side.
   const y = track(
     [
-      [shove + 0.38, 0],
+      [shove + 0.45, 0],
       [hit, -0.086],
       [topple, -0.24],
       [topple + 0.3, -0.42],

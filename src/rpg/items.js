@@ -21,6 +21,8 @@ export const ITEMS = {
 };
 
 export const REWARDS = {
+  // Half a bar at level 1; the first kill and its bonus bring the other half.
+  rescue: 25,
   infected: 20,
   improvised: 5,
   pointsPerLevel: 3,

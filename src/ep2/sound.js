@@ -65,7 +65,8 @@ export async function renderSoundtrack(rate = 44100) {
   const { ctx, master, glue, white, pink, random } = mixer;
   const { room, stairs, space, thought } = mixer;
   const { envelope, filter, air, tone, chain, send, play, placed } = mixer;
-  const { creak, cry, click, thump, appear, breathe, rattle, door } = mixer;
+  const { creak, cry, click, thump, glass, appear, breathe, rattle, door } =
+    mixer;
 
   // Anybody and anything that moves is heard where it is.
   const towards = (at) => (t) => {
@@ -265,8 +266,8 @@ export async function renderSoundtrack(rate = 44100) {
     [34, 1.4, 0.6],
     [35.8, 1.4, 0.55],
     [38, 1.4, 0.5],
-    [56.6, 1.5, 0.65],
-    [60.3, 1.6, 0.55],
+    [55.95, 1.5, 0.6],
+    [60.9, 1.4, 0.55],
   ])
     breathe(...breath);
   for (const [at, length, level] of [
@@ -506,6 +507,11 @@ export async function renderSoundtrack(rate = 44100) {
   groan(CUES.rising, CUES.end, 0.5, 0.86, first);
   click(CUES.identify + 0.22, 0.12, [master]);
   appear(CUES.identify + 0.22, [659.3, 987.8], 0.13);
+  // The reward: it opens, the bar climbs, and stops half-way.
+  appear(CUES.reward + 0.05, [784, 1174.7, 1568], 0.09);
+  for (let i = 0; i < 9; i++)
+    glass(CUES.reward + 0.95 + 0.1 * i, 659.3 * 2 ** (i / 12), 0.022, 0.35);
+  glass(CUES.reward + 1.92, 1318.5, 0.07, 1.6);
 
   /* ---- The trolley ------------------------------------------------------- */
   const cart = placed(towards((t) => cartAt(t).position));
@@ -580,9 +586,12 @@ export async function renderSoundtrack(rate = 44100) {
   }
   shout(CUES.hit + 0.03, 0.6, 96, 0.45, 1, first, stairs);
   for (const [after, level] of [
-    [0.24, 0.5],
-    [0.55, 1.1],
-    [0.72, 0.5],
+    // Seat, back, head, then two more steps.
+    [0.42, 0.9],
+    [0.58, 1.1],
+    [0.66, 0.5],
+    [0.82, 0.4],
+    [1.02, 0.3],
   ]) {
     const at = CUES.topple + after;
     thump(at, 105, 36, 0.45, level, [first, stairs]);

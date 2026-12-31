@@ -176,12 +176,16 @@ export function infected(
  * his pose; `walk` has phase, speed, position, yaw. Everything is absolute.
  * `lame` (+1: left leg), `lurch` 0–1 and `sway` (metres): he goes by fits and
  * starts, thrown forward by the good leg and held back by the other.
+ * `stair`: his step on stairs, in metres (one tread is 0.28). `plunge` 0–1: he
+ * does not ease himself down, he drops from one tread to the next.
  */
 export function createActor({
   points,
   near = 0,
   pace,
   step = 0.62,
+  stair = step,
+  plunge = 0,
   width = 0.09,
   splay = 0.12,
   lift = 0.07,
@@ -196,7 +200,7 @@ export function createActor({
   const total = pace.at(-1)[1];
   // `pace` may be written in shares of the way: the last one is the whole.
   const steady = flow(pace.map(([t, d]) => [t, (d / total) * route.length]));
-  const prints = footprints(route, { step, width, splay });
+  const prints = footprints(route, { step, stair, width, splay });
   const walked = (t) => {
     const d = steady(t);
     if (!lurch) return d;
@@ -224,6 +228,11 @@ export function createActor({
       const yaw = wanted ?? here.yaw;
       const stairs = Math.abs(route.at(d + 0.25).y - route.at(d - 0.25).y);
       const bob = 0.018 * Math.cos(2 * Math.PI * phase) * (1 - settle);
+      // Held up by the foot behind, then all of him on the one in front.
+      const k = Math.floor(phase);
+      const [a, b] = [prints[k], prints[Math.min(k + 1, prints.length - 1)]];
+      const fall = plunge * Math.max(0, a.y - b.y) * (1 - settle);
+      const late = fall * (phase - k - smoother(0.3, 0.85, phase - k));
       // The weight goes over the foot that carries it.
       const over = -sway * Math.cos(Math.PI * phase) * (1 - 0.6 * settle);
       const walk = {
@@ -231,13 +240,17 @@ export function createActor({
         speed,
         settle,
         x: here.x + over * Math.cos(yaw),
-        y: here.y,
+        y: here.y + late,
         z: here.z - over * Math.sin(yaw),
         yaw,
       };
       const acted = play(t, walk);
       return {
-        position: [walk.x, here.y - crouch - 0.22 * stairs - bob, walk.z],
+        position: [
+          walk.x,
+          here.y + late - crouch - 0.22 * stairs - bob,
+          walk.z,
+        ],
         yaw,
         feet,
         grip: 1,

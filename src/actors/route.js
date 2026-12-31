@@ -95,11 +95,15 @@ export function createRoute(points, { near = 0 } = {}) {
 }
 
 /** Where each foot comes down: every `step` metres, centred on stair treads. */
-export function footprints(route, { step, width = 0.09, splay = 0.12 }) {
+export function footprints(
+  route,
+  { step, stair = step, width = 0.09, splay = 0.12 },
+) {
   const prints = [];
   for (let d = 0, k = 0; d <= route.length + step; k++) {
     const p = route.at(d);
-    if (p.x > LANDING.left && p.x < TURN && d < route.length) {
+    const onStairs = p.x > LANDING.left && p.x < TURN;
+    if (onStairs && d < route.length) {
       const tread =
         LANDING.left + (Math.floor((p.x - LANDING.left) / TREAD) + 0.5) * TREAD;
       d += (tread - p.x) * Math.sign(Math.sin(p.yaw) || 1);
@@ -110,7 +114,7 @@ export function footprints(route, { step, width = 0.09, splay = 0.12 }) {
     const z = q.z - side * width * Math.sin(q.yaw);
     prints.push({ d, x, z, y: groundAt(x, z, q.y), yaw: q.yaw + side * splay });
     const last = prints.at(-2)?.d ?? -step;
-    d = Math.max(d, last + 0.05) + step;
+    d = Math.max(d, last + 0.05) + (onStairs ? stair : step);
   }
   return prints;
 }

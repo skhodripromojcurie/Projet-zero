@@ -130,7 +130,7 @@ export function createLandingShot(canvas, config, cast) {
           smooth(CUES.leaves, CUES.open, time) *
           mix(
             // The window behind them is enough to tell one face from the next.
-            0.14 + 0.12 * close + 0.2 * smooth(72.4, 73.4, time),
+            0.14 + 0.12 * close + 0.26 * smooth(72.4, 73.4, time),
             0.42 + 0.5 * faces,
             lamp,
           ),

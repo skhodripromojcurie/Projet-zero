@@ -80,3 +80,26 @@ Tout est calculé : aucune image ni aucun modèle extérieur n'a été ajouté.
   pour le premier (`soiled` dans `src/actors/cast.js`).
 - **Décor** : le panneau SORTIE est à l’escalier ; le bloc au-dessus du 23 ne
   porte plus de texte.
+
+## Idée gardée pour l’épisode 3
+
+Un infecté s’interpose entre Adam et sa porte ouverte. Écarté de l’épisode 2 par
+l’auteur ; à rediscuter avec l’épisode 3.
+
+## Épisode 2, deuxième relecture
+
+- Le voisin passe la main par l’entrebâillement, coude rentré : plus rien ne
+  traverse le mur.
+- L’enfant monte marche par marche, une main posée **sur** la rampe, l’autre
+  contre lui ; sa peur est sur son visage, plus dans tout son corps.
+- Le chariot est reculé puis lancé ; l’infecté est pris aux hanches, plié sur le
+  panier, rate une marche et bascule **en arrière**, tête en bas de l’escalier.
+  Il rampe de nouveau à 71 s, comme avant.
+- Les infectés de la horde tombent d’une marche sur l’autre (`plunge`, `stair`
+  dans `src/actors/acting.js`) ; le choc remonte dans le dos, la tête, les bras.
+- Quête secondaire « Un enfant en danger » (57,9 s) : +25 XP, barre à moitié. Le
+  seuil n’est jamais écrit. `REWARDS` dans `src/rpg/items.js` : l’infecté (20) et
+  le bonus (5) de l’épisode 3 apportent l’autre moitié, donc le niveau 2.
+
+À revoir avec l’épisode 3 : Adam y dit « De l’expérience… ? » comme s’il n’en
+avait jamais reçu.

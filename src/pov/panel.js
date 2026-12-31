@@ -32,6 +32,16 @@ export const PAGES = {
     ],
     countdown: true,
   },
+  rescue: {
+    head: "QUÊTE SECONDAIRE",
+    title: "UN ENFANT EN DANGER",
+    lines: ["Ramener l’enfant à son père"],
+    done: "ACCOMPLIE",
+    gain: `+${REWARDS.rescue} XP`,
+    bar: "Niveau 1",
+    tall: 800,
+    dense: 0.66,
+  },
   infected: { head: "IDENTIFICATION", title: "Infecté", tall: 340 },
   bar: weaponPage("barre-de-fer"),
   optional: {
@@ -99,7 +109,8 @@ const clock = (seconds) =>
     .map((n) => String(Math.floor(n)).padStart(2, "0"))
     .join(":");
 
-function paint(ctx, page, countdown) {
+/** `value`: seconds left for a countdown, 0–1 for a bar of experience. */
+function paint(ctx, page, value) {
   ctx.clearRect(0, 0, W, 900);
   // A label rather than a window: only the top of the pane is drawn.
   const H = page.tall ?? 900;
@@ -142,7 +153,20 @@ function paint(ctx, page, countdown) {
     line(page.tag, 350, 42, page.accent, 600);
     line(page.note, 350, 42, "#c4ecf8", 400, "right");
   }
-  if (page.gain) line(page.gain, H - 90, 130, "#f0fcff", 600);
+  if (page.gain)
+    line(page.gain, H - (page.bar ? 235 : 90), 130, "#f0fcff", 600);
+  if (page.done) line(page.done, H - 245, 50, "#8df0c4", 600, "right");
+  if (page.bar) {
+    // How full it is, never out of how much.
+    line(page.bar, H - 135, 44, "#9bdcf0", 500);
+    ctx.fillStyle = "rgba(127,220,255,0.2)";
+    ctx.fillRect(90, H - 108, W - 180, 30);
+    ctx.shadowColor = "#7fdcff";
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = "#a9ecff";
+    ctx.fillRect(90, H - 108, (W - 180) * value, 30);
+    ctx.shadowBlur = 0;
+  }
   if (page.level) {
     ctx.shadowColor = "#7fdcff";
     ctx.shadowBlur = 36;
@@ -166,8 +190,7 @@ function paint(ctx, page, countdown) {
     ctx.fillStyle = "rgba(127,220,255,0.25)";
     ctx.fillRect(90, first + 32 + i * 130, W - 180, 2);
   });
-  if (page.countdown)
-    line(clock(countdown), 790, 132, "#9fd3e6", 300, "center");
+  if (page.countdown) line(clock(value), 790, 132, "#9fd3e6", 300, "center");
 }
 
 export function createPanel() {
@@ -205,11 +228,11 @@ export function createPanel() {
       );
       ripple.uClock.value = time;
     },
-    set(name, visibility, burst, countdown, size = 1) {
+    set(name, visibility, burst, value, size = 1) {
       const page = PAGES[name];
-      const key = page.countdown ? `${name}${countdown}` : name;
+      const key = page.countdown || page.bar ? `${name}${value}` : name;
       if (key !== painted) {
-        paint(ctx, page, countdown);
+        paint(ctx, page, value);
         texture.needsUpdate = true;
         painted = key;
       }

@@ -10,6 +10,7 @@ import {
   sampleEpisode,
 } from "../src/ep2/timeline.js";
 import { samplePov } from "../src/pov/timeline.js";
+import { REWARDS } from "../src/rpg/items.js";
 import { PAGES } from "../src/pov/panel.js";
 import { groundAt } from "../src/environments/stairs-plan.js";
 import { CHAIN, onLeaf, PLATE } from "../src/ep2/set.js";
@@ -66,6 +67,13 @@ test("épisode 2 : un seul plan, ni le regard ni les pas ne sautent", () => {
   }
 });
 
+/** Someone who falls turns about his hips, not about his heels. */
+const hips = ({ position: [x, y, z], yaw, tilt = [0] }) => [
+  x + 0.9 * Math.sin(tilt[0]) * Math.sin(yaw),
+  y + 0.9 * Math.cos(tilt[0]),
+  z + 0.9 * Math.sin(tilt[0]) * Math.cos(yaw),
+];
+
 test("épisode 2 : personne n’apparaît, ne saute ni ne flotte", () => {
   const step = 1 / 48;
   let before = everyone(0);
@@ -73,7 +81,14 @@ test("épisode 2 : personne n’apparaît, ne saute ni ne flotte", () => {
     const now = everyone(t);
     for (const [name, state] of Object.entries(now)) {
       if (!state || !before[name]) continue;
-      const jump = between(state.position, before[name].position);
+      // Out of sight, behind Adam, he has had time to turn over.
+      if (name === "first" && t - step < CUES.reward && t >= CUES.reward) {
+        const { yaw, path } = sampleEpisode(t).camera;
+        const [dx, , dz] = hips(state).map((v, i) => v - path[i]);
+        assert.ok(Math.cos(Math.atan2(dx, dz) - yaw) < 0.4, "vu se retourner");
+        continue;
+      }
+      const jump = between(hips(state), hips(before[name]));
       assert.ok(jump < 0.14, `${name} saute à ${t.toFixed(2)} s : ${jump}`);
     }
     before = now;
@@ -120,7 +135,7 @@ test("épisode 2 : vivants et infectés gardent leurs distances", () => {
     if (son && father && t < CUES.thanks + 1)
       assert.ok(flat(son.position, father.position) > 0.36, `famille ${at}`);
     if (first) {
-      assert.ok(flat(first.position, eye) > 1.3, `Adam ${at}`);
+      assert.ok(flat(hips(first), eye) > 1.3, `Adam ${at}`);
       if (son)
         assert.ok(flat(first.position, son.position) > 0.85, `fils ${at}`);
     }
@@ -159,14 +174,14 @@ test("épisode 2 : la lumière manque aux moments prévus, puis revient", () => 
   }
 });
 
-test("épisode 2 : le Système ne montre que « Infecté »", () => {
+test("épisode 2 : l’identification ne dit que « Infecté »", () => {
   const { tall, ...said } = PAGES.infected;
   assert.ok(tall < 400);
   const page = JSON.stringify(said);
   assert.match(page, /Infecté/);
   assert.doesNotMatch(page, /niveau|vie|PV|XP|\d/i);
   assert.ok(sampleEpisode(CUES.identify + 1).system > 0.9);
-  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.5, 53, 60, 70])
+  for (const t of [CUES.identify - 0.1, CUES.hunt + 0.5, 53, 61.5, 70])
     assert.equal(sampleEpisode(t).system, 0);
 });
 
@@ -190,4 +205,27 @@ test("épisode 2 : l’enfant est à l’abri avant que le chariot parte", () =>
   const [son, father] = [childAt(CUES.safe), neighbourAt(CUES.safe)];
   assert.ok(between(son.position, father.position) < 0.7);
   assert.ok(CUES.safe < CUES.grab && CUES.grab < CUES.shove);
+});
+
+test("épisode 2 : la quête secondaire remplit la moitié de la barre", () => {
+  const { page, system, countdown } = sampleEpisode(CUES.reward + 2.3);
+  assert.equal(page, "rescue");
+  assert.ok(system > 0.95);
+  assert.equal(countdown, 0.5);
+  assert.equal(sampleEpisode(CUES.reward + 0.6).countdown, 0);
+  // Not before the boy is home, and the other half waits for episode 3.
+  assert.ok(CUES.reward > CUES.bolt);
+  assert.equal(REWARDS.rescue, REWARDS.infected + REWARDS.improvised);
+  assert.doesNotMatch(JSON.stringify(PAGES.rescue), /\/|niveau 2/i);
+});
+
+test("épisode 2 : ni bras dans le mur, ni main au travers de la rampe", () => {
+  for (let t = CUES.fingers + 0.6; t < CUES.leaves - 0.4; t += 0.25) {
+    // The opening stops at 1.44 m: a wrist is six centimetres wide.
+    const [{ target, elbow }] = neighbourAt(t).hands.R;
+    assert.ok(target[0] < 1.41 && elbow[0] < 0, `voisin à ${t} s`);
+  }
+  for (let t = CUES.child + 3.6; t < CUES.flee; t += 0.1)
+    for (const { target } of Object.values(childAt(t).hands).flat())
+      assert.ok(target[2] < 8.53, `enfant à ${t.toFixed(1)} s`);
 });

@@ -21,9 +21,10 @@ export const CUES = {
   flee: 45.2,
   safe: 46.85, // The boy is in his father's arms.
   grab: 47.15,
-  shove: 48.3,
+  shove: 48.5,
   hit: 49.15, // The basket takes him in the stomach…
-  topple: 49.75, // …slips by, and he has nothing left to lean on.
+  topple: 49.6, // …and his foot finds no step behind him.
+  reward: 57.9, // The System has been counting.
   thanks: 53.3,
   shut: 55.0,
   bolt: 55.7,
@@ -156,8 +157,8 @@ export const CAPTIONS = [
   },
   {
     who: "pensée",
-    start: 58.3,
-    end: 60.2,
+    start: 56.3,
+    end: 58.0,
     voice: "adam-6",
     said: 0.95,
     text: ["De rien, surtout…"],

@@ -44,14 +44,14 @@ const PATH = {
     [34.6, 1.62],
     [CUES.flee + 0.2, 1.66],
     [CUES.grab + 0.1, 1.24],
-    [CUES.shove - 0.35, 1.18],
+    [CUES.shove - 0.35, 1.17],
     [CUES.shove, 1.24],
     [CUES.hit, 1.76],
     [CUES.topple, 1.72],
     [51.3, 1.7],
     [53, 1.36],
-    [60, 1.36],
-    [61.6, 1.22],
+    [60.8, 1.36],
+    [62, 1.24],
     [63.6, 1.34],
     [69.6, 1.36],
     [70.8, 1.16],
@@ -92,8 +92,8 @@ const PATH = {
     [CUES.grab + 0.1, 7.87],
     [CUES.topple + 0.5, 7.87],
     [53, 8.55],
-    [60, 8.6],
-    [61.6, 8.62],
+    [60.8, 8.6],
+    [62, 8.62],
     [63.6, 8.98],
     [69.6, 9.0],
     [70.8, 8.36],
@@ -121,9 +121,9 @@ const TURNS = [
   [55.0, 1.6],
   [55.6, 0.1],
   // He turns by his right, and goes on that way round to the stairs.
-  [59.7, 0.0],
-  [60.9, -2.6],
-  [62.4, -2.75],
+  [60.6, 0.0],
+  [61.6, -2.6],
+  [62.5, -2.75],
   [64.2, -4.93],
   [69.7, -4.93],
   [70.5, -3.78],
@@ -169,14 +169,14 @@ const LOOKS = [
   // Not before the boy is safe.
   [CUES.safe - 0.02, 0.4, [1.95, 0.75, 7.9]],
   [CUES.grab + 0.62, 0.4, firstHead],
-  [CUES.topple + 0.1, 0.5, [3.55, -0.35, 7.9]],
+  [CUES.topple + 0.1, 0.5, [3.85, -0.6, 7.9]],
   [51.5, 0.6, neighbour],
   [CUES.thanks + 0.7, 0.72, [3.0, 0.0, 7.9]],
   [CUES.shut - 0.4, 0.6, [0.98, 1.35, 9.7]],
-  // The mat, the scattered shoes; then the door again, shut for good.
-  [57.0, 0.6, [1.16, 0.98, 9.68]],
-  [58.1, 0.6, [0.98, 1.42, 9.7]],
-  [60.0, 1.1, [1.05, 1.3, 7.3]],
+  // The mat, the scattered shoes; then up, to what lights up before him.
+  [56.5, 0.55, [1.16, 1.0, 9.68]],
+  [CUES.reward + 0.05, 0.4, [1.04, 1.5, 9.7]],
+  [60.85, 0.85, [1.05, 1.3, 7.3]],
   [CUES.thud + 0.3, 0.75, [2.6, 2.3, 8.35]],
   [CUES.thud2 + 0.35, 1.0, [4.9, 2.55, 8.9]],
   [CUES.hand - 0.1, 0.5, POST],
@@ -330,8 +330,8 @@ export function sampleEpisode(time) {
     blinks(
       t,
       [
-        3.3, 7.4, 12.6, 16.3, 22.5, 24.5, 30.5, 34.0, 39.6, 47.0, 52.0, 57.2,
-        60.4, 64.9, 68.4, 72.7,
+        3.3, 7.4, 12.6, 16.3, 22.5, 24.5, 30.5, 34.0, 39.6, 47.0, 52.0, 57.0,
+        61.1, 64.9, 68.4, 72.7,
       ],
     ),
     0.35 * pulse(t, CUES.snap, 0.06, 0.25),
@@ -477,14 +477,24 @@ export function sampleEpisode(time) {
     (1 - smooth(CUES.hunt + 0.3, CUES.hunt + 0.45, t));
   const flicker =
     t < CUES.identify + 0.75 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
+  // Then, once the door is shut: somebody noticed what he has just done.
+  const { reward } = CUES;
+  const rewarded = t > reward - 0.1;
+  const lit =
+    smooth(reward, reward + 0.35, t) *
+    (1 - smooth(60.8, 61.0, t)) *
+    (t < reward + 0.45 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1);
+  const gained = 0.5 * smoother(reward + 0.9, reward + 1.9, t);
   const [fx, fy, fz] = firstHead(t);
   const [ax, ay, az] = camera.path;
   // The label floats beside his head, a third of the way to him.
   const k = 0.42;
-  const panel = {
-    at: [mix(ax, fx, k), mix(ay, fy, k) + 0.24, mix(az, fz, k) + 0.02],
-    size: 1.55,
-  };
+  const panel = rewarded
+    ? { at: [1.18, 1.62, 9.18], size: 1.08 }
+    : {
+        at: [mix(ax, fx, k), mix(ay, fy, k) + 0.24, mix(az, fz, k) + 0.02],
+        size: 1.55,
+      };
 
   return {
     pose: body.pose,
@@ -496,10 +506,14 @@ export function sampleEpisode(time) {
     inner: false,
     blur,
     hands,
-    page: "infected",
-    countdown: 0,
-    system: shown * flicker,
-    pulse: 0,
+    page: rewarded ? "rescue" : "infected",
+    // Hundredths: the pane is only painted again when the bar moves.
+    countdown: rewarded ? Math.round(gained * 200) / 200 : 0,
+    system: rewarded ? lit : shown * flicker,
+    pulse: rewarded
+      ? 0.8 * pulse(t, reward + 0.1, 0.1, 0.5) +
+        0.25 * pulse(t, reward + 1.9, 0.08, 0.5)
+      : 0,
     panel,
     anchor: gaze,
     fear: panic,
