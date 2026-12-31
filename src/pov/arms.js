@@ -3,6 +3,13 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 // First-person arms for rigs with MPFB "game engine" bone names: two-bone IK
 // for the arm, palm orientation measured from the knuckles, curled fingers.
 const FINGERS = { index: 0.75, middle: 0.95, ring: 1.08, pinky: 1.2 };
+// Thumb closed around something held across the palm: where each phalanx points,
+// along the fingers, out of the palm, towards the index finger.
+const GRASP = [
+  [0.5, 0.8, 0.35],
+  [0.85, 0.5, -0.15],
+  [0.7, -0.15, -0.7],
+];
 const v = () => new Vector3();
 
 const basis = (fingers, palm) => {
@@ -53,12 +60,40 @@ export function createArms(root) {
             .applyQuaternion(turned(bone).invert()),
         });
       }
-    arms[side] = { upper, lower, hand, restQuaternion, phalanges };
+    // The thumb opposes: its phalanges are aimed one by one, in the hand.
+    const joints = [1, 2, 3].map((i) => find(`thumb_0${i}_${s}`));
+    const toIndex = across.clone().applyQuaternion(toHand);
+    const u = v().setFromMatrixColumn(rest, 2);
+    if (u.dot(toIndex) < 0) u.negate();
+    const [f, p] = [0, 1].map((i) => v().setFromMatrixColumn(rest, i));
+    const thumb = joints.every(Boolean)
+      ? joints.map((bone, i) => {
+          const [from, to] = i < 2 ? [i, i + 1] : [1, 2];
+          const now = at(joints[to]).sub(at(joints[from])).normalize();
+          const goal = v()
+            .addScaledVector(f, GRASP[i][0])
+            .addScaledVector(p, GRASP[i][1])
+            .addScaledVector(u, GRASP[i][2])
+            .normalize();
+          return {
+            bone,
+            rest: toHand.clone().multiply(turned(bone)),
+            swing: new Quaternion().setFromUnitVectors(
+              now.applyQuaternion(toHand),
+              goal,
+            ),
+          };
+        })
+      : [];
+    arms[side] = { upper, lower, hand, restQuaternion, phalanges, thumb };
   }
 
   return {
     /** Every goal is in world space; `weight` blends from the body pose. */
-    reach(side, { weight, target, fingers, palm, elbow, curl, point = 0 }) {
+    reach(
+      side,
+      { weight, target, fingers, palm, elbow, curl, point = 0, grasp },
+    ) {
       if (weight <= 0) return;
       const { upper, lower, hand, restQuaternion } = arms[side];
       root.updateMatrixWorld(true);
@@ -115,6 +150,7 @@ export function createArms(root) {
       );
       setWorld(hand, orientation);
       this.curl(side, curl, point);
+      if (grasp) this.grasp(side, grasp);
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
     curl(side, amount, point = 0) {
@@ -127,6 +163,16 @@ export function createArms(root) {
           .multiply(
             new Quaternion().setFromAxisAngle(p.axis, value * p.amount),
           );
+      }
+    },
+    /** 0: thumb as it lies; 1: closed over whatever the fingers hold. */
+    grasp(side, amount) {
+      const { hand, thumb } = arms[side];
+      root.updateMatrixWorld(true);
+      const inHand = turned(hand);
+      for (const { bone, rest, swing } of thumb) {
+        const closed = inHand.clone().multiply(swing).multiply(rest);
+        setWorld(bone, turned(bone).slerp(closed, amount));
       }
     },
   };

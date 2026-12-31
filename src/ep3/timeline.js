@@ -694,6 +694,7 @@ export function sampleEpisode(time) {
         ),
         weight: pushing,
         curl: 1.05,
+        grasp: 1,
         elbow: frame.vector([-0.8, -0.6, 0]),
       },
       // The upright of the shelf: he pulls it down on the other one.
@@ -772,6 +773,7 @@ export function sampleEpisode(time) {
         ...gripped,
         weight: smoother(CUES.reach - 0.1, CUES.take - 0.1, t),
         curl: 0.25 + 0.9 * smoother(CUES.take - 0.15, CUES.take + 0.1, t),
+        grasp: smoother(CUES.take - 0.12, CUES.take + 0.12, t),
         elbow: frame.vector([0.75, -0.65, -0.1]),
       },
     ],
