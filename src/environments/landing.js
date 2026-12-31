@@ -137,8 +137,26 @@ function flatDoor(parent, { number, at, turn, colour, brass, mat }) {
   for (const [y, h] of [
     [0.55, 0.74],
     [1.52, 0.86],
-  ])
-    box(hinge, "Moulure", [0.62, h, 0.014], [-0.445, y, -0.028], wood);
+  ]) {
+    // A raised moulding around a plain panel: it catches the ceiling light.
+    for (const s of [-1, 1]) {
+      box(
+        hinge,
+        "Moulure",
+        [0.032, h, 0.022],
+        [-0.445 + s * 0.31, y, -0.034],
+        wood,
+      );
+      box(
+        hinge,
+        "Moulure",
+        [0.652, 0.032, 0.022],
+        [-0.445, y + s * (h / 2), -0.034],
+        wood,
+      );
+    }
+    box(hinge, "Panneau", [0.52, h - 0.1, 0.01], [-0.445, y, -0.027], wood);
+  }
   const plate = new THREE.MeshStandardMaterial({
     map: plateTexture(number, { back: "#a78c55", ink: "#231b10" }),
     roughness: 0.4,

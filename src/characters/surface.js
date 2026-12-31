@@ -1,6 +1,6 @@
 // Relief computed on the body itself, in its rest pose: no seam, no texture to
 // load, and it follows the skin when the character moves.
-const NOISE = `
+export const NOISE = `
 varying vec3 vRest;
 float pzHash(vec3 p) { p = fract(p * vec3(0.1031, 0.11369, 0.13787)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
 float pzNoise(vec3 p) {
