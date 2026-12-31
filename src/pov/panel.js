@@ -13,6 +13,7 @@ export const PAGES = {
   profile: {
     head: "IDENTIFICATION",
     title: "ADAM MOREL",
+    scale: 1.12,
     rows: [
       ["Niveau", "1"],
       ["Classe", "Aucune"],
@@ -22,10 +23,12 @@ export const PAGES = {
   quest: {
     head: "QUÊTE PRINCIPALE",
     title: "LES 72 PREMIÈRES HEURES",
+    scale: 1.15,
+    dense: 0.66,
     lines: [
-      "•  Survivre pendant 72 heures.",
-      "•  Trouver des objets de",
-      "    premiers secours.",
+      "• Survivre pendant 72 heures.",
+      "• Trouver des objets de",
+      "   premiers secours.",
     ],
     countdown: true,
   },
@@ -63,6 +66,34 @@ export const PAGES = {
 const W = 1024;
 const H = 900;
 
+// Around the finger the pane bends and brightens, in rings that die out.
+const ripple = {
+  uTouch: { value: new THREE.Vector3(0.5, 0.5, 0) },
+  uClock: { value: 0 },
+};
+function yieldToTouch(material) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, ripple);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform vec3 uTouch; uniform float uClock;",
+      )
+      .replace(
+        "#include <map_fragment>",
+        `vec2 away = (vMapUv - uTouch.xy) * vec2(1.0, ${(H / W).toFixed(3)});
+        float far = length(away);
+        float ring = sin(far * 75.0 - uClock * 17.0) * exp(-far * 9.0) * uTouch.z;
+        vec4 pane = texture2D(map, vMapUv + away / max(far, 0.001) * ring * 0.016);
+        diffuseColor *= pane;
+        float halo = exp(-far * far * 60.0) * uTouch.z;
+        diffuseColor.rgb += vec3(0.25, 0.6, 0.75) * (halo * 0.24 + max(ring, 0.0) * 0.17);
+        diffuseColor.a = clamp(diffuseColor.a + 0.18 * halo + 0.1 * max(ring, 0.0), 0.0, 1.0) * step(0.01, pane.a);`,
+      );
+  };
+  return material;
+}
+
 const clock = (seconds) =>
   [seconds / 3600, (seconds / 60) % 60, seconds % 60]
     .map((n) => String(Math.floor(n)).padStart(2, "0"))
@@ -72,7 +103,10 @@ function paint(ctx, page, countdown) {
   ctx.clearRect(0, 0, W, 900);
   // A label rather than a window: only the top of the pane is drawn.
   const H = page.tall ?? 900;
-  ctx.fillStyle = "rgba(10,60,84,0.42)";
+  ctx.fillStyle = page.dense
+    ? `rgba(7,40,58,${page.dense})`
+    : "rgba(10,60,84,0.42)";
+  const k = page.scale ?? 1;
   ctx.fillRect(30, 30, W - 60, H - 60);
   // Equipment wears the colour of its rarity.
   ctx.strokeStyle = page.accent ?? "rgba(120,220,255,0.55)";
@@ -99,8 +133,8 @@ function paint(ctx, page, countdown) {
     const x = { left: 90, right: W - 90, center: W / 2 }[align];
     ctx.fillText(text, x, y, W - 180);
   };
-  line("◈  SYSTÈME", 125, 36, "#7fdcff", 500);
-  line(page.head, 125, 32, "#7fdcff", 400, "right");
+  line("◈  SYSTÈME", 125, 36 * Math.min(k, 1.12), "#7fdcff", 500);
+  line(page.head, 125, 32 * Math.min(k, 1.12), "#7fdcff", 400, "right");
   ctx.fillStyle = "rgba(127,220,255,0.5)";
   ctx.fillRect(90, 165, W - 180, 3);
   line(page.title, 280, 66, "#f0fcff", 600, page.level ? "center" : "left");
@@ -117,29 +151,38 @@ function paint(ctx, page, countdown) {
     line(page.foot[0], 752, 47, "#c4ecf8", 400, "center");
     line(page.foot[1], 825, 56, "#f0fcff", 600, "center");
   }
-  page.lines?.forEach((text, i) => line(text, 400 + i * 78, 56, "#c4ecf8"));
+  page.lines?.forEach((text, i) =>
+    line(
+      text,
+      385 + 15 * (k === 1) + i * 78 * k,
+      56 * k,
+      k > 1 ? "#dcf5fd" : "#c4ecf8",
+    ),
+  );
   const first = page.tag ? 470 : 430;
   page.rows?.forEach(([label, value], i) => {
-    line(label, first + i * 130, 56, "#9bdcf0");
-    line(value, first + i * 130, 64, "#f0fcff", 600, "right");
+    line(label, first + i * 130, 56 * k, "#9bdcf0");
+    line(value, first + i * 130, 64 * k, "#f0fcff", 600, "right");
     ctx.fillStyle = "rgba(127,220,255,0.25)";
     ctx.fillRect(90, first + 32 + i * 130, W - 180, 2);
   });
   if (page.countdown)
-    line(clock(countdown), 780, 150, "#f0fcff", 300, "center");
+    line(clock(countdown), 790, 132, "#9fd3e6", 300, "center");
 }
 
 export function createPanel() {
   const texture = canvasTexture(W, H, () => {});
   const ctx = texture.image.getContext("2d");
   let painted = "";
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false,
-  });
+  const material = yieldToTouch(
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false,
+    }),
+  );
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.36, 0.36 * (H / W)),
     material,
@@ -152,6 +195,16 @@ export function createPanel() {
   mesh.add(light);
   return {
     mesh,
+    /** at: the finger, in the frame of the pane; null when nothing touches. */
+    touch(at, { amount, time } = {}) {
+      if (!at) return void ripple.uTouch.value.setZ(0);
+      ripple.uTouch.value.set(
+        at.x / 0.36 + 0.5,
+        at.y / (0.36 * (H / W)) + 0.5,
+        amount,
+      );
+      ripple.uClock.value = time;
+    },
     set(name, visibility, burst, countdown, size = 1) {
       const page = PAGES[name];
       const key = page.countdown ? `${name}${countdown}` : name;

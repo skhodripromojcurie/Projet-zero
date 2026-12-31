@@ -48,3 +48,19 @@ Tout est calculé : aucune image ni aucun modèle extérieur n'a été ajouté.
 - **Traces** : traînée au sol et main sur le mur, vers l’étage. Elles ne sont
   expliquées nulle part : c’est une mise en scène, pas un fait établi.
 - **Titres** « DERRIÈRE LA PORTE » et « PREMIER SANG », comme pour l’épisode 1.
+
+## Épisode 1, corrections après relecture
+
+- **Réveil** : plafond visible dès la première seconde, flou qui se résorbe ;
+  mains décalées, doigts à demi fléchis, puis appui sur le matelas.
+- **Rue** (`src/pov/across.js`, `src/environments/street.js`) : la rangée
+  d’immeubles continue, brume, traces de freinage, bitume irrégulier, vraie
+  pièce derrière la silhouette d’en face.
+- **Fuyard et passant** (`src/pov/passerby.js`) : le premier reste à l’image près
+  de deux secondes ; le second fait des pas plus courts, perd l’équilibre à
+  l’arrêt, lève la tête avant le buste. Image nette et caméra stable à ce moment.
+- **Système** : la lumière ondule autour du doigt ; objectifs agrandis.
+- **Portes** : prise de poignée, bras bas dans le couloir, main qui hésite ;
+  chaussures arrondies derrière la porte, un pied avant l’autre.
+- **Son** (`src/pov/breath.js`) : sept états de respiration réutilisables ; bruits
+  de course calés sur chaque appui et déplacés dans l’espace.

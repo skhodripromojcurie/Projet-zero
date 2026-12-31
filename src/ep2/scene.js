@@ -91,7 +91,7 @@ export function createLandingShot(canvas, config, cast) {
       // Feet and light under the door were stand-ins for the real landing.
       door.strip.visible = !moved;
       for (const shoe of door.shoes) shoe.visible = !moved;
-      door.lamp.intensity = 9 * (1 - apart);
+      door.lamp.intensity = 6.5 * (1 - apart);
       hall.hang(s.chain, time, s.rattle);
       const lamp = lampAt(time);
       landing.dim(lamp * apart, apart);

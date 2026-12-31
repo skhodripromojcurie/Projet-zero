@@ -9,33 +9,9 @@ import { createBelongings } from "../environments/belongings.js";
 import { createRenderer, createPipeline } from "../scenes/rendering.js";
 import { dressStranger } from "./stranger.js";
 import { createViewer } from "./viewer.js";
+import { FACADE, createDistance, createWatcher } from "./across.js";
+import { chainLineAt } from "../ep2/props.js";
 import { LEVER, samplePov } from "./timeline.js";
-
-// The facade is pushed back to make room for a real street, and enlarged by as
-// much: from the bed the view is unchanged.
-const FACADE = 1.24;
-
-/** Someone stands still in the lit window across the street, facing Adam. */
-function createWatcher() {
-  const body = new THREE.Shape();
-  body.moveTo(-0.27, 0);
-  body.lineTo(-0.27, 1.22);
-  body.quadraticCurveTo(-0.25, 1.4, -0.07, 1.44);
-  body.lineTo(-0.07, 1.52);
-  body.absellipse(0, 1.63, 0.105, 0.145, Math.PI * 1.25, -Math.PI * 0.25, true);
-  body.lineTo(0.07, 1.44);
-  body.quadraticCurveTo(0.25, 1.4, 0.27, 1.22);
-  body.lineTo(0.27, 0);
-  const mesh = new THREE.Mesh(
-    new THREE.ShapeGeometry(body),
-    new THREE.MeshBasicMaterial({ color: "#0c0f12", fog: false }),
-  );
-  mesh.name = "Silhouette d’en face";
-  mesh.position.set(-14.9, -2.48, 3.86);
-  mesh.scale.setScalar(FACADE);
-  mesh.rotation.y = Math.PI / 2;
-  return mesh;
-}
 
 export function createPovShot(canvas, config, character, stranger) {
   const renderer = createRenderer(canvas);
@@ -55,11 +31,15 @@ export function createPovShot(canvas, config, character, stranger) {
   facade.scale.setScalar(FACADE);
   scene.getObjectByName("Toits").position.set(-14.95, 12.5, 0);
   const street = createStreet(scene);
+  createDistance(scene, facadeDark);
   const beam = scene.getObjectByName("Faisceau des phares");
   const headlights = scene.getObjectByName("Phare").material;
   const beamPower = beam.intensity;
   createBelongings(scene);
+  // Out of the way of his feet and of the bedroom door.
+  scene.getObjectByName("Sac à dos").position.set(0.02, 0, 2.7);
   const hall = createHallway(scene);
+  const hooked = chainLineAt(0);
   // The bedroom door gets hinges (on his left) and a handle on both sides.
   const { door } = apartment.objects;
   const hinge = new THREE.Group();
@@ -113,7 +93,7 @@ export function createPovShot(canvas, config, character, stranger) {
     scene.add(stranger.root);
   }
   const watcher = createWatcher();
-  scene.add(watcher);
+  scene.add(watcher.root);
   const shade = apartment.lamp.parent.getObjectByName("Table de chevet");
   const viewer = createViewer(scene, camera, character);
   const { panel, eyes } = viewer;
@@ -131,6 +111,7 @@ export function createPovShot(canvas, config, character, stranger) {
   const clockGlow = clockLight?.intensity ?? 0;
 
   return {
+    scene,
     camera,
     pipeline,
     render(time) {
@@ -155,6 +136,8 @@ export function createPovShot(canvas, config, character, stranger) {
         .set("#fff3d8")
         .multiplyScalar(0.06 + 0.94 * s.street.beam);
       hall.update({ time, ...s.hall });
+      // Hooked on, as the next episode finds it.
+      hall.hang(hooked, time, s.hall.shock);
       scene.updateMatrixWorld(true);
       viewer.look(s);
       // Eyes shut: everything goes but the panel.
@@ -178,7 +161,7 @@ export function createPovShot(canvas, config, character, stranger) {
       facade.material.emissiveIntensity = 0.1 + 0.22 * s.power;
       for (const [material, base] of glowing)
         material.emissiveIntensity = base * s.power;
-      watcher.visible = s.power > 0.5;
+      watcher.update(time, s.power);
       bulb.visible = clock.visible = s.power > 0.5;
       if (clockLight) clockLight.intensity = clockGlow * s.power;
       apartment.duvet.update(s.standing ? null : character);

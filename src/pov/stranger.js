@@ -20,6 +20,13 @@ const GLSL = `
       mix(mix(cutHash(i + vec3(0, 0, 1)), cutHash(i + vec3(1, 0, 1)), f.x),
           mix(cutHash(i + vec3(0, 1, 1)), cutHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
   }
+  // Creases: slack rings where a limb bends, long pulls elsewhere.
+  float creased(vec3 p, float bend) {
+    float bow = cutNoise(p * vec3(7.0, 3.0, 7.0));
+    float rings = sin(p.y * 95.0 + 9.0 * bow + p.z * 30.0);
+    float pulls = sin((p.x + 0.5 * p.y) * 55.0 + 11.0 * bow);
+    return mix(0.45 * pulls * bow, rings, bend) * (0.4 + 0.9 * cutNoise(p * 16.0));
+  }
   // Below zero inside a gash: a line from a to b, opened to a ragged width.
   float gash(vec3 p, vec3 a, vec3 b, float width) {
     vec3 ab = b - a;
@@ -53,8 +60,8 @@ const CUTS = {
     bare = min(bare, gash(vRest, vec3(-0.08, 0.6, 0.08), vec3(-0.17, 0.5, 0.05), 0.055));`,
 };
 const CLOTH = {
-  Sweat_anthracite_tisse: "vec3(0.021, 0.026, 0.028)",
-  Jean_indigo_use: "vec3(0.017, 0.015, 0.013)",
+  Sweat_anthracite_tisse: "vec3(0.03, 0.033, 0.032)",
+  Jean_indigo_use: "vec3(0.011, 0.013, 0.019)",
 };
 
 function wear(material) {
@@ -115,6 +122,21 @@ function wear(material) {
         float mouth = smoothstep(0.075, 0.03, distance(vRest * vec3(1.0, 0.8, 0.6), vec3(0.0, 1.288, 0.09)) + 0.03 * dirt);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006, 0.0014, 0.001), mouth);
         diffuseColor.rgb *= 1.0 - 0.9 * smoothstep(0.03, 0.012, distance(vec3(abs(vRest.x), vRest.yz), vec3(0.032, 1.682, 0.135)));`
+        }`,
+      );
+    if (cuts)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        {
+          float elbow = smoothstep(0.17, 0.04, abs(abs(vRest.x) - 0.43)) * step(1.0, vRest.y);
+          float knee = smoothstep(0.17, 0.03, abs(vRest.y - 0.5)) * step(vRest.y, 0.9);
+          float h = 0.0024 * creased(vRest, max(elbow, knee));
+          vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+          vec3 r1 = cross(dy, normal), r2 = cross(normal, dx);
+          float det = dot(dx, r1);
+          vec3 slope = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+          normal = normalize(abs(det) * normal - slope);
         }`,
       );
     // Worn cloth and dry skin do not shine.

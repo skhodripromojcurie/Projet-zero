@@ -21,8 +21,8 @@ export function drawText(canvas, time, { caption, title, card }) {
   };
   const write = (text, x, y, colour, opacity, size) => {
     ctx.globalAlpha = opacity;
-    ctx.shadowColor = "rgba(0,0,0,0.7)";
-    ctx.shadowBlur = w * 0.025;
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = w * 0.034;
     ctx.strokeStyle = "rgba(4,8,14,0.75)";
     ctx.lineWidth = size * w * 0.09;
     ctx.strokeText(text, x, y);
