@@ -94,9 +94,9 @@ export async function renderSoundtrack(rate = 44100) {
       [0, 0.05],
       [9, 0.07],
       [CUES.exit, 0.13],
-      [12.3, 0.55],
-      [CUES.shop, 0.5],
-      [CUES.close, 0.42],
+      [12.3, 0.42],
+      [CUES.shop, 0.38],
+      [CUES.close, 0.32],
       [CUES.close + 1, 0.07],
       [CUES.push, 0.05],
       [54, 0.02],
@@ -200,8 +200,8 @@ export async function renderSoundtrack(rate = 44100) {
             [13, 0.2],
             [CUES.back, 0.45],
             [CUES.bell, 0.2],
-            [CUES.pass, 0.35],
-            [CUES.pause + 0.5, 0.8],
+            [CUES.pass, 0.22],
+            [CUES.pause + 0.5, 0.42],
             [CUES.leave + 1, 0.25],
             [38, 0.08],
             [CUES.noise, 0.05],
@@ -367,7 +367,7 @@ export async function renderSoundtrack(rate = 44100) {
       const [x] = packAt(t)[i].position;
       const out = x < -3.4;
       // On the other side of the glass, only the drag of their feet is left.
-      const near = t > CUES.close + 0.9 ? 0.5 : 1;
+      const near = t > CUES.close + 0.9 ? 0.3 : 1;
       step(t, 0.22 * near, out ? 700 : 900, place, out ? street : stairs);
       if ((Math.round(t * 60) + i) % 3)
         play(
@@ -458,11 +458,11 @@ export async function renderSoundtrack(rate = 44100) {
       room,
     ),
   );
-  groan(28.2, 30.8, 0.9, 0.95, glass[0]);
-  groan(CUES.pause - 1.2, CUES.pause + 1.1, 1.1, 0.72, glass[1]);
-  shout(CUES.leave - 0.1, 0.8, 90, 0.8, glass[1]);
-  groan(CUES.leave + 0.6, 36, 0.8, 0.75, glass[1]);
-  groan(30.4, 32.4, 0.5, 0.66, glass[2]);
+  groan(28.2, 30.8, 0.45, 0.95, glass[0]);
+  groan(CUES.pause - 1.2, CUES.pause + 1.1, 0.55, 0.72, glass[1]);
+  shout(CUES.leave - 0.1, 0.8, 90, 0.4, glass[1]);
+  groan(CUES.leave + 0.6, 36, 0.4, 0.75, glass[1]);
+  groan(30.4, 32.4, 0.28, 0.66, glass[2]);
   // A finger along the window.
   creak(CUES.pause + 0.55, 0.7, 92, 120, 0.05, [glass[1]]);
 
@@ -649,7 +649,7 @@ export async function renderSoundtrack(rate = 44100) {
     note(level + 0.35 + 0.11 * i, f, 0.03, 1.6);
 
   /* ---- Black ---------------------------------------------------------------- */
-  thump(end, 74, 24, 2.4, 1.2, [master, space]);
-  breathe(end + 0.3, 0.9, 0.9);
+  thump(end, 74, 24, 2.4, 0.7, [master, space]);
+  breathe(end + 0.3, 0.9, 0.6);
   return mixer.finish();
 }
