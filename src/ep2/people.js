@@ -190,7 +190,7 @@ function neighbourPose(t, walk) {
     });
   if (grab > 0) {
     const a = doorAt(t);
-    const [x, y, z] = onLeaf(a, [0.865, 1.25 + 0.008 * noise(t * 2, 3), 0.18]);
+    const [x, y, z] = onLeaf(a, [0.878, 1.25 + 0.008 * noise(t * 2, 3), 0.18]);
     hands.R.push({
       weight: grab,
       target: [x, y, z],

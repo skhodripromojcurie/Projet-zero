@@ -20,9 +20,10 @@
   import { publicAssetUrl } from "/src/assets/paths.js";
 
   const SIZE = 1080;
-  // Held across his chest, the far end over his shoulder.
-  const BAR_AXIS = [0.62, 0.78, 0.05];
-  const GRIP = [-0.13, 1.36, 0.3];
+  // Held up in front of his shoulder, leaning outwards: the hand goes on from the
+  // forearm in one line, which a bar across his chest does not allow.
+  const BAR_AXIS = [-0.34, 0.94, -0.06];
+  const GRIP = [-0.12, 1.33, 0.3];
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     preserveDrawingBuffer: true,
@@ -163,7 +164,7 @@
     target: own("target"),
     fingers: own("fingers"),
     palm: own("palm"),
-    elbow: new THREE.Vector3(-0.8, -1, 0),
+    elbow: new THREE.Vector3(-0.8, -0.9, 0.1),
     curl: 1,
     grasp: 1,
   });
@@ -186,7 +187,11 @@
       own("across").cross(axis),
     ),
   );
-  held.traverse((o) => (o.castShadow = o.receiveShadow = true));
+  // Its shadow would fall right across his eyes.
+  held.traverse((o) => {
+    o.castShadow = false;
+    o.receiveShadow = true;
+  });
   scene.add(held);
   renderer.render(scene, camera);
   document.body.dataset.ready = "true";
