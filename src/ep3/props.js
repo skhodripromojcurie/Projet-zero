@@ -14,6 +14,7 @@ import {
   SHOP,
   STORE,
 } from "../environments/shop-plan.js";
+import { flow } from "../actors/route.js";
 import { STREET } from "../environments/stairs-plan.js";
 import { CUES } from "./cues.js";
 
@@ -66,12 +67,23 @@ export function looseAt(t) {
     position: [
       -22.98 + 0.12 * slip + 0.3 * fall,
       FLOOR + mix(1.22, 0.12, fall * fall) + 0.05 * hop,
-      -0.4 - 0.55 * fall,
+      -0.4 - 0.12 * fall,
     ],
     rotation: [-1.57 * fall * fall, 0.3 + 0.4 * fall, 0.25 * hop],
   };
 }
 
+// Pulled: it resists, comes back, gives a little, then goes past its balance.
+const PULLED = flow([
+  [CUES.pull, 0],
+  [CUES.pull + 0.1, 0.035],
+  [CUES.pull + 0.24, 0.022],
+  [CUES.pull + 0.45, 0.055],
+  [CUES.pull + 0.7, 0.115],
+  [CUES.pull + 0.9, 0.2],
+  [CUES.pull + 1.1, 0.345],
+  [CUES.strike, 0.52],
+]);
 /** Lean of the loose shelf, in radians: 0 upright, π/2 flat on the floor. */
 const REST = 1.3;
 export function leanAt(t) {
@@ -85,7 +97,7 @@ export function leanAt(t) {
     Math.abs(Math.sin(u * 3.9)) *
     (1 - smooth(pull - 0.25, pull, t));
   if (t < pull) return rock;
-  if (t < strike) return rock + 0.52 * ((t - pull) / (strike - pull)) ** 1.9;
+  if (t < strike) return rock + PULLED(t);
   if (t < crash) {
     // It meets him, hesitates, and takes him down with it.
     const w = (t - strike) / (crash - strike);
@@ -95,16 +107,19 @@ export function leanAt(t) {
   return REST - 0.09 * Math.exp(-v * 6) * Math.abs(Math.sin(v * 15));
 }
 
+/** Its feet skid on the concrete as soon as it really leans. */
+export const skidOf = (lean) => -0.07 * smooth(0.06, 0.24, lean);
 /** A point of the shelf, given in its own frame, once it leans. */
 export function onRack(lean, [x, y, z]) {
   return [
     RACK.x + x,
     FLOOR + y * Math.cos(lean) - z * Math.sin(lean),
-    RACK.z + y * Math.sin(lean) + z * Math.cos(lean),
+    RACK.z + skidOf(lean) + y * Math.sin(lean) + z * Math.cos(lean),
   ];
 }
 
-// Where the load ends up: [leaves at this lean, x, z, turn, on its side].
+// Where the load ends up: [leaves at this lean, x, z, turn, on its side, by].
+// `by`: the one it hits on its way down.
 // null: caught between the shelf and the floor, it follows the shelf.
 const LANDS = [
   null,
@@ -114,10 +129,10 @@ const LANDS = [
   null,
   null,
   [0.5, -23.1, -1.05, 1.1, 1],
-  [0.52, -22.85, -0.55, 0.3, 2],
+  [0.52, -23.4, -0.45, 0.3, 2],
   [0.46, -20.15, -0.3, 0.35, 1],
-  [0.42, -23.3, -1.75, 2.0, 2],
-  [0.4, -20.62, -0.16, 1.2, 2],
+  [0.24, -23.3, -1.75, 2.0, 2, [-22.3, 1.5, -1.12]],
+  [0.2, -20.62, -0.16, 1.2, 2, [-21.9, 1.42, -1.0]],
   [0.04, -20.35, -0.8, 0.6, 1], // The one that falls when he bumps into it.
 ];
 const leaves = LANDS.map((land, i) => {
@@ -131,10 +146,10 @@ export function cartonAt(i, t) {
   const [tier, x, z, [w, h, d]] = LOAD[i];
   const lean = leanAt(t);
   // On its shelf, sliding forward as soon as that tilts.
-  const slide = clamp(lean - 0.16, 0, 0.5) * 0.3;
+  const slide = clamp(lean - 0.1, 0, 0.5) * (LANDS[i] ? 0.45 : 0.15);
   const home = (at) => {
     const a = leanAt(at);
-    const s = clamp(a - 0.16, 0, 0.5) * 0.3;
+    const s = clamp(a - 0.1, 0, 0.5) * 0.45;
     return onRack(a, [x, RACK.tiers[tier] + h / 2, z + s]);
   };
   const off = leaves[i];
@@ -145,25 +160,44 @@ export function cartonAt(i, t) {
       rotation: [lean, 0, 0],
     };
   const from = home(off);
-  const [, lx, lz, turn, tip] = land;
+  const [, lx, lz, turn, tip, by] = land;
   // Thrown on a quarter turn: its height is then its depth.
   const rest = tip === 1 ? d / 2 : h / 2;
+  // His head or his shoulder first; only then the floor.
+  const met = by && 0.17;
+  const through = by && clamp((t - off) / met, 0, 1);
+  if (by) {
+    const hit = [by[0], FLOOR + by[1], by[2]];
+    if (through < 1)
+      return {
+        position: from.map((v, k) => mix(v, hit[k], through ** 1.3)),
+        rotation: [leanAt(off) + 0.35 * through, 0.25 * turn * through, 0],
+        lands: 0,
+      };
+    from.splice(0, 3, ...hit);
+  }
+  const begin = off + (met ?? 0);
+  const tilted = leanAt(off) + (by ? 0.35 : 0);
   const height = from[1] - FLOOR - rest;
   const time = Math.sqrt((2 * Math.max(0.05, height)) / 9.81) + 0.05;
-  const u = clamp((t - off) / time, 0, 1);
-  const after = Math.max(0, t - off - time);
+  const u = clamp((t - begin) / time, 0, 1);
+  const after = Math.max(0, t - begin - time);
   const hop = 0.07 * Math.exp(-after * 7) * Math.abs(Math.sin(after * 13));
   const skid = 1 - Math.exp(-after * 6);
   const go = 0.86 * u + 0.14 * skid;
-  const spin = mix(leanAt(off), tip * (Math.PI / 2), smooth(0, 1, u));
+  const spin = mix(tilted, tip * (Math.PI / 2), smooth(0, 1, u));
   return {
     position: [
       mix(from[0], lx, go),
-      FLOOR + rest + height * (1 - u * u) + (u >= 1 ? hop : 0),
+      FLOOR +
+        rest +
+        height * (1 - u * u) +
+        (by ? 0.22 * u * (1 - u) : 0) +
+        (u >= 1 ? hop : 0),
       mix(from[2], lz, go),
     ],
-    rotation: [spin, turn * smooth(0, 1, u), 0.25 * hop],
-    lands: off + time,
+    rotation: [spin, turn * mix(by ? 0.25 : 0, 1, smooth(0, 1, u)), 0.25 * hop],
+    lands: begin + time,
   };
 }
 /** Moments when cartons hit the floor, for the sound. */

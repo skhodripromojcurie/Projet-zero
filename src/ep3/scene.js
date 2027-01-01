@@ -15,6 +15,8 @@ import { lampAt } from "../ep2/light.js";
 import { cartAt } from "../ep2/props.js";
 import { mix, smooth } from "../animations/curves.js";
 import { firstAt, packAt, runnerAt, stoopedAt, workerAt } from "./people.js";
+import { RACK } from "../environments/shop-plan.js";
+import { skidOf } from "./props.js";
 import { CUES, sampleEpisode } from "./timeline.js";
 
 /** What is worth lighting and drawing at t: he only ever sees one place. */
@@ -128,6 +130,7 @@ export function createFirstBloodShot(canvas, config, cast) {
         -0.02 * Math.sign(s.bell) * Math.min(1, Math.abs(s.bell) * 9);
       parts.pass.rotation.y = s.storeDoor;
       parts.unstable.rotation.x = s.lean;
+      parts.unstable.position.z = RACK.z + skidOf(s.lean);
       const floor = parts.root.position.y;
       s.cartons.forEach(({ position: [x, y, z], rotation }, i) => {
         parts.load[i].position.set(x, y - floor, z);

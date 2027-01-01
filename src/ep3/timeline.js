@@ -152,17 +152,23 @@ const INSIDE = {
     [CUES.shoe + 0.8, -20.75],
     [CUES.surge, -20.8],
     [CUES.surge + 0.5, -20.55],
-    [55.5, -20.6],
-    [CUES.shove, -20.82],
-    [CUES.shove + 0.9, -20.45],
-    [57.6, -20.45],
+    // Half a step back, the blow, his elbows, then all his weight into it.
+    [CUES.shove - 0.3, -20.52],
+    [CUES.shove, -20.6],
+    [CUES.shove + 0.16, -20.5],
+    [CUES.shove + 0.42, -20.72],
+    [CUES.shove + 1.1, -20.44],
+    [57.6, -20.43],
     [CUES.shoulder, -20.66],
     [59.6, -20.4],
-    [CUES.pull - 0.1, -20.4],
-    [CUES.strike, -20.32],
-    [62.4, -20.2],
-    [73, -20.2],
-    [77, -20.25],
+    // The shelf does not come: he hangs all his weight on it.
+    [CUES.pull - 0.1, -20.58],
+    [CUES.pull + 0.24, -20.6],
+    [CUES.pull + 0.85, -20.54],
+    [CUES.strike + 0.05, -20.28],
+    [62.6, -20.02],
+    [73, -20.05],
+    [77, -20.1],
   ],
   y: [
     [CUES.hide - 0.7, EYES],
@@ -179,7 +185,8 @@ const INSIDE = {
     [CUES.surge + 0.4, 1.52],
     [CUES.shove, 1.55],
     [CUES.pull, 1.6],
-    [CUES.strike, 1.52],
+    [CUES.pull + 0.5, 1.49],
+    [CUES.strike, 1.54],
     [63, 1.56],
     [66, 1.6],
   ],
@@ -206,9 +213,11 @@ const INSIDE = {
     [57.6, -1.3],
     [CUES.shoulder, -1.62],
     [59.4, -1.42],
-    [CUES.pull - 0.1, -1.5],
-    [CUES.strike, -1.42],
-    [62.4, -1.5],
+    [CUES.pull - 0.1, -1.6],
+    [CUES.pull + 0.24, -1.62],
+    [CUES.pull + 0.85, -1.5],
+    [CUES.strike + 0.05, -1.32],
+    [62.6, -1.38],
   ],
 };
 export function pathAt(t) {
@@ -297,10 +306,13 @@ const LOOKS = [
   [CUES.shoe - 0.15, 0.65, [-22.5, FLOOR + 0.12, -0.66]],
   [CUES.surge + 0.03, 0.26, workerHead],
   [CUES.shove + 0.35, 0.4, workerHead],
-  [CUES.shoulder + 0.15, 0.4, upright(1.75)],
-  [59.3, 0.4, workerHead],
+  // What he bumped into, what it carries, the other one: then he sees it.
+  [CUES.shoulder + 0.12, 0.35, upright(1.3)],
+  [CUES.shoulder + 0.5, 0.45, (t) => onRack(leanAt(t), [0.5, 1.9, -0.1])],
+  [59.35, 0.4, workerHead],
   [60.0, 0.35, upright(1.35)],
-  [CUES.strike - 0.05, 0.35, [-21.7, FLOOR + 0.55, -1.0]],
+  [CUES.pull + 0.6, 0.45, (t) => onRack(leanAt(t), [0.1, 1.7, 0])],
+  [CUES.strike - 0.05, 0.4, [-21.7, FLOOR + 0.55, -1.0]],
   [62.9, 0.6, [-21.15, FLOOR + 0.1, -0.95]],
   [66.4, 0.75, (t) => handsSpot(t)],
   [68.9, 0.6, [-21.6, FLOOR + 1.28, -1.25]],
@@ -391,16 +403,22 @@ const CARRY = [
   [CUES.noise, [0.17, -0.28, 0.44], [-0.72, 0.5, 0.3]],
   [CUES.noise + 0.5, ...READY],
   [CUES.surge, ...READY],
-  [CUES.surge + 0.35, [0.2, -0.24, 0.33], [-0.8, 0.55, 0.1]],
-  [CUES.shove - 0.3, [0.24, -0.2, 0.31], [-1, 0.03, 0.05]],
-  [CUES.shove, [0.24, -0.16, 0.56], [-1, 0.06, 0.03]],
-  [CUES.shove + 0.2, [0.24, -0.15, 0.59], [-1, 0.1, 0.0]],
-  [CUES.shove + 0.85, [0.25, -0.34, 0.36], [-0.5, 0.72, 0.4]],
-  [CUES.shoulder, [0.26, -0.33, 0.36], [-0.4, 0.75, 0.45]],
+  [CUES.surge + 0.4, [0.22, -0.3, 0.34], [-0.72, 0.6, 0.2]],
+  // Brought across, both hands on it, before he is there.
+  [CUES.surge + 1.35, [0.24, -0.23, 0.36], [-1, 0.1, 0.06]],
+  [CUES.shove - 0.14, [0.24, -0.2, 0.4], [-1, 0.06, 0.03]],
+  [CUES.shove, [0.24, -0.19, 0.43], [-1, 0.06, 0.02]],
+  [CUES.shove + 0.17, [0.24, -0.2, 0.29], [-1, 0.13, -0.05]],
+  [CUES.shove + 0.42, [0.24, -0.15, 0.57], [-1, 0.03, 0.05]],
+  [CUES.shove + 0.62, [0.24, -0.17, 0.54], [-1, 0.1, 0.02]],
+  // On guard: still two hands, closer, and it shakes.
+  [CUES.shove + 1.15, [0.24, -0.25, 0.4], [-0.93, 0.3, 0.12]],
+  [CUES.shove + 1.7, [0.24, -0.27, 0.38], [-0.9, 0.36, 0.14]],
+  [CUES.shoulder + 0.05, [0.26, -0.32, 0.36], [-0.45, 0.74, 0.42]],
   [CUES.shoulder + 0.4, [0.24, -0.27, 0.38], [-0.6, 0.65, 0.4]],
   [CUES.pull - 0.2, [0.24, -0.38, 0.34], [-0.1, 0.35, 0.93]],
   [CUES.strike + 0.2, [0.25, -0.38, 0.34], [-0.15, 0.4, 0.9]],
-  [62.6, [0.22, -0.3, 0.42], [-0.45, 0.72, 0.5]],
+  [63.1, [0.22, -0.3, 0.42], [-0.45, 0.72, 0.5]],
   [66.3, [0.22, -0.34, 0.42], [-0.45, 0.72, 0.5]],
   [67.2, [0.15, -0.17, 0.43], [-0.62, 0.42, 0.45]],
   [68.7, [0.15, -0.17, 0.43], [-0.62, 0.42, 0.45]],
@@ -433,10 +451,18 @@ export function barAt(t, camera) {
   const tremor =
     0.004 +
     0.006 * smooth(CUES.surge, CUES.surge + 0.4, t) +
+    0.008 * pulse(t, CUES.shove + 0.5, 0.4, 2.6) +
     0.006 * smooth(62, 64, t) * (1 - smooth(74, 77, t));
   const shiver = [0, 1, 2].map((i) => tremor * noise(t * 9, 300 + i));
+  // The blow rings along the bar, into his wrists.
+  const rung =
+    0.011 *
+    pulse(t, CUES.shove, 0.02, 0.45) *
+    Math.sin((t - CUES.shove) * 2 * Math.PI * 9);
   const at = frame.point(hold.at).map((v, i) => v + shiver[i] * k);
-  const dir = frame.vector(hold.dir).map((v, i) => v + 2.5 * shiver[i]);
+  const dir = frame
+    .vector(hold.dir)
+    .map((v, i) => v + 2.5 * shiver[i] + (i === 1 ? 5 * rung : 0));
   return { at: lerp(barHome.at, at, k), dir: unit(lerp(barHome.dir, dir, k)) };
 }
 
@@ -500,7 +526,8 @@ export function sampleEpisode(time) {
     0.25 * pulse(t, CUES.bell + 0.05, 0.06, 0.35) +
     0.45 * pulse(t, CUES.noise + 0.08, 0.07, 0.45) +
     1.2 * pulse(t, CUES.surge + 0.05, 0.08, 0.6) +
-    0.8 * pulse(t, CUES.shove, 0.05, 0.4) +
+    0.9 * pulse(t, CUES.shove, 0.05, 0.3) -
+    0.4 * pulse(t, CUES.shove + 0.2, 0.12, 0.35) +
     0.8 * pulse(t, CUES.shoulder, 0.05, 0.4) +
     0.9 * pulse(t, CUES.crash, 0.04, 0.5) +
     0.25 * pulse(t, CUES.level + 0.05, 0.06, 0.4);
@@ -613,13 +640,14 @@ export function sampleEpisode(time) {
   const store = storeDoorAt(t);
   const shopHinge = [SHOP.front, SHOP.door.z + SHOP.door.half - 0.02];
   const pull = upright(1.32)(t);
+  const upward = upright(2)(t).map((v, i) => v - pull[i]);
   const tug = smoother(CUES.pull - 0.05, CUES.pull + 0.1, t);
   const right = fist("R", bar.at, bar.dir, frame.vector([-1, -0.25, 0.25]));
   const pushing = between(
-    CUES.shove - 0.65,
-    CUES.shove - 0.32,
-    CUES.shove + 0.35,
-    CUES.shove + 0.7,
+    CUES.shove - 0.62,
+    CUES.shove - 0.28,
+    CUES.shove + 1.75,
+    CUES.shove + 2.2,
   );
   const second = bar.at.map((v, i) => v + 0.47 * bar.dir[i]);
   const flat = fist("R", bar.at, bar.dir, frame.vector([0, -1, 0.3]));
@@ -676,8 +704,8 @@ export function sampleEpisode(time) {
         weight: between(
           CUES.surge + 0.1,
           CUES.surge + 0.4,
-          CUES.shove - 0.6,
-          CUES.shove - 0.35,
+          CUES.shove - 0.62,
+          CUES.shove - 0.4,
         ),
         target: [-0.19, -0.1, 0.42],
         fingers: [0.2, 0.9, 0.35],
@@ -699,18 +727,30 @@ export function sampleEpisode(time) {
       },
       // The upright of the shelf: he pulls it down on the other one.
       {
-        world: true,
         weight: between(
-          CUES.pull - 0.4,
-          CUES.pull - 0.08,
-          CUES.strike - 0.22,
-          CUES.strike + 0.1,
+          CUES.pull - 0.45,
+          CUES.pull,
+          CUES.strike - 0.3,
+          CUES.strike - 0.06,
         ),
-        target: [pull[0] + 0.05, pull[1], pull[2] + 0.02],
-        fingers: [-0.45, 0.1, -0.9],
-        palm: [-0.8, 0, 0.45],
+        ...fist("L", pull, upward, [-0.9, 0, -0.42]),
         curl: 0.3 + 0.75 * tug,
+        grasp: tug,
         elbow: [0.4, -0.8, 0.4],
+      },
+      // Let go: the same hand, in front of his face.
+      {
+        weight: between(
+          CUES.strike - 0.16,
+          CUES.strike + 0.14,
+          CUES.crash + 0.45,
+          CUES.crash + 1.1,
+        ),
+        target: [-0.13, -0.05, 0.34],
+        fingers: [0.35, 0.9, 0.1],
+        palm: [0.1, -0.1, 1],
+        curl: 0.22 + 0.15 * pulse(t, CUES.crash, 0.05, 0.4),
+        elbow: [-0.7, -0.7, 0],
       },
       {
         weight: raised,

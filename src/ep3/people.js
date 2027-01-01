@@ -7,7 +7,13 @@ import {
   smoother,
   track,
 } from "../animations/curves.js";
-import { createActor, infected, living, lookAt } from "../actors/acting.js";
+import {
+  createActor,
+  infected,
+  living,
+  lookAt,
+  weighty,
+} from "../actors/acting.js";
 import { CUES as BEFORE } from "../ep2/cues.js";
 import { firstAt as lastFirst, hordeAt } from "../ep2/people.js";
 import { CUES } from "./cues.js";
@@ -333,6 +339,7 @@ export function stoopedAt(t) {
   };
 }
 
+const between = (a, b, c, d, t) => smoother(a, b, t) * (1 - smoother(c, d, t));
 /* ---- The one who worked here -------------------------------------------- */
 const worker = createActor({
   points: [
@@ -344,13 +351,23 @@ const worker = createActor({
   near: FLOOR,
   pace: [
     [CUES.surge - 0.25, 0],
-    [CUES.surge + 0.6, 0.85],
-    [CUES.shove - 0.1, 2.32],
-    [CUES.shove + 0.06, 2.4],
-    [CUES.shove + 0.85, 1.12],
-    [CUES.shove + 1.5, 1.05],
-    [CUES.shoulder + 0.6, 1.3],
-    [CUES.pull - 0.2, 1.85],
+    [CUES.surge + 0.6, 0.72],
+    [CUES.surge + 1.05, 1.1],
+    [CUES.shove - 0.12, 2.4],
+    [CUES.shove + 0.02, 2.56],
+    [CUES.shove + 0.15, 2.64],
+    // Pushed: one step back, a second one he does not control.
+    [CUES.shove + 0.35, 2.56],
+    [CUES.shove + 0.62, 2.1],
+    [CUES.shove + 0.76, 2.04],
+    [CUES.shove + 1.08, 1.56],
+    [CUES.shove + 1.5, 1.44],
+    // Then he comes back, one foot after the other, never for long.
+    [CUES.shoulder, 1.56],
+    [CUES.shoulder + 0.6, 1.64],
+    [CUES.shoulder + 1.2, 1.86],
+    [CUES.pull - 0.1, 1.95],
+    [CUES.strike - 0.2, 2.1],
     [CUES.strike, 2.12],
     [90, 2.81],
   ],
@@ -379,17 +396,56 @@ const worker = createActor({
       weight: hunt,
       chest: 0.12,
     });
-    // The bar in his chest: he folds over it, thrown back, arms open.
-    const hit = pulse(t, CUES.shove, 0.12, 0.85);
-    j.chest[0] += 0.42 * hit;
-    j.neck[0] -= 0.3 * hit;
-    j.spine[0] -= 0.42 * pulse(t, CUES.shove + 0.18, 0.25, 0.8);
-    j.hips[0] -= 0.2 * hit;
-    j.upperArmL[2] += 0.4 * hit;
-    j.upperArmR[2] -= 0.4 * hit;
-    const reel = pulse(t, CUES.shove + 0.6, 0.35, 0.9);
-    j.hips[2] += 0.14 * reel;
-    j.spine[2] -= 0.22 * reel;
+    // His head does not do the same thing twice: it hangs, comes up at once
+    // when he finds him again, and lags behind the shoulders.
+    const nod =
+      between(CUES.shove + 1.0, CUES.shove + 1.3, 57.75, 57.9, t) +
+      0.7 * between(59.0, 59.35, 59.75, 59.88, t);
+    j.neck[0] += 0.4 * nod;
+    j.head[0] += 0.3 * nod;
+    j.head[2] += 0.22 * nod - 0.16 * between(58.2, 58.7, 59.0, 59.3, t);
+    // One shoulder carries nothing, one elbow never opens.
+    j.clavicleR[2] += 0.16;
+    j.spine[2] -= 0.06;
+    j.forearmR[0] -= 0.5 * (1 - 0.6 * smooth(55.2, 55.8, t));
+    // The bar across his chest: it stops first, then the rest of him arrives.
+    const { shove } = CUES;
+    const hit = pulse(t, shove, 0.14, 0.5);
+    const whip = pulse(t, shove + 0.06, 0.12, 0.3);
+    j.chest[0] -= 0.16 * hit;
+    j.spine[0] += 0.3 * hit;
+    j.neck[0] += 0.5 * whip;
+    j.head[0] += 0.35 * whip;
+    // Pushed away: the chest leaves, hips and head are late.
+    const sent = pulse(t, shove + 0.24, 0.3, 0.75);
+    const late = pulse(t, shove + 0.42, 0.28, 0.7);
+    j.chest[0] -= 0.22 * sent;
+    j.spine[0] -= 0.42 * sent;
+    j.hips[0] -= 0.14 * sent - 0.3 * late;
+    j.neck[0] -= 0.3 * sent - 0.45 * late;
+    j.head[0] += 0.25 * late;
+    const reel =
+      pulse(t, shove + 0.5, 0.22, 0.35) - pulse(t, shove + 0.85, 0.25, 0.6);
+    j.hips[2] += 0.16 * reel;
+    j.spine[2] -= 0.26 * reel;
+    j.chest[1] += 0.3 * reel;
+    j.head[2] -= 0.25 * reel;
+    // Arms thrown out for a balance they do not find.
+    j.upperArmL[2] += 0.75 * sent + 0.3 * late;
+    j.upperArmR[2] -= 0.5 * sent + 0.45 * late;
+    j.upperArmL[0] += 0.5 * late;
+    j.upperArmR[0] += 0.75 * late;
+    // Something moves above him: he looks up, much too late.
+    const up = smoother(CUES.pull + 0.6, CUES.pull + 0.9, t);
+    if (up > 0)
+      lookAt(pose, {
+        eye: [walk.x, walk.y + 1.6, walk.z],
+        yaw: walk.yaw,
+        target: [walk.x + 0.5, FLOOR + 2.0, -1.75],
+        weight: 0.75 * up,
+        chest: 0.2,
+      });
+    const give = smooth(CUES.strike - 0.22, CUES.strike, t);
     pose.face.jawOpen = clamp(
       pose.face.jawOpen + 0.5 * pulse(t, CUES.surge, 0.15, 0.9) + 0.4 * hit,
       0,
@@ -398,8 +454,55 @@ const worker = createActor({
     pose.face.eyeWideLeft = pose.face.eyeWideRight = 0.5 * hunt;
     return {
       pose,
-      position: [walk.x, walk.y - 0.05 - 0.62 * low - 0.05 * reel, walk.z],
-      curl: { L: 0.35, R: 0.25 },
+      position: [
+        walk.x,
+        walk.y -
+          0.05 -
+          0.62 * low -
+          0.05 * Math.abs(reel) -
+          0.06 * late -
+          0.1 * give,
+        walk.z,
+      ],
+      hands: {
+        L: [
+          // Over the bar, for whatever he can reach of him.
+          {
+            weight:
+              0.85 * between(shove - 0.3, shove, shove + 0.2, shove + 0.45, t),
+            target: [-20.86, FLOOR + 1.43, -1.5],
+            fingers: [0.95, 0.15, 0.1],
+            palm: [0.1, -0.7, 0.6],
+            curl: mix(0.15, 0.8, smooth(shove, shove + 0.15, t)),
+            elbow: [-0.2, -0.5, -0.8],
+          },
+          // In front of his face, against what is coming down.
+          {
+            weight: 0.9 * up,
+            target: [walk.x + 0.2, FLOOR + 1.68, walk.z - 0.3],
+            fingers: [0.1, 0.9, 0.2],
+            palm: [0.1, 0.35, -0.9],
+            curl: 0.3,
+            elbow: [0.2, -0.7, -0.6],
+          },
+        ],
+        R: [
+          {
+            weight:
+              0.8 *
+              between(shove - 0.2, shove + 0.04, shove + 0.2, shove + 0.4, t),
+            target: [-20.95, FLOOR + 1.3, -0.84],
+            fingers: [0.9, 0.1, -0.3],
+            palm: [-0.1, -0.8, -0.5],
+            curl: 0.7,
+            elbow: [-0.2, -0.6, 0.8],
+          },
+        ],
+      },
+      curl: {
+        L: 0.35 + 0.3 * Math.max(0, noise(t * 2.7, 85)),
+        R: 0.5 + 0.2 * noise(t * 2.1, 86),
+      },
     };
   },
 });
@@ -409,13 +512,7 @@ function crushed(t) {
   const { strike, crash, still } = CUES;
   const state = worker.at(strike);
   const f = smooth(strike, crash + 0.06, t) ** 1.25;
-  const pose = infected(Math.min(t, still), {
-    phase: 0.2,
-    speed: 0,
-    hunt: 1 - f,
-    seed: 83,
-    lame: -1,
-  });
+  const { pose, hands } = state;
   const j = pose.joints;
   for (const name of ["hips", "spine", "chest"])
     j[name] = j[name].map((v) => v * (1 - 0.9 * f));
@@ -431,23 +528,29 @@ function crushed(t) {
   j.handL = [mix(0, 0.1 + 0.25 * claw, f), 0, 0.1 * claw];
   j.neck = [mix(j.neck[0], 0.1, f), 0.35 * f, 0];
   j.head = [mix(j.head[0], 0.05, f), 0.6 * f, 0];
+  j.clavicleR[2] *= 1 - f;
   j.thighL[0] = mix(j.thighL[0], 0.05, f);
   j.thighR[0] = mix(j.thighR[0], -0.15, f);
   j.shinL[0] = 0.15 * f;
   j.shinR[0] = 0.35 * f;
   j.footL[0] = j.footR[0] = 0.8 * f;
   pose.face.jawOpen = mix(pose.face.jawOpen, 0.2, f);
-  const [x, , z] = state.position;
+  const [x, y, z] = state.position;
   const jolt = pulse(t, crash, 0.03, 0.25);
   return {
     ...state,
     pose,
+    // The arm he had raised gives way under the load.
+    hands: {
+      L: hands.L.map((goal) => ({
+        ...goal,
+        weight: goal.weight * (1 - smooth(0.15, 0.6, f)),
+      })),
+      R: [],
+    },
     position: [
       mix(x, -22.5, smooth(0, 1, f)),
-      FLOOR +
-        mix(-0.05, 0.11, f) -
-        0.3 * Math.sin(Math.PI * f) * 0.5 +
-        0.02 * jolt,
+      mix(y, FLOOR + 0.11, f) - 0.15 * Math.sin(Math.PI * f) + 0.02 * jolt,
       mix(z, -1.08, f),
     ],
     yaw: mix(state.yaw, Math.PI / 2 - 0.04, f),
@@ -456,9 +559,11 @@ function crushed(t) {
     curl: { L: 0.5 + 0.3 * claw + 0.1 * (1 - life), R: 0.5 },
   };
 }
+const workerRaw = (t) => (t < CUES.strike ? worker.at(t) : crushed(t));
+const heavyWorker = weighty(workerRaw, 0.035);
 export function workerAt(t) {
   if (t < CUES.noise - 1) return null;
-  return t < CUES.strike ? worker.at(t) : crushed(t);
+  return t < CUES.surge ? workerRaw(t) : heavyWorker(t);
 }
 export const workerHead = (t) => {
   const s = workerAt(clamp(t, CUES.surge, CUES.strike));
