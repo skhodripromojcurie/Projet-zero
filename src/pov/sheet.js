@@ -16,6 +16,13 @@ function paint(ctx, { sheet, gains, selected, spent, ask, told, choice }) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "rgba(7,38,55,0.76)";
   ctx.fillRect(24, 24, W - 48, H - 48);
+  // The head of the pane is denser: a light behind it must not cross the name.
+  const head = ctx.createLinearGradient(0, 24, 0, 330);
+  head.addColorStop(0, "rgba(7,38,55,0.9)");
+  head.addColorStop(0.8, "rgba(7,38,55,0.9)");
+  head.addColorStop(1, "rgba(7,38,55,0)");
+  ctx.fillStyle = head;
+  ctx.fillRect(24, 24, W - 48, 306);
   ctx.strokeStyle = tint("#78dcff", 0.55);
   ctx.lineWidth = 3;
   ctx.strokeRect(24, 24, W - 48, H - 48);

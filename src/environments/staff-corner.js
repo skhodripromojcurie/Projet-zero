@@ -62,17 +62,19 @@ export function createStaffCorner(parent) {
   const wood = material("#6b5137", 0.75);
   const metal = material("#a7acae", 0.4, { metalness: 0.7 });
   box(root, "Patère", [0.03, 0.09, 0.95], [WALL - 0.015, 1.56, -2.86], wood);
-  const hookAt = (z, y = 1.53) => {
+  const hookAt = (z, y = 1.53, size = 0.026) => {
     const hook = new THREE.Mesh(
-      new THREE.TorusGeometry(0.026, 0.005, 8, 20, Math.PI * 1.15),
+      new THREE.TorusGeometry(size, 0.005, 8, 20, Math.PI * 1.15),
       metal,
     );
-    hook.position.set(WALL - 0.052, y, z);
+    hook.position.set(WALL - size * 2, y, z);
     hook.rotation.set(0, 0, Math.PI * 0.95);
     hook.castShadow = true;
     root.add(hook);
   };
-  for (const z of [-2.5, -2.78, CORNER.hook[2]]) hookAt(z);
+  for (const z of [-2.5, -2.78]) hookAt(z);
+  // A short one for the bag: a hand closes over it without meeting its tip.
+  hookAt(CORNER.hook[2], 1.513, 0.015);
   const cloth = (name, colour, size, z, seed) => {
     const mesh = new THREE.Mesh(
       hanging(...size, 3, seed),

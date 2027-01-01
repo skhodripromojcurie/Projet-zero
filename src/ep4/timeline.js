@@ -198,7 +198,9 @@ const LOOKS = [
   // He hears it. His eyes first, then his head, slowly.
   [CUES.rub + 0.4, 0.8, up([-19.9, 1.16, -2.3])],
   [CUES.clink + 0.06, 0.75, [-19.66, FLOOR + 1.35, -1.0]],
-  [CUES.leave + 0.5, 0.9, [window.x, window.y - 0.05, -2.5]],
+  // Through the gap of the door all the way, and only then to the window.
+  [CUES.leave + 0.45, 0.8, [-19.5, FLOOR + 1.36, -1.04]],
+  [CUES.cover - 0.4, 0.5, [window.x, window.y - 0.05, -2.5]],
   [CUES.palm - 0.02, 0.4, [window.x, window.y + 0.02, -2.72]],
   [CUES.other + 0.02, 0.4, [window.x, window.y + 0.06, -3.15]],
   [CUES.face + 0.15, 0.5, [window.x, window.y + 0.06, -2.98]],
@@ -517,7 +519,7 @@ export function sampleEpisode(time) {
           CUES.zipped + 0.02,
           CUES.zipped + 0.4,
         ),
-        target: [slider[0] - 0.135, slider[1] + 0.075, slider[2] - 0.045],
+        target: [slider[0] - 0.04, slider[1] + 0.083, slider[2] - 0.102],
         fingers: [0.66, -0.7, 0.26],
         palm: [-0.25, -0.62, 0.74],
         curl: 0.8,

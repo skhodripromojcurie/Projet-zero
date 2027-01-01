@@ -38,7 +38,12 @@ test("épisode 4 : reprend la dernière image de l’épisode 3", () => {
   assert.ok(between(bar.at, last.bar.at) < 0.002);
   assert.ok(Math.abs(adapt - last.adapt) < 0.01);
   // The one under the shelf stays there, and stays dead.
-  assert.deepEqual(DEAD, workerAt(BEFORE.end));
+  const { hands, ...still } = DEAD;
+  const { hands: before, ...then } = workerAt(BEFORE.end);
+  assert.deepEqual(still, then);
+  // Only his hand was lifted out of the floor.
+  assert.deepEqual(hands.R, before.R);
+  assert.ok(hands.L[0].target[1] > FLOOR + 0.03);
 });
 
 test("épisode 4 : un seul plan, sans saut ni vitesse impossible", () => {

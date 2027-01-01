@@ -7,7 +7,24 @@ import { CUES } from "./cues.js";
 import { FLOOR } from "./props.js";
 
 /** The one under the shelf: exactly as the last episode left him. */
-export const DEAD = workerAt(BEFORE.end);
+const LAST_SEEN = workerAt(BEFORE.end);
+// His hand lies flat on the floor, and no longer in it.
+export const DEAD = {
+  ...LAST_SEEN,
+  hands: {
+    ...LAST_SEEN.hands,
+    L: [
+      {
+        weight: 1,
+        target: [-20.66, FLOOR + 0.058, -1.324],
+        fingers: [1, -0.07, -0.06],
+        palm: [-0.06, -1, 0],
+        curl: 0.03,
+        elbow: [0, 1, 0.3],
+      },
+    ],
+  },
+};
 const PANE = SHOP.front + 0.012; // The outer face of the window.
 
 /**
@@ -51,6 +68,9 @@ function visitor({ points, pace, seed, lame, hang, hands, face, near, blows }) {
       // Forehead first: the trunk leans, the neck gives the rest.
       j.spine[0] += 0.12 * close * near + 0.16 * blow;
       j.neck[0] += 0.1 * close * near + 0.1 * blow;
+      // Chin up: the face comes to the glass, not the top of the skull.
+      j.neck[0] -= 0.2 * close;
+      j.head[0] -= 0.34 * close;
       pose.face.jawOpen = mix(
         pose.face.jawOpen,
         0.32 +
