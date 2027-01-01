@@ -18,6 +18,13 @@ const GRASP = [
   [0.74, 0.67, 0.07],
   [0.97, 0.08, -0.12],
 ];
+// Thumb against index finger, on something small (see `pinch` in held.js).
+const PINCH = [
+  [0.2, 0.9, 0.4],
+  [0.75, 0.6, 0.2],
+  [0.81, -0.3, -0.5],
+];
+const PINCHING = [0.48, 0.76, 0.87];
 // At ease: beside the index finger, a little in front of the palm.
 const EASY = [
   [0.55, 0.6, 0.58],
@@ -98,6 +105,7 @@ export function createArms(root) {
           rest: bone.quaternion.clone(),
           axis: inRest(hinge, bone),
           spread: i === 1 ? spread : 0,
+          tip: PINCHING[i - 1],
           slant: i === 1 && finger !== "thumb" ? slant : 0,
           out: inRest(out, bone),
         });
@@ -129,6 +137,7 @@ export function createArms(root) {
             swing: towards(GRASP),
             wide: towards(WIDE),
             easy: towards(EASY),
+            pinched: towards(PINCH),
           };
         })
       : [];
@@ -150,6 +159,7 @@ export function createArms(root) {
         point = 0,
         grasp,
         wide,
+        pinch = 0,
       },
     ) {
       if (weight <= 0) return;
@@ -209,7 +219,7 @@ export function createArms(root) {
           .multiply(turned(lower)),
       );
       setWorld(hand, orientation);
-      if (curl !== undefined) this.curl(side, curl, point, wide, grasp);
+      if (curl !== undefined) this.curl(side, curl, point, wide, grasp, pinch);
       if (grasp) this.grasp(side, grasp, wide);
     },
     /**
@@ -254,7 +264,7 @@ export function createArms(root) {
       }
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
-    curl(side, amount, point = 0, wide = false, grasp = 0) {
+    curl(side, amount, point = 0, wide = false, grasp = 0, pinch = 0) {
       const held = wide ? 0 : grasp;
       for (const p of arms[side].phalanges) {
         let value = amount;
@@ -263,6 +273,7 @@ export function createArms(root) {
         if (wide) value *= LOOSER[p.finger] ?? 1;
         let angle = value * p.amount;
         if (p.grip) angle += (Math.min(amount, 1) * p.grip - angle) * held;
+        if (p.finger === "index") angle += (p.tip - angle) * pinch;
         // A closing hand also brings its fingers together.
         const together = p.spread * clamp(0.85 * amount, 0, 1) + p.slant * held;
         p.bone.quaternion
@@ -271,17 +282,18 @@ export function createArms(root) {
           .multiply(new Quaternion().setFromAxisAngle(p.axis, angle));
       }
       if (!wide) this.ease(side, clamp(1.6 * amount, 0, 0.85));
+      if (pinch) this.ease(side, pinch, "pinched");
     },
     /** The thumb of a hand that closes on nothing: it follows the fingers. */
-    ease(side, amount) {
+    ease(side, amount, how = "easy") {
       const { hand, thumb } = arms[side];
       root.updateMatrixWorld(true);
       const inHand = turned(hand);
-      for (const { bone, rest, easy } of thumb)
+      for (const { bone, rest, [how]: shape } of thumb)
         setWorld(
           bone,
           turned(bone).slerp(
-            inHand.clone().multiply(easy).multiply(rest),
+            inHand.clone().multiply(shape).multiply(rest),
             amount,
           ),
         );

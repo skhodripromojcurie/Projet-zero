@@ -22,6 +22,7 @@ import {
   rattleAt,
 } from "./props.js";
 import { onLeaf } from "./set.js";
+import { pinch } from "../pov/held.js";
 export { CAPTIONS, CUES, DURATION, SHOTS } from "./cues.js";
 
 // Épisode 2, through Adam's eyes: one take, picked up on the very last image
@@ -350,7 +351,7 @@ export function sampleEpisode(time) {
   const door = doorAt(t);
   const chain = chainAt(Math.min(t, CUES.free + 0.15));
   // Thumb and finger close on the end of the chain, then let it go.
-  const pinch =
+  const closing =
     smooth(CUES.unhook - 0.4, CUES.unhook - 0.12, t) *
     (1 - smooth(CUES.free + 0.12, CUES.free + 0.28, t));
   const push = onLeaf(door, [0.55, 1.22, -0.03]);
@@ -396,15 +397,18 @@ export function sampleEpisode(time) {
         weight:
           smoother(CUES.slack + 0.7, CUES.unhook - 0.35, t) *
           (1 - smoother(CUES.free + 0.25, CUES.free + 0.7, t)),
-        target: [
-          chain[0] + 0.058 + 0.4 * tremble(2),
-          chain[1] - 0.012 + 0.4 * tremble(3),
-          chain[2] - 0.145,
-        ],
-        fingers: [-0.32, 0.28, 0.9],
-        palm: [-0.75, -0.55, 0],
-        curl: 0.45 + 0.35 * pinch,
-        grasp: 0.5 * pinch,
+        ...pinch(
+          "L",
+          [
+            chain[0] + 0.4 * tremble(2),
+            chain[1] + 0.4 * tremble(3),
+            chain[2] - 0.006,
+          ],
+          [-0.32, 0.28, 0.9],
+          [-0.75, -0.55, 0],
+        ),
+        curl: 0.5,
+        pinch: 0.55 + 0.45 * closing,
         elbow: [0.6, -0.8, -0.1],
       },
       {

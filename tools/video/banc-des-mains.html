@@ -8,7 +8,7 @@
   import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   import { createIronBar } from "/src/environments/iron-bar.js";
   import { createArms } from "/src/pov/arms.js";
-  import { fist } from "/src/pov/held.js";
+  import { fist, pinch } from "/src/pov/held.js";
   import { publicAssetUrl } from "/src/assets/paths.js";
 
   const W = 360;
@@ -39,6 +39,11 @@
   const held = new THREE.Group();
   createIronBar(held);
   scene.add(held);
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.004),
+    new THREE.MeshBasicMaterial({ color: "#ff3020" }),
+  );
+  scene.add(dot);
   const V = (...a) => new THREE.Vector3(...a);
   const AT = { R: [-0.25, 1.25, 0.42], L: [0.25, 1.25, 0.42] };
   const poses = [
@@ -46,6 +51,8 @@
     ["R", 1.15, 1],
     ["L", 1.15, 1],
     ["R", 0.35, 0],
+    ["R", 0.6, 0, 1],
+    ["L", 0.6, 0, 1],
   ];
   const views = [
     [0, 0.05, 1],
@@ -56,10 +63,12 @@
   ];
   renderer.setSize(W * views.length, W * poses.length);
   const camera = new THREE.PerspectiveCamera(24, 1, 0.45, 0.9);
-  poses.forEach(([side, curl, grasp], row) => {
+  poses.forEach(([side, curl, grasp, small], row) => {
     const at = AT[side];
     const mirror = side === "L" ? -1 : 1;
-    const grip = fist(side, at, [0, 1, 0], [0.5 * mirror, 0, -0.85]);
+    const grip = small
+      ? pinch(side, at, [0.85 * mirror, 0, 0.5], [0.5 * mirror, 0, -0.85])
+      : fist(side, at, [0, 1, 0], [0.5 * mirror, 0, -0.85]);
     const own = (key) => V(...grip[key]);
     arms.reach(side, {
       weight: 1,
@@ -69,16 +78,20 @@
       elbow: V(-0.4 * mirror, -1, -0.2),
       curl,
       grasp,
+      pinch: small,
     });
+    dot.visible = Boolean(small);
+    dot.position.set(...at);
     held.visible = curl > 0.9;
     held.position.set(...at);
-    held.quaternion.setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(
-        own("across"),
-        V(0, 1, 0),
-        own("across").cross(V(0, 1, 0)),
-      ),
-    );
+    if (!small)
+      held.quaternion.setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(
+          own("across"),
+          V(0, 1, 0),
+          own("across").cross(V(0, 1, 0)),
+        ),
+      );
     views.forEach((view, column) => {
       const centre = V(...at);
       camera.position

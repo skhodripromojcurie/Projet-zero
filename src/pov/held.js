@@ -55,3 +55,16 @@ export function fist(side, at, along, palm, reach) {
     across: square,
   };
 }
+
+/** The same for something small at `at`, between his thumb and his index finger. */
+export function pinch(side, at, fingers, palm) {
+  const f = unit(fingers);
+  const p = unit(palm.map((v, i) => v - dot(palm, f) * f[i]));
+  const u = side === "R" ? cross(f, p) : cross(p, f);
+  return {
+    world: true,
+    target: at.map((v, i) => v - 0.106 * f[i] - 0.054 * p[i] - 0.033 * u[i]),
+    fingers: f,
+    palm: p,
+  };
+}

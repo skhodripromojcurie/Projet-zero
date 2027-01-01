@@ -14,7 +14,7 @@ import { SHOP } from "../environments/shop-plan.js";
 import { CORNER } from "../environments/staff-corner.js";
 import { BOTTLE, sliderAt } from "../environments/backpack.js";
 import { createGaze, wrap } from "../pov/gaze.js";
-import { fist, gazeFrame, lerp, unit } from "../pov/held.js";
+import { fist, gazeFrame, lerp, pinch, unit } from "../pov/held.js";
 import { rowHeight } from "../pov/sheet-plan.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES, DURATION } from "./cues.js";
@@ -521,11 +521,9 @@ export function sampleEpisode(time) {
           CUES.zipped + 0.4,
         ),
         // From his side: behind the slider there is the handle.
-        target: [slider[0] - 0.083, slider[1] + 0.083, slider[2] - 0.071],
-        fingers: [0.705, -0.7, -0.08],
-        palm: [0.126, -0.62, 0.771],
-        curl: 0.8,
-        grasp: 0.55,
+        ...pinch("L", slider, [0.705, -0.7, -0.08], [0.126, -0.62, 0.771]),
+        curl: 0.6,
+        pinch: 1,
         elbow: [-0.3, -0.8, -0.5],
       },
       {

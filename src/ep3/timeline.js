@@ -148,7 +148,8 @@ const INSIDE = {
     [35.2, -17.92],
     [36.6, -18.05],
     [CUES.reach, -18.62],
-    [CUES.take + 0.1, -18.8],
+    [CUES.take - 0.1, -18.84],
+    [CUES.take + 0.35, -18.84],
     [CUES.identify, -18.2],
     [47.4, -18.15],
     [49.6, -18.6],
@@ -188,7 +189,9 @@ const INSIDE = {
     [35.1, 1.24],
     [36.3, 1.58],
     [CUES.reach - 0.6, 1.56],
-    [CUES.take, 1.12],
+    // Low enough for his arm, and not up again before the bar.
+    [CUES.take - 0.1, 1.0],
+    [CUES.take + 0.35, 1.04],
     [CUES.identify, 1.6],
     [CUES.surge, 1.6],
     [CUES.surge + 0.4, 1.52],
@@ -466,7 +469,7 @@ export function barAt(t, camera) {
   if (t < CUES.take + 0.05) return barHome;
   const frame = chestFrame(t, camera);
   const hold = carried(t);
-  const k = smoother(CUES.take + 0.08, CUES.take + 1.2, t);
+  const k = smoother(CUES.take + 0.08, CUES.take + 0.95, t);
   const tremor =
     0.004 +
     0.006 * smooth(CUES.surge, CUES.surge + 0.4, t) +
@@ -945,7 +948,7 @@ export function sampleEpisode(time) {
     bar: {
       ...bar,
       across: gripped.across,
-      held: smoother(CUES.take - 0.02, CUES.take + 0.6, t),
+      held: smoother(CUES.take - 0.05, CUES.take + 0.3, t),
     },
     streetDoor: street,
     shopDoor: shop,
