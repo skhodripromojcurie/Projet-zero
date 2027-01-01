@@ -62,3 +62,12 @@ reste verrouillé : Adam porte vraiment sa barre.
 - Infectés : peau marbrée, regard désaccordé, visage asymétrique.
 - « De l'expérience… ? » devient « Un bonus pour une étagère… Sérieusement ? ».
 - Récompenses plus lisibles, niveau 2 à 75 s, noir à 78 s. Gains d'XP inchangés.
+
+## Passe visuelle
+
+- `src/characters/ravages.js` : infectés (yeux voilés, lèvres fendues, mâchoire de travers,
+  cheveux collés, accrocs) et mains d'Adam (phalanges, tendons, plis des manches).
+  Réservé à l'épisode 3 pour l'instant ; s'applique à tout modèle de la série.
+- `src/pov/throats.js` : huit sons d'infectés synthétisés (sifflement, grognement, mâchoire,
+  râle, inspiration, alerte, effort, dernier souffle) et une gorge par personnage.
+- Rien n'est téléchargé : ni texture, ni enregistrement externe.

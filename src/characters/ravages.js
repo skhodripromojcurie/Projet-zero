@@ -70,7 +70,9 @@ export function ravage(material, { eye, mouth }, { seed = 0, side = 1 } = {}) {
           float ash = smoothstep(0.45, 0.7, pzNoise(q * 15.0 + 21.0));
           float vein = smoothstep(0.05, 0.0, abs(pzNoise(q * 27.0 + 2.0 * pzNoise(q * 11.0)) - 0.5)) * smoothstep(0.3, 0.6, pzNoise(q * 5.0 + 3.0));
           float grey = dot(diffuseColor.rgb, vec3(0.33));
-          diffuseColor.rgb = mix(diffuseColor.rgb, grey * vec3(1.0, 1.0, 0.86), 0.45) * 0.62;
+          diffuseColor.rgb = mix(diffuseColor.rgb, grey * vec3(1.0, 1.0, 0.86), 0.45);
+          // Ashen on dark skin, dull on pale skin.
+          diffuseColor.rgb *= mix(1.7, 0.62, smoothstep(0.06, 0.32, grey));
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.46, 0.66), 0.75 * pool);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(1.05, 0.95, 0.6), 0.6 * bile);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.7, 0.68), 0.6 * ash);

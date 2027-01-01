@@ -900,7 +900,7 @@ export function sampleEpisode(time) {
     const flicker = t < a + 0.28 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
     system = smooth(a, a + 0.25, t) * (1 - smooth(b - 0.2, b, t)) * flicker;
     glow =
-      ({ level: 0.17, bonus: 0.48, optional: 0.45 }[name] ?? 0.8) *
+      ({ level: 0.12, bonus: 0.48, optional: 0.45 }[name] ?? 0.8) *
       pulse(t, a + 0.1, 0.1, name === "level" ? 1.1 : 0.5);
     // It hangs in the air where it appeared: his eyes move, not the pane.
     const seen = Math.min(t, a + 0.75);
