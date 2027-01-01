@@ -76,10 +76,10 @@ test("épisode 4 : la fiche suit exactement le script", () => {
   assert.deepEqual([opened.level, opened.freePoints], [level, freePoints]);
   assert.deepEqual(
     STAT_IDS.map((id) => STATS[id].name),
-    ["Force", "Agilité", "Endurance", "Vitalité", "Intelligence", "Perception"],
+    ["Force", "Agilité", "Vitalité", "Intelligence", "Perception", "Volonté"],
   );
-  assert.deepEqual(values(sheetAt(MENU.open)), [5, 5, 5, 5, 7, 6]);
-  assert.deepEqual(values(opened), [6, 6, 6, 6, 8, 7]);
+  assert.deepEqual(values(sheetAt(MENU.open)), [5, 5, 5, 7, 6, 5]);
+  assert.deepEqual(values(opened), [6, 6, 6, 8, 7, 6]);
   const perception = (t) => [
     sheetAt(t).stats.perception,
     sheetAt(t).freePoints,
@@ -87,7 +87,7 @@ test("épisode 4 : la fiche suit exactement le script", () => {
   assert.deepEqual(perception(CUES.first + 0.01), [8, 2]);
   assert.deepEqual(perception(CUES.second + 0.01), [9, 1]);
   const done = sheetAt(CUES.confirm);
-  assert.deepEqual(values(done), [6, 7, 6, 6, 8, 9]);
+  assert.deepEqual(values(done), [6, 7, 6, 8, 9, 6]);
   assert.equal(done.freePoints, 0);
   assert.throws(() => spend(done, "strength"));
   assert.deepEqual([done.class, done.profession], [null, null]);

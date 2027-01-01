@@ -44,10 +44,14 @@ Une impulsion brève, puis une image un peu plus nette. L’essentiel passe par 
 mixage : les mêmes sources existent avant et après, mais elles sortent une à une
 du fond sonore. Ni radar, ni silhouette, ni son inventé pour l’occasion.
 
-## À trancher
+## Décisions
 
-- La bible donne Force, Agilité, Vitalité, Intelligence, Perception, **Volonté**.
-  Le script de l’épisode remplace Volonté par **Endurance** : il a été suivi.
+- Les six caractéristiques sont celles de la bible : Force, Agilité, Vitalité,
+  Intelligence, Perception, Volonté (et non l’Endurance proposée dans le script).
+  Volonté : 5 au niveau 1, 6 au niveau 2. Son effet affiché est à valider.
+
+## À savoir
+
 - Les épisodes 1 à 3 sont à 24 images par seconde, celui-ci à 30.
 
 ## Limites connues

@@ -11,10 +11,6 @@ export const STATS = {
     name: "Agilité",
     effect: ["Améliore la mobilité,", "la coordination et l’équilibre."],
   },
-  endurance: {
-    name: "Endurance",
-    effect: ["Améliore la résistance", "à l’effort et à la fatigue."],
-  },
   vitality: {
     name: "Vitalité",
     effect: ["Améliore la résistance physique", "et la récupération."],
@@ -26,6 +22,10 @@ export const STATS = {
   perception: {
     name: "Perception",
     effect: ["Améliore l’acuité des sens", "et l’attention aux détails."],
+  },
+  will: {
+    name: "Volonté",
+    effect: ["Améliore la résistance mentale", "et le sang-froid."],
   },
 };
 export const STAT_IDS = Object.keys(STATS);
@@ -39,10 +39,10 @@ export const ADAM = {
   stats: {
     strength: 5,
     agility: 5,
-    endurance: 5,
     vitality: 5,
     intelligence: 7,
     perception: 6,
+    will: 5,
   },
   freePoints: 0,
   skills: [{ name: "Identification", rarity: "commun" }],
