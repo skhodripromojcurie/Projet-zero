@@ -636,7 +636,8 @@ export function sampleEpisode(time) {
       ),
     path,
     free: 1,
-    near: 0.26,
+    // At the shelf his own forearm is closer to his eyes than usual.
+    near: t > CUES.pull - 0.5 && t < CUES.strike - 0.2 ? 0.09 : 0.26,
   };
   if (t < 0.001) {
     camera.yaw = START.yaw;

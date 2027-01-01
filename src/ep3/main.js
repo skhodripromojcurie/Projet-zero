@@ -22,6 +22,8 @@ playEpisode({
   renderSoundtrack,
   duration: DURATION,
   gazeAt,
+  // A third less blur when his head turns fast: the street stays readable.
+  crisp: 0.65,
   fast: [
     [0.2, 7.5],
     [16, 18.2],

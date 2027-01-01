@@ -651,6 +651,8 @@ export function createShop(scene) {
   const gondola = group(root, "Rayon de confiseries", [-16.05, 0, -2.75]);
   box(gondola, "Socle", [1.25, 0.12, 0.5], [0, 0.06, 0], dark);
   box(gondola, "Dos", [1.25, 1.25, 0.03], [0, 0.68, 0], metal);
+  // Dull paint: facing the window, bare metal would blind whoever looks out.
+  const shelf = material("#39424a", 1, { envMapIntensity: 0.3 });
   const goods = [];
   for (const y of [0.14, 0.52, 0.9])
     for (const s of [-1, 1]) {
@@ -659,7 +661,7 @@ export function createShop(scene) {
         "Tablette",
         [1.25, 0.02, 0.23],
         [0, y - 0.01, s * 0.125],
-        metal,
+        shelf,
       );
       for (let i = 0; i < 13; i++)
         for (let k = 0; k < 2; k++) {
@@ -957,7 +959,7 @@ export function createShop(scene) {
     );
 
   /* Shelving in the storeroom: two that hold, one that does not. */
-  const grey = material("#6f7678", 0.45, { metalness: 0.6 });
+  const grey = material("#666d6f", 0.72, { metalness: 0.4 });
   const holds = (name, at, turn, length, seed) => {
     const plan = { length, depth: 0.42, height: 2.0, tiers: RACK.tiers };
     const unit = shelving(store, name, plan, grey);

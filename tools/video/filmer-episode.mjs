@@ -39,7 +39,7 @@ async function open(browser) {
   await page.waitForSelector("body[data-ready=true]", { timeout: 180000 });
   await page.evaluate(
     async ([w, h]) => {
-      const { shot, drawCaptions, gazeAt, fast } = window.episode;
+      const { shot, drawCaptions, gazeAt, fast, crisp } = window.episode;
       const scene = document.getElementById("scene");
       Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
       await new Promise((done) => setTimeout(done, 300));
@@ -53,10 +53,16 @@ async function open(browser) {
         height: h,
       });
       const ctx = sum.getContext("2d");
-      window.film = async (t, exposure) => {
+      const turn = (t, span) => {
         const a = gazeAt(t);
-        const b = gazeAt(t + exposure);
-        const speed = Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
+        const b = gazeAt(t + span);
+        return Math.hypot(a.yaw - b.yaw, a.pitch - b.pitch);
+      };
+      window.film = async (t, shutter) => {
+        // `crisp`: a shorter exposure, gradually, when he looks round quickly.
+        const quick = Math.min(1, Math.max(0, turn(t, shutter) / 0.03 - 0.5));
+        const exposure = shutter * (1 - (1 - crisp) * quick);
+        const speed = turn(t, exposure);
         // Hands move faster than his gaze here: never fewer than nine.
         const least = fast.some(([a, b]) => t > a && t < b) ? 9 : 4;
         const n = Math.min(12, Math.max(least, Math.round(speed / 0.005)));

@@ -17,6 +17,7 @@ export async function playEpisode({
   duration,
   gazeAt,
   fast,
+  crisp = 1,
 }) {
   const scene = $("scene");
   const captions = $("captions");
@@ -107,6 +108,7 @@ export async function playEpisode({
       DURATION: duration,
       gazeAt,
       fast,
+      crisp,
     };
   } catch (error) {
     console.error(error);
