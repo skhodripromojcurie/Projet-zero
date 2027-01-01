@@ -195,7 +195,7 @@ export function createSheet(scene) {
       mesh.rotation.set(facing.pitch, Math.PI + facing.yaw, 0, "YXZ");
       mesh.scale.set(1, 0.04 + 0.96 * opacity, 1);
       material.opacity = opacity;
-      material.color.setScalar(1 + 0.55 * glow);
+      material.color.setScalar(0.74 + 0.45 * glow);
       light.intensity = opacity * (0.05 + 0.12 * glow);
     },
   };

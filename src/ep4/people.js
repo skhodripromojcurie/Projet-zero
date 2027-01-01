@@ -98,10 +98,10 @@ const woman = visitor({
   hang: 0.5,
   near: 1,
   face: CUES.face,
-  // Seen from inside: her right hand comes first.
+  // Seen from inside: the hand on his right comes first.
   hands: {
-    R: { at: CUES.palm, y: 1.5, z: -2.58 },
-    L: { at: CUES.shock - 0.02, y: 1.36, z: -3.13 },
+    L: { at: CUES.palm, y: 1.5, z: -2.58 },
+    R: { at: CUES.shock - 0.02, y: 1.36, z: -3.13 },
   },
   blows: [
     [CUES.shock, 0.6],
@@ -128,8 +128,8 @@ const man = visitor({
   near: 0.6,
   face: CUES.face + 0.5,
   hands: {
-    R: { at: CUES.other, y: 1.6, z: -3.34 },
-    L: { at: CUES.last - 0.1, y: 1.3, z: -3.86 },
+    L: { at: CUES.other, y: 1.6, z: -3.34 },
+    R: { at: CUES.last - 0.1, y: 1.3, z: -3.86 },
   },
   blows: [[CUES.last, 1]],
 });

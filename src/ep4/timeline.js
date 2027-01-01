@@ -119,7 +119,7 @@ export const pathAt = (t) => [
 /* ---- What he looks at ---------------------------------------------------- */
 const up = ([x, y, z]) => [x, y + FLOOR, z];
 /** The sheet hangs in the air where it opened: this way, at this distance. */
-export const PANE = { yaw: -0.74, pitch: 0.02, reach: 0.62, up: 0.052 };
+export const PANE = { yaw: -0.74, pitch: 0.02, reach: 0.68, up: 0.086 };
 const paneAt = (t) =>
   gazeFrame(PANE, pathAt(t)).point([0, PANE.up, PANE.reach]);
 /** His eyes go towards a line without losing the rest of the pane. */
@@ -466,7 +466,7 @@ export function sampleEpisode(time) {
         curl:
           0.24 +
           0.07 * nerves * noise(t * 7, 35) +
-          0.85 * smoother(3.75, 4.35, t) * (1 - smoother(4.8, 5.3, t)),
+          1.25 * smoother(3.75, 4.35, t) * (1 - smoother(4.8, 5.3, t)),
         elbow: [-0.7, -0.7, 0],
       },
       // The same hand, seen better: its back, its palm, his sleeve.
