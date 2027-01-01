@@ -16,14 +16,14 @@ playEpisode({
   createShot: createFirstBloodShot,
   textAt: (time) => ({
     caption: captionAt(time),
-    title: ["PREMIER SANG", "PROJET ZÉRO · ÉPISODE 3"],
+    title: ["PREMIER SANG", "PROJET ZÉRO · ÉPISODE 3", 0.17],
     card: { text: "ÉPISODE 4", start: CUES.end + 1, end: DURATION },
   }),
   renderSoundtrack,
   duration: DURATION,
   gazeAt,
-  // A third less blur when his head turns fast: the street stays readable.
-  crisp: 0.65,
+  // Half the blur when his head turns fast: the street stays readable.
+  crisp: 0.5,
   fast: [
     [0.2, 7.5],
     [16, 18.2],

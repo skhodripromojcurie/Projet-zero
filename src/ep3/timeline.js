@@ -264,8 +264,8 @@ const LOOKS = [
   // His door. Somebody is standing there.
   [0.42, 0.6, [0.98, 1.36, 7.75]],
   // No way in: down, then.
-  [1.58, 0.6, [4.9, -0.6, 8.0]],
-  [2.12, 0.5, ahead(2.0, 0.95)],
+  [1.85, 0.55, [7.5, -1.6, 8.3]],
+  [2.35, 0.65, ahead(1.6, 0.9)],
   [3.0, 0.5, ahead(1.3, 0.75)],
   [4.5, 0.6, ahead(1.4, 0.5)],
   [5.5, 0.5, ahead(1.5, 0.95)],
@@ -284,21 +284,21 @@ const LOOKS = [
   [10.3, 0.6, [-7, FLOOR + 1.6, 8.2]],
   [11.8, 0.8, [-10.5, -4.9, 5.4]],
   [13.05, 0.9, [-9.2, -5.1, -1.2]],
-  [CUES.scream, 0.55, (t) => head(runnerAt(t), 1.3, [-9, -4.7, -18])],
-  [15.35, 0.6, [-6.6, -4.7, 1.0]],
+  [CUES.scream, 0.7, (t) => head(runnerAt(t), 1.3, [-9, -4.7, -18])],
+  [15.3, 0.75, [-6.6, -4.7, 1.0]],
   [CUES.back, 0.7, (t) => head(packAt(t)[1], 1.4, [-3.4, -4.6, 8.4])],
   // Back round by the same shoulder, not in a full circle.
-  [17.05, 0.55, [-5.7, -4.6, -4]],
-  [17.45, 0.7, [-14.9, FLOOR + 1.9, -2.2]],
-  [18.35, 0.45, (t) => head(stoopedAt(t), 1.0, [-10.7, -5.3, 5.4])],
-  [19.2, 0.65, [-14.95, FLOOR + 1.35, -1.3]],
+  [17.0, 0.7, [-5.7, -4.6, -4]],
+  [17.5, 0.85, [-14.9, FLOOR + 1.9, -2.2]],
+  [18.35, 0.6, (t) => head(stoopedAt(t), 1.0, [-10.7, -5.3, 5.4])],
+  [19.15, 0.8, [-14.95, FLOOR + 1.35, -1.3]],
   [CUES.shop - 0.45, 0.5, [-15.0, FLOOR + 1.15, -1.45]],
   [CUES.bell - 0.06, 0.4, [-15.3, FLOOR + 1.96, -1.25]],
   [23.0, 0.55, [-18.2, FLOOR + 1.3, -2.0]],
   [CUES.close - 0.5, 0.75, [-15.0, FLOOR + 1.25, -1.35]],
   [CUES.bolt - 0.25, 0.4, [-15.0, FLOOR + 1.38, -1.45]],
-  [26.25, 0.4, [-11.5, FLOOR + 1.35, 0.4]],
-  [26.6, 0.95, [-17.6, FLOOR + 1.0, -3.9]],
+  [26.2, 0.5, [-11.5, FLOOR + 1.35, -0.4]],
+  [26.75, 1.0, [-17.6, FLOOR + 1.0, -3.9]],
   [CUES.hide + 0.1, 0.8, [-14.9, FLOOR + 1.36, -2.7]],
   [CUES.pass + 0.3, 0.9, [-14.9, FLOOR + 1.4, -3.4]],
   [CUES.pause - 0.35, 0.6, [-14.9, FLOOR + 1.4, -3.42]],
@@ -307,7 +307,9 @@ const LOOKS = [
   [35.7, 0.7, [-16.6, FLOOR + 1.3, -0.6]],
   [36.3, 0.4, [-14.9, FLOOR + 1.4, -3.3]],
   [36.95, 0.8, [-19.5, FLOOR + 1.15, -3.5]],
-  [38.0, 0.6, [-19.12, FLOOR + 0.6, -2.02]],
+  // The shelves from top to bottom, until something is not a box.
+  [37.55, 0.6, [-19.3, FLOOR + 1.0, -2.5]],
+  [38.15, 0.65, [-19.12, FLOOR + 0.6, -2.02]],
   [CUES.take + 0.62, 0.7, [-18.95, FLOOR + 1.32, -2.05]],
   [CUES.item + 0.4, 0.5, [-19.0, FLOOR + 1.42, -2.0]],
   [44.1, 0.8, [-18.98, FLOOR + 1.36, -2.08]],
@@ -321,8 +323,8 @@ const LOOKS = [
   [CUES.shove + 0.35, 0.4, workerHead],
   // What he bumped into, what it carries, the other one: then he sees it.
   [CUES.shoulder + 0.12, 0.35, upright(1.3)],
-  [CUES.shoulder + 0.5, 0.45, (t) => onRack(leanAt(t), [0.5, 1.9, -0.1])],
-  [59.35, 0.4, workerHead],
+  [CUES.shoulder + 0.6, 0.5, (t) => onRack(leanAt(t), [0.25, 1.62, -0.05])],
+  [59.45, 0.4, workerHead],
   [60.0, 0.35, upright(1.35)],
   [CUES.pull + 0.6, 0.45, (t) => onRack(leanAt(t), [0.1, 1.7, 0])],
   [CUES.strike - 0.05, 0.4, [-21.7, FLOOR + 0.55, -1.0]],
@@ -582,7 +584,7 @@ export function sampleEpisode(time) {
       0.008 * shake * noise(t * 1.3, 212) * still +
       (0.004 + 0.008 * panic) * breath * still +
       0.055 * jolt -
-      0.022 * landed +
+      0.03 * landed +
       (0.006 + 0.004 * running) * body.gait * Math.cos(body.phase * 2),
     roll:
       START.roll * (1 - still) +
@@ -594,7 +596,7 @@ export function sampleEpisode(time) {
     lift:
       START.lift * (1 - still) +
       0.006 * breath * still -
-      0.032 * landed +
+      0.044 * landed +
       (0.016 + 0.012 * running) * body.gait * Math.abs(Math.sin(body.phase)),
     fov:
       5 * jolt +
@@ -898,7 +900,7 @@ export function sampleEpisode(time) {
     const flicker = t < a + 0.28 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
     system = smooth(a, a + 0.25, t) * (1 - smooth(b - 0.2, b, t)) * flicker;
     glow =
-      ({ level: 0.24, bonus: 0.48, optional: 0.45 }[name] ?? 0.8) *
+      ({ level: 0.17, bonus: 0.48, optional: 0.45 }[name] ?? 0.8) *
       pulse(t, a + 0.1, 0.1, name === "level" ? 1.1 : 0.5);
     // It hangs in the air where it appeared: his eyes move, not the pane.
     const seen = Math.min(t, a + 0.75);

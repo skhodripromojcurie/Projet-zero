@@ -1,5 +1,6 @@
 import { noise } from "../animations/curves.js";
 import { createFoley, footfalls } from "../pov/foley.js";
+import { createThroats } from "../pov/throats.js";
 import { createMixer } from "../pov/mixer.js";
 import { knocks, landings } from "./props.js";
 import { firstAt, packAt, runnerAt, workerAt } from "./people.js";
@@ -49,7 +50,8 @@ export async function renderSoundtrack(rate = 44100) {
   const { room, street, stairs, space, thought } = mixer;
   const { envelope, filter, air, tone, chain, send, play, placed } = mixer;
   const { creak, click, thump, appear, breathe } = mixer;
-  const { clang, step, groan, shout, carton } = createFoley(mixer);
+  const { clang, step, groan, carton } = createFoley(mixer);
+  const { voice } = createThroats(mixer);
   const { end } = CUES;
 
   /** Something in the world, heard from where he is and where he looks. */
@@ -342,14 +344,19 @@ export async function renderSoundtrack(rate = 44100) {
   /* ---- C01: the stairs ----------------------------------------------------- */
   const first = follow("first", firstAt);
   const pack = [0, 1, 2, 3].map((i) => follow(`pack${i}`, (t) => packAt(t)[i]));
-  shout(0.05, 1.0, 165, 0.7, pack[0], stairs);
-  shout(CUES.grab - 0.35, 0.9, 112, 0.8, first, stairs);
-  groan(0, 2.2, 0.8, 1.0, first, stairs);
+  // Each of them has a throat of its own, and keeps it all along.
+  const people = ["striped", "woman", "bald", "thin"];
+  const inStairs = people.map((name, i) => voice(name, pack[i], stairs));
+  const crawler = voice("first", first, stairs);
+  inStairs[0].effort(0.05, 0.55, 1.0);
+  crawler.rattle(0, 1.5, 0.9);
+  crawler.effort(CUES.grab - 0.3, 0.8, 0.9);
   // Both hands on the first one; behind, she finds the frame of his door.
   play("draps", 0.1, { level: 1.0, length: 0.5, rate: 1.1 }, master, stairs);
   thump(0.3, 120, 50, 0.25, 0.7, [pack[0], stairs]);
   play("coup-1", CUES.blocked, { level: 0.5, rate: 0.9 }, pack[1], stairs);
-  shout(CUES.seen, 0.9, 205, 0.9, pack[1], stairs);
+  inStairs[1].gasp(CUES.seen - 0.3, 0.3, 0.7);
+  inStairs[1].alarm(CUES.seen, 0.95, 1.0);
   play("draps", CUES.grab, { level: 0.9, length: 0.35, rate: 1.4 }, master);
   clang(2.6, 0.22, 240, 1.6, at([3.6, 0, 8.6]), stairs);
   // The trolley, kicked aside on the half-landing.
@@ -366,7 +373,7 @@ export async function renderSoundtrack(rate = 44100) {
   thump(CUES.miss + 0.2, 110, 40, 0.4, 1.1, [master, stairs]);
   play("coup-1", CUES.miss + 0.22, { level: 0.55, rate: 1.1 }, master, stairs);
   play("draps", CUES.miss + 0.25, { level: 0.8, length: 0.5 }, master, stairs);
-  shout(8.0, 1.2, 135, 0.4, at([4.6, 0, 8.4]), stairs);
+  voice("striped", at([4.6, 0, 8.4]), stairs).growl(8.0, 1.2, 0.4);
   play(
     "cri",
     3.6,
@@ -396,10 +403,12 @@ export async function renderSoundtrack(rate = 44100) {
         );
     }
     const pitch = [1.1, 0.82, 0.7, 0.95][i];
-    groan(0.3 * i, 3.6, 0.55, pitch * 1.1, place, stairs);
+    groan(0.3 * i, 3.6, 0.28, pitch * 1.1, place, stairs);
+    inStairs[i].idle(0.9 + 0.45 * i, 3.8, 0.55);
     // Two flights behind him already: less of them, more of his own shoes.
-    groan(3.5, 9.5, 0.26, pitch * 1.05, place, stairs);
-    groan(10, 21 + i, 0.4, pitch, place, stairs);
+    inStairs[i].idle(3.9 + 0.4 * i, 9.5, 0.26);
+    groan(10, 21 + i, 0.18, pitch, place, street);
+    voice(people[i], place, street).idle(15.6 + 0.3 * i, 21 + i, 0.5);
   }
 
   /* ---- C02: outside --------------------------------------------------------- */
@@ -419,13 +428,16 @@ export async function renderSoundtrack(rate = 44100) {
   const runner = follow("runner", runnerAt);
   for (const t of footfalls(runnerAt, 13.1, 16.4))
     step(t, 0.3, 1100, runner, street);
-  shout(CUES.back + 0.35, 1.1, 128, 0.7, pack[1], street);
+  voice("woman", pack[1], street).alarm(CUES.back + 0.35, 1.0, 0.75);
   thump(CUES.back + 0.3, 92, 40, 0.4, 0.7, [gate, street]);
   play("coup-2", CUES.back + 0.3, { level: 0.9 }, gate, street);
   // The one bent behind the car: wet, busy, then it stops.
   const stooped = at([-10.7, 0, 5.4]);
-  groan(12.6, 18.6, 0.5, 0.62, stooped, street);
-  shout(18.7, 0.9, 98, 0.6, stooped, street);
+  const eater = voice("thin", stooped, street);
+  eater.rattle(12.8, 2.0, 0.7);
+  eater.rattle(16.6, 1.8, 0.8);
+  eater.gasp(18.6, 0.5, 0.5);
+  eater.growl(19.05, 0.9, 0.5);
   for (let t = 17.2; t < 19.6; t += 0.24)
     if (random() > 0.35)
       play("draps", t, { level: 0.16, length: 0.12, rate: 1.7 }, master);
@@ -473,11 +485,16 @@ export async function renderSoundtrack(rate = 44100) {
       room,
     ),
   );
-  groan(28.2, 30.8, 0.45, 0.95, glass[0]);
-  groan(CUES.pause - 1.2, CUES.pause + 1.1, 0.55, 0.72, glass[1]);
-  shout(CUES.leave - 0.1, 0.8, 90, 0.4, glass[1]);
-  groan(CUES.leave + 0.6, 36, 0.4, 0.75, glass[1]);
-  groan(30.4, 32.4, 0.28, 0.66, glass[2]);
+  const beyond = people.map((name, i) => glass[i] && voice(name, glass[i]));
+  beyond[0].idle(28.2, 30.8, 0.85);
+  beyond[1].growl(CUES.pause - 1.1, 1.0, 0.8);
+  // She stops, and smells: only her breath, and her teeth.
+  beyond[1].whistle(CUES.pause + 0.1, 0.9, 1.3);
+  beyond[1].jaws(CUES.pause + 1.05, 4, 0.9);
+  beyond[1].gasp(CUES.leave - 0.45, 0.45, 0.8);
+  beyond[1].growl(CUES.leave + 0.15, 1.0, 0.7);
+  beyond[1].idle(CUES.leave + 1.4, 36, 0.55);
+  beyond[2].idle(30.4, 32.4, 0.4);
   // A finger along the window.
   creak(CUES.pause + 0.55, 0.7, 92, 120, 0.05, [glass[1]]);
 
@@ -552,9 +569,12 @@ export async function renderSoundtrack(rate = 44100) {
     worker,
     room,
   );
-  shout(CUES.surge, 1.3, 138, 1.0, worker, room);
+  const clerk = voice("clerk", worker, room);
+  clerk.gasp(CUES.surge - 0.28, 0.3, 0.9);
+  clerk.alarm(CUES.surge, 1.0, 1.15);
   thump(CUES.surge, 70, 28, 0.8, 1.2, [master, space]);
-  groan(CUES.surge + 1, CUES.shove, 0.9, 1.15, worker, room);
+  clerk.growl(CUES.surge + 1.02, CUES.shove - CUES.surge - 1.05, 1.05);
+  clerk.jaws(CUES.shove - 0.34, 3, 1.1);
   for (const t of footfalls(workerAt, CUES.surge, CUES.strike)) {
     step(t, 0.3, 650, worker, room);
     play(
@@ -571,9 +591,14 @@ export async function renderSoundtrack(rate = 44100) {
   clang(CUES.shove, 0.5, 470, 0.5, worker, room);
   clang(CUES.shove + 0.02, 0.22, 1130, 0.7, master, room);
   play("draps", CUES.shove + 0.2, { level: 0.9, length: 0.5 }, worker, room);
-  shout(CUES.shove + 0.03, 0.7, 88, 0.8, worker, room);
-  groan(CUES.shove + 0.7, CUES.pull, 0.85, 0.9, worker, room);
-  shout(59.4, 0.9, 124, 0.7, worker, room);
+  clerk.effort(CUES.shove + 0.03, 0.55, 1.1);
+  clerk.last(CUES.shove + 0.6, 0.7, 0.7);
+  clerk.rattle(57.4, 1.0, 0.9);
+  clerk.whistle(58.45, 0.6, 0.7);
+  clerk.growl(59.1, 0.95, 0.9);
+  clerk.jaws(60.1, 4, 0.9);
+  clerk.effort(60.5, 0.7, 0.8);
+  clerk.gasp(61.3, 0.45, 0.8);
   // His shoulder against the shelf, and what it was holding.
   const rack = at([-21.6, 0, -1.9]);
   play("coup-2", CUES.shoulder, { level: 0.9 }, rack, room);
@@ -607,7 +632,7 @@ export async function renderSoundtrack(rate = 44100) {
     carton(t, 1.5, worker, room);
     thump(t, 120, 50, 0.25, 0.8, [worker, master]);
   }
-  shout(CUES.strike, 0.5, 150, 0.9, worker, room);
+  clerk.effort(CUES.strike, 0.45, 1.1);
   thump(CUES.strike, 120, 44, 0.35, 1.2, [rack, master]);
   for (const [after, level, pitch, length] of [
     [0, 2.0, 190, 1.9],
@@ -643,7 +668,9 @@ export async function renderSoundtrack(rate = 44100) {
   }
   // His hand on the concrete, and the last of his breath.
   const dying = at([-20.9, 0, -0.9]);
-  groan(CUES.crash + 0.7, CUES.still, 0.6, 0.6, dying, room);
+  const spent = voice("clerk", dying, room);
+  spent.rattle(CUES.crash + 0.8, 1.1, 0.7);
+  spent.last(CUES.still - 1.15, 1.25, 0.8);
   for (let t = CUES.crash + 1; t < CUES.still - 0.2; t += 0.38 + 0.2 * random())
     send(
       chain(

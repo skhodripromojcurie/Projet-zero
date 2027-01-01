@@ -45,7 +45,10 @@ function hairColour({ map, color }) {
 }
 
 /** `hair`: skinned mesh of cards. Same seed, same head of hair. */
-export function addStrands(hair, { count = 5000, seed = 7, length = 1 } = {}) {
+export function addStrands(
+  hair,
+  { count = 5000, seed = 7, length = 1, matted = false } = {},
+) {
   const { position, skinIndex, skinWeight } = hair.geometry.attributes;
   const index = hair.geometry.index;
   if (!position || !skinIndex || !index) return null;
@@ -120,8 +123,17 @@ export function addStrands(hair, { count = 5000, seed = 7, length = 1 } = {}) {
       0.35 * Math.sin(9 * out3.x + 5 * out3.z) + 0.7 * (random() - 0.5),
     );
     along.normalize();
-    const size = (0.016 + 0.022 * random()) * length;
-    const lift = 0.0015 + 0.0045 * random() ** 2;
+    let size = (0.016 + 0.022 * random()) * length;
+    let lift = 0.0015 + 0.0045 * random() ** 2;
+    if (matted) {
+      // Stuck together by sweat and worse: whole locks go the same wrong way.
+      const [a, b, c] = root.toArray().map((v) => Math.floor(v * 58));
+      const hash = (k) =>
+        Math.abs(Math.sin(a * 12.9 + b * 78.2 + c * 37.7 + k) * 43758.5) % 1;
+      along.addScaledVector(across, 1.9 * (hash(1) - 0.5)).normalize();
+      size *= 0.8 + 1.1 * hash(2);
+      lift += 0.009 * hash(3) ** 2;
+    }
     const fall = random() < 0.12 ? 0.004 : -0.002;
     const width = 0.0005 + 0.0004 * random();
     const shade = 0.55 + 0.95 * random() ** 1.6;

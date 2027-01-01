@@ -100,13 +100,19 @@ export function createFirstBloodShot(canvas, config, cast) {
     others: [
       createPlayer(scene, c, { strands, pale: 1.3 }),
       // Seen close this time: cloth has to look like cloth.
-      createPlayer(scene, d, { strands, tint: "#6a7480", soiled: true }),
+      createPlayer(scene, d, {
+        strands,
+        tint: "#4a3138",
+        soiled: false,
+        pale: 3.4,
+        torn: false,
+      }),
       createPlayer(scene, b, { strands, pale: 4.1 }),
       createPlayer(scene, c2, { strands, tint: "#6f7f8c", pale: 5.7 }),
     ],
     worker: createPlayer(scene, worker, { strands, soiled: true, pale: 2.6 }),
   };
-  const viewer = createViewer(scene, camera, adam);
+  const viewer = createViewer(scene, camera, adam, { carved: true });
   const { panel, eyes } = viewer;
   const reflection = createReflection(scene, camera);
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
@@ -216,7 +222,12 @@ export function createFirstBloodShot(canvas, config, cast) {
       scene.background.copy(night).lerp(morning, out);
       scene.fog.color.copy(haze[0]).lerp(haze[1], out);
       scene.fog.density = mix(0.03, 0.022, out);
-      renderer.toneMappingExposure = config.exposure * 1.45 * s.adapt;
+      renderer.toneMappingExposure =
+        config.exposure *
+        1.45 *
+        s.adapt *
+        // His eyes are already used to the dark of the landing.
+        (1 + 0.55 * (1 - smooth(1.9, 2.8, time)));
       scene.environmentIntensity =
         mix(0.032, 0.07, smooth(6.5, 11, time)) +
         0.2 * out * (1 - inside) +

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { createArms } from "./arms.js";
 import { createPanel } from "./panel.js";
+import { carveHands } from "../characters/ravages.js";
 import { detailHands } from "./skin.js";
 
 // His eyes: focus (golden-angle disc blur), then the eyelids.
@@ -38,9 +39,15 @@ const EyeShader = {
 const EYE_HEIGHT = 1.63;
 
 /** Adam seen from inside, whatever the set: body, hands, eyes and System. */
-export function createViewer(scene, camera, character) {
+export function createViewer(
+  scene,
+  camera,
+  character,
+  { carved = false } = {},
+) {
   scene.add(character.root);
   detailHands(character.root);
+  if (carved) carveHands(character.root);
   const arms = createArms(character.root);
   // Seen from inside: his own head is folded away, or it would hide the view.
   const skull = character.root.getObjectByName("head");

@@ -1,7 +1,8 @@
 import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
 import { addStrands } from "../characters/strands.js";
-import { darkHair, livid, matte, relief } from "../characters/surface.js";
+import { cloudEyes, faceOf, ravage, tatter } from "../characters/ravages.js";
+import { darkHair, matte, relief } from "../characters/surface.js";
 import { groundAt } from "../environments/stairs-plan.js";
 import { createLegs } from "./legs.js";
 
@@ -11,7 +12,15 @@ const vector = (v) => new Vector3(...v);
 export function createPlayer(
   scene,
   character,
-  { tint, shade, fill, soiled = false, pale = 0, strands = 5000 } = {},
+  {
+    tint,
+    shade,
+    fill,
+    soiled = false,
+    pale = 0,
+    torn = true,
+    strands = 5000,
+  } = {},
 ) {
   const { root } = character;
   root.rotation.order = "YXZ";
@@ -20,6 +29,9 @@ export function createPlayer(
   const legs = createLegs(root);
   const arms = createArms(root);
   const hair = [];
+  // `pale`: a seed; which side of the face suffered follows from it.
+  const face = pale ? faceOf(root) : null;
+  const side = Math.round(pale * 10) % 2 ? 1 : -1;
   root.traverse((object) => {
     if (!object.isMesh) return;
     object.castShadow = object.receiveShadow = true;
@@ -46,7 +58,11 @@ export function createPlayer(
     const kind = { Haut: "haut", Pantalon: "bas", Peau: "peau" }[name];
     if (kind)
       object.material = relief(object.material.clone(), kind, 1, soiled);
-    if (pale && kind === "peau") livid(object.material, pale);
+    if (face && kind === "peau")
+      ravage(object.material, face, { seed: pale, side });
+    if (face && torn && kind && kind !== "peau") tatter(object.material, pale);
+    if (face && name === "Yeux")
+      object.material = cloudEyes(object.material.clone(), side);
     // Seen from afar at night: a little sky of his own, so he can be read.
     if (fill) {
       object.material.envMap = scene.environment;
@@ -65,7 +81,7 @@ export function createPlayer(
     }
   });
   hair.forEach((object, i) =>
-    addStrands(object, { seed: 7 + i, count: strands }),
+    addStrands(object, { seed: 7 + i, count: strands, matted: pale > 0 }),
   );
   return {
     root,

@@ -488,9 +488,26 @@ const worker = createActor({
     const nod =
       between(CUES.shove + 1.0, CUES.shove + 1.3, 57.75, 57.9, t) +
       0.7 * between(59.0, 59.35, 59.75, 59.88, t);
+    // `infected` hangs every head to the same side. Not this one, not now: it
+    // comes up straight when he sees him, then goes where the chest throws it.
+    const seen = pulse(t, CUES.surge + 0.18, 0.12, 0.5);
+    j.head[2] *= 1 - 0.8 * hunt;
+    j.head[2] += 0.1 * noise(t * 1.9, 91) * hunt;
+    j.neck[0] -= 0.3 * seen;
+    j.head[0] -= 0.22 * seen;
+    const lunge = between(55.05, 55.4, CUES.shove - 0.1, CUES.shove + 0.1, t);
+    j.neck[0] -= 0.28 * lunge;
+    j.head[1] += 0.28 * pulse(t, 55.35, 0.12, 0.22);
+    j.head[1] -= 0.24 * pulse(t, 55.75, 0.1, 0.2);
+    // Shoulders that argue: one goes, the other holds.
+    j.clavicleL[2] += 0.14 * noise(t * 2.3, 92) * hunt;
+    j.clavicleR[2] -= 0.12 * noise(t * 1.7, 93) * hunt;
+    j.chest[1] += 0.16 * noise(t * 1.4, 94) * hunt;
+    j.spine[0] += 0.09;
+    j.chest[0] += 0.1 * hunt;
     j.neck[0] += 0.4 * nod;
     j.head[0] += 0.3 * nod;
-    j.head[2] += 0.22 * nod - 0.16 * between(58.2, 58.7, 59.0, 59.3, t);
+    j.head[2] += 0.1 * nod - 0.16 * between(58.2, 58.7, 59.0, 59.3, t);
     // One shoulder carries nothing, one elbow never opens.
     j.clavicleR[2] += 0.16;
     j.spine[2] -= 0.06;
@@ -534,12 +551,19 @@ const worker = createActor({
       });
     const give = smooth(CUES.strike - 0.22, CUES.strike, t);
     pose.face.jawOpen = clamp(
-      pose.face.jawOpen + 0.5 * pulse(t, CUES.surge, 0.15, 0.9) + 0.4 * hit,
+      // Little by little, until it cannot open further.
+      pose.face.jawOpen *
+        (0.45 +
+          0.9 * smooth(CUES.surge + 0.1, CUES.shove - 0.15, t) -
+          0.5 * between(CUES.shove + 0.5, 57.0, 58.6, 59.3, t)) +
+        0.35 * lunge +
+        0.35 * hit,
       0,
       1,
     );
     pose.face.eyeWideLeft = 0.6 * hunt;
-    pose.face.eyeWideRight = 0.25 * hunt;
+    pose.face.eyeWideRight = 0;
+    pose.face.eyeBlinkRight = 0.34;
     pose.face.mouthFrownLeft = 0.9;
     pose.face.mouthFrownRight = 0.1;
     pose.gaze.skew = 0.13 + 0.12 * noise(t * 1.3, 88);
@@ -560,12 +584,26 @@ const worker = createActor({
           // Over the bar, for whatever he can reach of him.
           {
             weight:
-              0.85 * between(shove - 0.3, shove, shove + 0.2, shove + 0.45, t),
+              0.95 *
+              between(shove - 0.42, shove - 0.1, shove + 0.3, shove + 0.55, t),
             target: [-20.86, FLOOR + 1.43, -1.5],
             fingers: [0.95, 0.15, 0.1],
             palm: [0.1, -0.7, 0.6],
             curl: mix(0.15, 0.8, smooth(shove, shove + 0.15, t)),
             elbow: [-0.2, -0.5, -0.8],
+          },
+          // He comes back for him, one arm far ahead of the rest.
+          {
+            weight: 0.7 * between(59.0, 59.6, 60.5, 60.9, t),
+            target: [
+              walk.x + 0.52,
+              FLOOR + 1.36 + 0.05 * noise(t * 2.2, 95),
+              walk.z - 0.12,
+            ],
+            fingers: [0.95, 0.2, 0],
+            palm: [0.1, -0.9, 0.2],
+            curl: 0.35 + 0.3 * noise(t * 3.1, 96),
+            elbow: [-0.1, -0.7, -0.7],
           },
           // In front of his face, against what is coming down.
           {
@@ -580,8 +618,8 @@ const worker = createActor({
         R: [
           {
             weight:
-              0.8 *
-              between(shove - 0.2, shove + 0.04, shove + 0.2, shove + 0.4, t),
+              0.92 *
+              between(shove - 0.3, shove - 0.04, shove + 0.34, shove + 0.6, t),
             target: [-20.95, FLOOR + 1.3, -0.84],
             fingers: [0.9, 0.1, -0.3],
             palm: [-0.1, -0.8, -0.5],
