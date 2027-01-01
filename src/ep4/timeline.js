@@ -519,9 +519,10 @@ export function sampleEpisode(time) {
           CUES.zipped + 0.02,
           CUES.zipped + 0.4,
         ),
-        target: [slider[0] - 0.04, slider[1] + 0.083, slider[2] - 0.102],
-        fingers: [0.66, -0.7, 0.26],
-        palm: [-0.25, -0.62, 0.74],
+        // From his side: behind the slider there is the handle.
+        target: [slider[0] - 0.083, slider[1] + 0.083, slider[2] - 0.071],
+        fingers: [0.705, -0.7, -0.08],
+        palm: [0.126, -0.62, 0.771],
         curl: 0.8,
         grasp: 0.55,
         elbow: [-0.3, -0.8, -0.5],
