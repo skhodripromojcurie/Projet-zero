@@ -385,6 +385,22 @@ export async function renderSoundtrack(rate = 44100) {
     pack[1],
     stairs,
   );
+  // Through a shop window: the lows stay outside, the highs arrive worn.
+  const glass = [0, 1, 2, 3].map((i) => {
+    const pane = filter("highpass", 260, 0.6);
+    const thick = ctx.createGain();
+    thick.gain.value = 0.8;
+    chain(
+      pane,
+      thick,
+      muffled(
+        1150,
+        follow(`outside${i}`, (t) => packAt(t)[i]),
+        room,
+      ),
+    );
+    return pane;
+  });
   for (const [i, place] of pack.entries()) {
     const steps = footfalls((t) => packAt(t)[i], 0.2, 35);
     for (const t of steps) {
@@ -392,7 +408,9 @@ export async function renderSoundtrack(rate = 44100) {
       const out = x < -3.4;
       // On the other side of the glass, only the drag of their feet is left.
       const near = t > CUES.close + 0.9 ? 0.3 : 1;
-      step(t, 0.22 * near, out ? 700 : 900, place, out ? street : stairs);
+      // Once he has shut himself in, it all comes through the window.
+      const heard = near < 1 ? [glass[i]] : [place, out ? street : stairs];
+      step(t, 0.22 * near, out ? 700 : 900, ...heard);
       if ((Math.round(t * 60) + i) % 3)
         play(
           "pas-traine-2",
@@ -402,8 +420,7 @@ export async function renderSoundtrack(rate = 44100) {
             rate: 0.9 + 0.3 * random(),
             length: 0.55,
           },
-          place,
-          out ? street : stairs,
+          ...heard,
         );
     }
     const pitch = [1.1, 0.98, 0.92, 1.04][i];
@@ -482,22 +499,6 @@ export async function renderSoundtrack(rate = 44100) {
   creak(CUES.close + 0.1, 0.8, 26, 40, 0.05, [door, room]);
   play("serrure", CUES.close + 1.05, { level: 0.6 }, door, room);
   play("verrou", CUES.bolt + 0.14, { level: 1.3 }, door, room);
-  // Through a shop window: the lows stay outside, the highs arrive worn.
-  const glass = [0, 1, 2, 3].map((i) => {
-    const pane = filter("highpass", 260, 0.6);
-    const thick = ctx.createGain();
-    thick.gain.value = 0.8;
-    chain(
-      pane,
-      thick,
-      muffled(
-        1150,
-        follow(`outside${i}`, (t) => packAt(t)[i]),
-        room,
-      ),
-    );
-    return pane;
-  });
   const beyond = people.map((name, i) => glass[i] && voice(name, glass[i]));
   beyond[0].moan(28.3, 0.9, 1.0);
   beyond[0].rattle(29.3, 0.7, 0.8);
