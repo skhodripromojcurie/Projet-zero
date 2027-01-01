@@ -56,7 +56,6 @@ du fond sonore. Ni radar, ni silhouette, ni son inventé pour l’occasion.
 
 ## Limites connues
 
-- Pendant la fermeture du sac, l’avant-bras cache en partie la tirette.
 - La bouteille traverse l’air du sac sans simulation : sa chute est calculée.
-- Les visages à la vitrine restent partiellement couverts par les cheveux.
+- Quelques mèches tombent encore sur le front des deux infectés à la vitrine.
 - Le corps sous l’étagère touche toujours deux cartons, comme à la fin de l’épisode 3.
