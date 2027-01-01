@@ -32,6 +32,12 @@ export const PAGES = {
     ],
     countdown: true,
   },
+  aid: {
+    head: "QUÊTE PRINCIPALE",
+    title: "LES 72 PREMIÈRES HEURES",
+    dense: 0.62,
+    lines: ["Objectif accompli :", "Trouver des objets de", "premiers secours"],
+  },
   rescue: {
     head: "QUÊTE SECONDAIRE",
     title: "UN ENFANT EN DANGER",

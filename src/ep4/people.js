@@ -31,7 +31,17 @@ const PANE = SHOP.front + 0.012; // The outer face of the window.
  * Somebody who walks up to the window and leans on it. `hands`: for each hand,
  * when it meets the glass and where (height, z); `face`: when his face follows.
  */
-function visitor({ points, pace, seed, lame, hang, hands, face, near, blows }) {
+export function visitor({
+  points,
+  pace,
+  seed,
+  lame,
+  hang,
+  hands,
+  face,
+  near,
+  blows,
+}) {
   return createActor({
     points,
     pace,
@@ -99,7 +109,7 @@ function visitor({ points, pace, seed, lame, hang, hands, face, near, blows }) {
   });
 }
 
-const woman = visitor({
+export const WOMAN = {
   points: [
     [-13.1, -5.6],
     [-13.5, -4.1],
@@ -127,8 +137,8 @@ const woman = visitor({
     [CUES.shock, 0.6],
     [CUES.last, 0.9],
   ],
-});
-const man = visitor({
+};
+export const MAN = {
   points: [
     [-12.9, -7.4],
     [-13.4, -5.3],
@@ -152,7 +162,9 @@ const man = visitor({
     R: { at: CUES.last - 0.1, y: 1.3, z: -3.86 },
   },
   blows: [[CUES.last, 1]],
-});
+};
+const woman = visitor(WOMAN);
+const man = visitor(MAN);
 const seen = (at) => {
   const heavy = weighty(at, 0.03);
   return (t) => (t < 69.4 ? null : heavy(t));
