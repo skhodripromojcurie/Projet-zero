@@ -263,7 +263,11 @@ const pack = [
       [13.6, 10],
       [16.7, 12.9],
       [20, 14.3],
-      [27, 16.8],
+      // Behind the first one, never in him.
+      [22, 14.7],
+      [25.4, 15.9],
+      [27.3, 16.5],
+      [29, 17.6],
       [CUES.pause - 0.2, 18.75],
       [CUES.pause + 0.3, 18.9],
       // Starts again badly: one foot, a doubt, then the other.
@@ -686,6 +690,11 @@ function crushed(t) {
     tilt: [1.5 * f, 0],
     grip: 1 - smooth(0, 0.25, f),
     curl: { L: 0.5 + 0.3 * claw + 0.1 * (1 - life), R: 0.5 },
+    // On the floor, not in it: as soon as he is nearly down.
+    walls:
+      f > 0.7
+        ? [[[0, 1, 0], mix(FLOOR - 0.3, FLOOR, smooth(0.7, 0.95, f))]]
+        : undefined,
   };
 }
 const workerRaw = (t) => (t < CUES.strike ? worker.at(t) : crushed(t));

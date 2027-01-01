@@ -14,7 +14,7 @@ import {
   gazeAt as lastGaze,
   sampleEpisode as lastEpisode,
 } from "../ep2/timeline.js";
-import { fist, gazeFrame, lerp, unit } from "../pov/held.js";
+import { fist, gazeFrame, lerp, pinch, unit } from "../pov/held.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { BAR_HOME, RACK, SHOP } from "../environments/shop-plan.js";
 import { WELL } from "../environments/stairs-plan.js";
@@ -876,10 +876,14 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(CUES.bolt - 0.25, CUES.bolt + 0.08, 26.2, 26.55),
-        target: [SHOP.front - 0.165, FLOOR + 1.36, shopHinge[1] - 0.83 + 0.05],
-        fingers: [0.86, 0.4, -0.15],
-        palm: [0.2, -0.2 - 0.4 * boltAt(t), -0.95],
-        curl: 0.72,
+        ...pinch(
+          "R",
+          [SHOP.front - 0.074, FLOOR + 1.42, -1.44],
+          [0.86, 0.4, -0.15],
+          [0.2, -0.2 - 0.4 * boltAt(t), -0.95],
+        ),
+        curl: 0.6,
+        pinch: 1,
         elbow: [-0.3, -0.9, 0.4],
       },
       {
