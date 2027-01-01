@@ -86,6 +86,33 @@ export function relief(material, kind, strength = 1, soiled = false) {
   return material;
 }
 
+/** Blood that no longer moves: yellow here, violet there, veins under both. */
+export function livid(material, seed = 0) {
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader) => {
+    before(shader);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+      {
+        vec3 q = vRest + ${seed.toFixed(2)};
+        float pool = smoothstep(0.45, 0.78, 0.65 * pzNoise(q * 9.0) + 0.35 * pzNoise(q * 31.0));
+        float bile = smoothstep(0.5, 0.8, pzNoise(q * 6.0 + 7.0));
+        float vein = smoothstep(0.045, 0.0, abs(pzNoise(q * 27.0 + 2.0 * pzNoise(q * 11.0)) - 0.5)) * smoothstep(0.35, 0.65, pzNoise(q * 5.0 + 3.0));
+        // One cheek has sunk more than the other.
+        float hollow = smoothstep(0.036, 0.008, length((vRest - vec3(0.045, 1.595, 0.085)) * vec3(1.0, 0.75, 0.6)));
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.53, 0.72), 0.6 * pool);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(1.02, 0.95, 0.68), 0.55 * bile);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.55, 0.48, 0.66), 0.55 * vein);
+        diffuseColor.rgb *= 1.0 - 0.42 * hollow;
+      }`,
+    );
+  };
+  material.customProgramCacheKey = () => `${key}-livide-${seed}`;
+  return material;
+}
+
 /** Worn cloth and dry skin: headlights that graze them leave no sheen. */
 export function matte(material) {
   const before = material.onBeforeCompile;

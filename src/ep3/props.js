@@ -65,9 +65,9 @@ export function looseAt(t) {
   const hop = pulse(t, CUES.carton + 0.55, 0.12, 0.2);
   return {
     position: [
-      -22.98 + 0.12 * slip + 0.3 * fall,
+      -22.98 + 0.12 * slip + 0.64 * fall,
       FLOOR + mix(1.22, 0.12, fall * fall) + 0.05 * hop,
-      -0.4 - 0.12 * fall,
+      -0.4 + 0.1 * fall,
     ],
     rotation: [-1.57 * fall * fall, 0.3 + 0.4 * fall, 0.25 * hop],
   };
@@ -200,6 +200,10 @@ export function cartonAt(i, t) {
     lands: begin + time,
   };
 }
+/** Moments when two of them hit him first. */
+export const knocks = LANDS.flatMap((land, i) =>
+  land?.[5] ? [leaves[i] + 0.17] : [],
+);
 /** Moments when cartons hit the floor, for the sound. */
 export const landings = LANDS.flatMap((land, i) =>
   land ? [{ at: cartonAt(i, 79).lands, x: land[1], z: land[2], i }] : [],

@@ -49,12 +49,14 @@ export const PAGES = {
     title: "OBJECTIF OPTIONNEL ACCOMPLI",
     lines: ["Obtenir une arme de mêlée"],
     tall: 480,
+    dense: 0.6,
   },
   kill: {
     head: "COMBAT",
     title: "INFECTÉ ÉLIMINÉ",
     gain: `+${REWARDS.infected} XP`,
     tall: 540,
+    dense: 0.55,
   },
   bonus: {
     head: "COMBAT",
@@ -62,11 +64,14 @@ export const PAGES = {
     lines: ["Élimination environnementale"],
     gain: `+${REWARDS.improvised} XP`,
     tall: 660,
+    dense: 0.6,
+    lineSize: 64,
   },
   level: {
     head: "ADAM MOREL",
     title: "NIVEAU SUPÉRIEUR",
     level: "2",
+    dense: 0.72,
     foot: [
       "Toutes les caractéristiques ont augmenté.",
       `+${REWARDS.pointsPerLevel} points disponibles`,
@@ -169,18 +174,18 @@ function paint(ctx, page, value) {
   }
   if (page.level) {
     ctx.shadowColor = "#7fdcff";
-    ctx.shadowBlur = 36;
-    line(page.level, 655, 390, "#cfeffb", 600, "center");
+    ctx.shadowBlur = 20;
+    line(page.level, 655, 390, "#b9dfec", 600, "center");
     ctx.shadowBlur = 0;
-    line(page.foot[0], 752, 47, "#c4ecf8", 400, "center");
-    line(page.foot[1], 825, 56, "#f0fcff", 600, "center");
+    line(page.foot[0], 750, 50, "#eafaff", 500, "center");
+    line(page.foot[1], 826, 62, "#ffffff", 700, "center");
   }
   page.lines?.forEach((text, i) =>
     line(
       text,
       385 + 15 * (k === 1) + i * 78 * k,
-      56 * k,
-      k > 1 ? "#dcf5fd" : "#c4ecf8",
+      page.lineSize ?? 56 * k,
+      k > 1 || page.lineSize ? "#dcf5fd" : "#c4ecf8",
     ),
   );
   const first = page.tag ? 470 : 430;

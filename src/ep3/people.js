@@ -45,6 +45,7 @@ const DOWN = [
   [-13.8, -9],
   [-13.6, -17],
 ];
+const between = (a, b, c, d, t) => smoother(a, b, t) * (1 - smoother(c, d, t));
 const DOOR = 13; // Rank of the street door, and of the shop window, on that way.
 const WINDOW = 18;
 
@@ -57,6 +58,9 @@ function pursuer({
   hang,
   keys,
   stops,
+  start = -from.length,
+  facing,
+  act,
 }) {
   // Everybody keeps a little to one side, or they would walk in each other.
   const points = [
@@ -85,7 +89,7 @@ function pursuer({
   return createActor({
     points,
     pace: [
-      [-0.4, 0],
+      [-0.4, at(start)],
       ...keys.map(([t, rank]) => [t, at(rank)]),
       [90, far.at(-1)],
     ],
@@ -97,10 +101,11 @@ function pursuer({
     lame,
     lurch: 0.6,
     sway: 0.04,
+    facing,
     play(t, walk) {
       const near = stops ? pulse(t, stops[0] - 0.3, 0.7, 1) || 0 : 0;
       const held = stops
-        ? smooth(stops[0] - 0.4, stops[0] + 0.3, t) *
+        ? smoother(stops[0] - 0.1, stops[0] + 0.95, t) *
           (1 - smooth(stops[1] - 0.3, stops[1] + 0.5, t))
         : 0;
       const hunt = mix(1, 0.3, smooth(18, 27, t));
@@ -125,9 +130,14 @@ function pursuer({
           yaw: walk.yaw,
           target: [-17.4, FLOOR + 1.25, -3.3 + 0.7 * noise(t * 0.8, 91)],
           weight: held,
-          chest: 0.5,
+          chest: 0.5 * smoother(stops[0] + 0.5, stops[0] + 1.3, t),
         });
-      return { pose, curl: { L: 0.4, R: 0.3 + 0.1 * near } };
+      pose.gaze.skew = 0.2 * noise(t * 0.9, seed + 60);
+      return {
+        pose,
+        curl: { L: 0.4, R: 0.3 + 0.1 * near },
+        ...act?.(t, walk, pose),
+      };
     },
   });
 }
@@ -135,18 +145,41 @@ function pursuer({
 // `keys`: [time, rank on the way down]. 13: the street door; 18: the window.
 const pack = [
   pursuer({
+    // Against him already; pushed away, he goes back further than he would.
     from: [
-      [1.86, 8.7],
-      [2.0, 8.55],
+      [2.2, 9.24],
+      [1.62, 8.5],
     ],
+    start: -1.28,
     shift: -0.05,
     seed: 34,
     lame: 1,
     hang: 0.7,
+    act(t, walk, pose) {
+      const j = pose.joints;
+      const sent = pulse(t, 0.22, 0.34, 0.9);
+      const late = pulse(t, 0.4, 0.34, 0.9);
+      j.hips[0] -= 0.12 * sent - 0.25 * late;
+      j.spine[0] -= 0.4 * sent;
+      j.chest[0] -= 0.2 * sent;
+      j.neck[0] += 0.4 * late - 0.25 * sent;
+      j.hips[2] += 0.12 * late;
+      j.spine[2] -= 0.2 * late;
+      j.upperArmL[2] += 0.6 * late;
+      j.upperArmR[2] -= 0.7 * late;
+      j.upperArmR[0] += 0.5 * late;
+      return {};
+    },
     keys: [
-      [1.7, -1.9],
-      [2.6, -0.6],
-      [4.7, 2],
+      [0.14, -1.2],
+      [0.34, -1.3],
+      [0.62, -1.7],
+      [0.8, -1.74],
+      [1.05, -1.96],
+      [1.6, -1.95],
+      [2.5, -1.2],
+      [3.1, -0.4],
+      [5.0, 2],
       [6.6, 5],
       [9, 7.6],
       [12.4, 10],
@@ -160,19 +193,71 @@ const pack = [
     ],
   }),
   pursuer({
+    // While he pushes the first one she goes by: now she stands at his door.
     from: [
       [2.2, 9.4],
-      [2.2, 8.8],
+      [2.5, 8.9],
+      [2.25, 8.05],
+      [0.95, 7.9],
+      [1.3, 8.05],
     ],
+    facing(t, here) {
+      const w = smoother(0.7, CUES.blocked, t) * (1 - smoother(2.3, 2.9, t));
+      // Her shoulder to the door, then all of her towards him.
+      const to = mix(-2.5, -0.55, smoother(CUES.seen + 0.05, 1.7, t));
+      const turn = Math.atan2(Math.sin(to - here.yaw), Math.cos(to - here.yaw));
+      return here.yaw + turn * w;
+    },
+    act(t, walk, pose) {
+      const w = between(0.5, 0.9, 2.2, 2.8, t);
+      if (!w) return {};
+      const j = pose.joints;
+      const seen = smooth(CUES.seen, CUES.seen + 0.12, t);
+      const low = w * (1 - seen);
+      j.neck[0] += 0.35 * low;
+      j.head[0] += 0.3 * low;
+      j.head[2] += 0.25 * low;
+      j.head[1] += 0.3 * low;
+      pose.face.jawOpen = mix(pose.face.jawOpen, 0.9, w * seen);
+      if (seen)
+        lookAt(pose, {
+          eye: [walk.x, walk.y + 1.6, walk.z],
+          yaw: walk.yaw,
+          target: [0.6, 1.56, 8.62],
+          weight: seen * w,
+          chest: 0.1,
+        });
+      return {
+        // One palm on the door she does not know how to open.
+        hands: {
+          L: [
+            {
+              weight: 0.95 * between(0.75, 1.0, 1.4, 1.65, t),
+              target: [0.8, 1.32, 7.6],
+              fingers: [0.2, 0.95, 0],
+              palm: [0, 0, -1],
+              curl: 0.25,
+              elbow: [0.3, -0.9, 0.3],
+            },
+          ],
+          R: [],
+        },
+      };
+    },
     shift: 0.3,
     along: -0.3, // Up against the glass.
     seed: 21,
     lame: -1,
     hang: 1,
     keys: [
-      [1.7, -1],
-      [3.2, 0],
-      [5.4, 2],
+      [0.1, -4.9],
+      [0.95, -2.3],
+      [1.3, -2.26],
+      [1.6, -2.22],
+      [2.1, -1.95],
+      [2.9, -0.8],
+      [4.1, 0.2],
+      [5.9, 2],
       [8, 5],
       [10.6, 7.6],
       [13.6, 10],
@@ -181,8 +266,11 @@ const pack = [
       [27, 16.8],
       [CUES.pause - 0.2, 18.75],
       [CUES.pause + 0.3, 18.9],
+      // Starts again badly: one foot, a doubt, then the other.
       [CUES.leave, 18.95],
-      [CUES.leave + 0.8, 19.3],
+      [CUES.leave + 0.35, 19.06],
+      [CUES.leave + 0.6, 19.05],
+      [CUES.leave + 1.2, 19.42],
       [38, 20.8],
     ],
     stops: [CUES.pause, CUES.leave],
@@ -253,7 +341,7 @@ const left = hordeAt(BEFORE.end);
 export const packAt = (t) =>
   pack.map((one, i) => {
     if (t > 35.5) return null;
-    const w = smooth(0, 0.9 + 0.2 * i, t);
+    const w = smooth(0, i === 1 ? 0.5 : i ? 1.3 + 0.1 * i : 0.35, t);
     const state = one.at(t);
     return w < 1 ? blend(left[ORDER[i]], state, w) : state;
   });
@@ -271,7 +359,7 @@ export function firstAt(t) {
       R: [
         {
           weight: 0.9 * w,
-          target: [mix(2.75, 3.15, smooth(0.9, 2, t)), -0.02, 8.06],
+          target: [mix(2.75, 3.15, smooth(1.7, 2.7, t)), -0.02, 8.06],
           fingers: [0.35, 0.45, 0.8],
           palm: [0.2, -0.7, 0.6],
           curl: mix(0.15, 0.85, smooth(CUES.grab, CUES.grab + 0.35, t)),
@@ -339,7 +427,6 @@ export function stoopedAt(t) {
   };
 }
 
-const between = (a, b, c, d, t) => smoother(a, b, t) * (1 - smoother(c, d, t));
 /* ---- The one who worked here -------------------------------------------- */
 const worker = createActor({
   points: [
@@ -451,7 +538,11 @@ const worker = createActor({
       0,
       1,
     );
-    pose.face.eyeWideLeft = pose.face.eyeWideRight = 0.5 * hunt;
+    pose.face.eyeWideLeft = 0.6 * hunt;
+    pose.face.eyeWideRight = 0.25 * hunt;
+    pose.face.mouthFrownLeft = 0.9;
+    pose.face.mouthFrownRight = 0.1;
+    pose.gaze.skew = 0.13 + 0.12 * noise(t * 1.3, 88);
     return {
       pose,
       position: [

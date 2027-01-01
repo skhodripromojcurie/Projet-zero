@@ -36,6 +36,7 @@ export function weaponPage(id) {
     head: "IDENTIFICATION",
     title: name,
     accent: colour,
+    dense: 0.6,
     tag: label,
     note: category,
     rows: [

@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { createArms } from "../pov/arms.js";
 import { addStrands } from "../characters/strands.js";
-import { darkHair, matte, relief } from "../characters/surface.js";
+import { darkHair, livid, matte, relief } from "../characters/surface.js";
 import { groundAt } from "../environments/stairs-plan.js";
 import { createLegs } from "./legs.js";
 
@@ -11,7 +11,7 @@ const vector = (v) => new Vector3(...v);
 export function createPlayer(
   scene,
   character,
-  { tint, shade, fill, soiled = false, strands = 5000 } = {},
+  { tint, shade, fill, soiled = false, pale = 0, strands = 5000 } = {},
 ) {
   const { root } = character;
   root.rotation.order = "YXZ";
@@ -46,6 +46,7 @@ export function createPlayer(
     const kind = { Haut: "haut", Pantalon: "bas", Peau: "peau" }[name];
     if (kind)
       object.material = relief(object.material.clone(), kind, 1, soiled);
+    if (pale && kind === "peau") livid(object.material, pale);
     // Seen from afar at night: a little sky of his own, so he can be read.
     if (fill) {
       object.material.envMap = scene.environment;

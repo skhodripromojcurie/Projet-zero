@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createAvenue } from "../environments/avenue.js";
+import {
+  ageShopFront,
+  strewHall,
+  strewStreet,
+  veilBeams,
+} from "../environments/aftermath.js";
+import { createHallway } from "../environments/hallway.js";
 import { createEntrance } from "../environments/entrance.js";
 import { createIronBar } from "../environments/iron-bar.js";
 import { createLanding } from "../environments/landing.js";
@@ -13,7 +20,9 @@ import { createViewer } from "../pov/viewer.js";
 import { CUES as BEFORE } from "../ep2/cues.js";
 import { lampAt } from "../ep2/light.js";
 import { cartAt } from "../ep2/props.js";
-import { mix, smooth } from "../animations/curves.js";
+import { sampleEpisode as lastEpisode } from "../ep2/timeline.js";
+import { samplePov } from "../pov/timeline.js";
+import { mix, noise, smooth } from "../animations/curves.js";
 import { firstAt, packAt, runnerAt, stoopedAt, workerAt } from "./people.js";
 import { RACK } from "../environments/shop-plan.js";
 import { skidOf } from "./props.js";
@@ -21,6 +30,7 @@ import { CUES, sampleEpisode } from "./timeline.js";
 
 /** What is worth lighting and drawing at t: he only ever sees one place. */
 export const zonesAt = (t) => ({
+  home: t < 2.6,
   stairs: t < 12.6,
   hall: t > 6 && t < 22,
   street: t > 9 && t < 51.5,
@@ -56,26 +66,45 @@ export function createFirstBloodShot(canvas, config, cast) {
   const stairs = zone("Escalier", () =>
     createLanding(scene, { from: -2, to: 1, street: true }),
   );
-  const hall = zone("Hall", () => createEntrance(scene, stairs.walls));
+  // His own door, wide open, exactly as he left it.
+  const home = zone("Chez lui", () => ({ parts: createHallway(scene) }));
+  const left = lastEpisode(BEFORE.end - 0.001);
+  const before = samplePov(80).hall;
+  const hall = zone("Hall", () => {
+    const made = createEntrance(scene, stairs.walls);
+    strewHall(made.root);
+    return made;
+  });
   const street = zone("Rue", () => {
     const { root, ...rest } = createStreet(scene);
     const avenue = createAvenue(scene);
-    return { ...rest, avenue };
+    const beam = root.getObjectByName("Faisceau des phares");
+    // Seen from the road and not from a window: half as strong, and a veil.
+    beam.intensity *= 0.5;
+    veilBeams(beam);
+    return {
+      ...rest,
+      avenue,
+      wind: strewStreet(avenue.root),
+      swinging: root.getObjectByName("Portière ouverte"),
+    };
   });
   const shop = zone("Commerce", () => ({ parts: createShop(scene) }));
   const { parts } = shop;
+  ageShopFront(parts.root, parts.door);
   const reserve = parts.root.getObjectByName("Réserve");
   const bar = createIronBar(scene);
 
   const people = {
     first: createPlayer(scene, first, { strands, soiled: true }),
     others: [
-      createPlayer(scene, c, { strands }),
-      createPlayer(scene, d, { strands }),
-      createPlayer(scene, b, { strands }),
-      createPlayer(scene, c2, { strands, tint: "#6f7f8c" }),
+      createPlayer(scene, c, { strands, pale: 1.3 }),
+      // Seen close this time: cloth has to look like cloth.
+      createPlayer(scene, d, { strands, tint: "#6a7480", soiled: true }),
+      createPlayer(scene, b, { strands, pale: 4.1 }),
+      createPlayer(scene, c2, { strands, tint: "#6f7f8c", pale: 5.7 }),
     ],
-    worker: createPlayer(scene, worker, { strands }),
+    worker: createPlayer(scene, worker, { strands, soiled: true, pale: 2.6 }),
   };
   const viewer = createViewer(scene, camera, adam);
   const { panel, eyes } = viewer;
@@ -101,14 +130,30 @@ export function createFirstBloodShot(canvas, config, cast) {
       viewer.stand(s, config, time);
       const on = zonesAt(time);
       stairs.root.visible = on.stairs;
+      home.root.visible = on.home;
+      if (on.home) {
+        const { door } = home.parts;
+        home.parts.update({ time: 80, ...before, on: true });
+        home.parts.hang(left.chain, BEFORE.end, left.rattle);
+        door.swing.rotation.y = left.door;
+        door.strip.visible = false;
+        for (const shoe of door.shoes) shoe.visible = false;
+        door.lamp.intensity = 0;
+      }
       hall.root.visible = on.hall;
       street.root.visible = on.street;
+      if (on.street) {
+        street.update(time, true);
+        street.wind.update(time);
+        // The wind plays with what nobody closed.
+        street.swinging.rotation.y = -1.02 + 0.09 * noise(time * 0.55, 77);
+      }
       shop.root.visible = on.shop;
       reserve.visible = on.store;
 
       // Kicked out of the way on the half-landing.
       const cart = cartAt(BEFORE.end + time);
-      const kicked = smooth(2.75, 3.15, time);
+      const kicked = smooth(3.0, 3.4, time);
       stairs.cart.root.position.set(
         mix(cart.position[0], 5.52, kicked),
         cart.position[1],

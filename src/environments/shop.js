@@ -14,6 +14,10 @@ const COVERS = [
   ["MÉCANO", "#33373a", "#e0702d"],
   ["ROMANS", "#6d3f63", "#f0dfe8"],
   ["MAISONS", "#c0a878", "#2d2618"],
+  ["VERTICALE", "#7d8f9c", "#14202a"],
+  ["CHATS & Cie", "#c98f74", "#3a1d14"],
+  ["GRILLES N° 212", "#d9d2b0", "#20242a"],
+  ["RÉTRO AUTO", "#7e2026", "#f1e3c0"],
 ];
 
 function coversTexture(seed, columns = 8) {
@@ -37,7 +41,29 @@ function coversTexture(seed, columns = 8) {
       ctx.fillText(title, 7, 28, s - 28);
       ctx.globalAlpha = 0.55;
       ctx.beginPath();
-      ctx.ellipse(s * 0.42, h * 0.55, s * 0.26, h * 0.24, random(), 0, 7);
+      const shape = Math.floor(4 * random());
+      if (shape === 0)
+        ctx.ellipse(s * 0.42, h * 0.55, s * 0.26, h * 0.24, random(), 0, 7);
+      else if (shape === 1) {
+        // A portrait: head and shoulders.
+        ctx.ellipse(s * 0.45, h * 0.44, s * 0.13, h * 0.13, 0, 0, 7);
+        ctx.ellipse(s * 0.45, h * 0.76, s * 0.27, h * 0.17, 0, Math.PI, 0);
+      } else if (shape === 2) {
+        // A landscape.
+        ctx.moveTo(4, h * 0.72);
+        ctx.lineTo(s * 0.3, h * 0.36);
+        ctx.lineTo(s * 0.5, h * 0.56);
+        ctx.lineTo(s * 0.66, h * 0.42);
+        ctx.lineTo(s * 0.84, h * 0.72);
+      } else
+        for (let g = 0; g < 9; g++)
+          if (g !== 4)
+            ctx.rect(
+              s * (0.14 + 0.22 * (g % 3)),
+              h * (0.32 + 0.14 * Math.floor(g / 3)),
+              s * 0.18,
+              h * 0.11,
+            );
       ctx.fill();
       ctx.globalAlpha = 0.8;
       for (let k = 0; k < 3; k++)
@@ -783,8 +809,15 @@ export function createShop(scene) {
     broken,
     "Fournitures",
     Array.from({ length: 16 }, (_, i) => [
-      [0.09, 0.12 + 0.05 * random(), 0.12],
-      [-0.36 + 0.1 * (i % 8), i < 8 ? 0.8 : 0.2, -0.06],
+      // Not two of the same height, a few tipped over, a gap where one went.
+      [5, 11, 12].includes(i)
+        ? [0.11, 0.06 + 0.02 * random(), 0.16]
+        : [0.06 + 0.03 * random(), 0.09 + 0.13 * random(), 0.12],
+      [
+        -0.36 + 0.1 * (i % 8) + (i === 7 ? 0.05 : 0) + 0.02 * random(),
+        (i < 8 ? 0.73 : 0.13) + ([5, 11, 12].includes(i) ? 0.04 : 0.08),
+        -0.1 + 0.09 * random(),
+      ],
       ["#a3a8a8", "#54697d", "#9a8449", "#70423c"][i % 4],
       0.3 * (random() - 0.5),
     ]),

@@ -1,7 +1,7 @@
 import { noise } from "../animations/curves.js";
 import { createFoley, footfalls } from "../pov/foley.js";
 import { createMixer } from "../pov/mixer.js";
-import { landings } from "./props.js";
+import { knocks, landings } from "./props.js";
 import { firstAt, packAt, runnerAt, workerAt } from "./people.js";
 import {
   CAPTIONS,
@@ -194,9 +194,10 @@ export async function renderSoundtrack(rate = 44100) {
         filter("lowpass", 190, 1.2),
         envelope(
           [
-            [0, 1.7],
-            [2, 1],
-            [CUES.exit, 0.7],
+            [0, 1.5],
+            [2, 0.9],
+            [6, 0.5],
+            [CUES.exit, 0.4],
             [13, 0.2],
             [CUES.back, 0.45],
             [CUES.bell, 0.2],
@@ -251,8 +252,11 @@ export async function renderSoundtrack(rate = 44100) {
     [24.4, 0.6, 3.6, 0.42, 1.0],
     [28.1, 3.2, 2.5, 0.26, 0.92],
     [48.0, 3.4, 1.0, 0.25, 0.95],
-    [CUES.surge + 0.02, 0.2, 0.5, 0.6, 1.2],
-    [55.8, 0.4, 4.2, 0.6, 1.18],
+    [16.35, 2.0, 2.6, 0.5, 1.12],
+    [CUES.surge + 0.02, 0.2, 0.45, 0.85, 1.25],
+    // The air goes out of him with the blow.
+    [CUES.shove + 0.02, 0.15, 0.42, 1.0, 1.05],
+    [56.5, 0.9, 3.5, 0.6, 1.18],
     [60.0, 2.4, 1.6, 0.6, 1.18],
     [62.1, 0.1, 4.9, 0.6, 1.1],
     [68.8, 2.0, 3.2, 0.36, 0.98],
@@ -267,7 +271,8 @@ export async function renderSoundtrack(rate = 44100) {
     [45.9, 1.4, 0.45],
     [51.0, 1.5, 0.6],
     [52.8, 1.3, 0.5],
-    [74.6, 1.0, 0.55],
+    [73.5, 0.32, 0.6],
+    [75.5, 0.7, 0.45],
   ])
     breathe(...breath);
   for (const [t, length, level] of [
@@ -286,7 +291,7 @@ export async function renderSoundtrack(rate = 44100) {
   ])
     play("draps", t, { level, length }, master, room);
   const ground = (t) => {
-    if (t < 10.2) return ["stairs", 1.18, 0.8, stairs, 1500];
+    if (t < 10.2) return ["stairs", 1.18, 1.05, stairs, 1500];
     if (t < 12.2) return ["hall", 1.1, 0.7, stairs, 1200];
     if (t < CUES.bell - 0.2) return ["street", 0.92, 0.75, street, 900];
     return ["shop", 1.12, 0.5, room, 1300];
@@ -326,7 +331,10 @@ export async function renderSoundtrack(rate = 44100) {
     play(
       voice,
       start,
-      { level: voice === "adam-14" ? 1.9 : 1.3 },
+      {
+        level:
+          { "adam-14": 1.9, "adam-11": 0.95, "adam-13": 1.05 }[voice] ?? 1.3,
+      },
       glue,
       who === "pensée" ? thought : start < 10 ? stairs : room,
     );
@@ -337,14 +345,19 @@ export async function renderSoundtrack(rate = 44100) {
   shout(0.05, 1.0, 165, 0.7, pack[0], stairs);
   shout(CUES.grab - 0.35, 0.9, 112, 0.8, first, stairs);
   groan(0, 2.2, 0.8, 1.0, first, stairs);
+  // Both hands on the first one; behind, she finds the frame of his door.
+  play("draps", 0.1, { level: 1.0, length: 0.5, rate: 1.1 }, master, stairs);
+  thump(0.3, 120, 50, 0.25, 0.7, [pack[0], stairs]);
+  play("coup-1", CUES.blocked, { level: 0.5, rate: 0.9 }, pack[1], stairs);
+  shout(CUES.seen, 0.9, 205, 0.9, pack[1], stairs);
   play("draps", CUES.grab, { level: 0.9, length: 0.35, rate: 1.4 }, master);
-  clang(2.15, 0.22, 240, 1.6, at([3.6, 0, 8.6]), stairs);
+  clang(2.6, 0.22, 240, 1.6, at([3.6, 0, 8.6]), stairs);
   // The trolley, kicked aside on the half-landing.
   const trolley = at([5.4, 0, 8]);
   for (const [t, level, pitch] of [
-    [2.8, 1.0, 330],
-    [2.98, 0.6, 520],
-    [3.16, 0.8, 280],
+    [3.05, 1.0, 330],
+    [3.23, 0.6, 520],
+    [3.41, 0.8, 280],
   ]) {
     clang(t, level, pitch, 0.9, trolley, stairs);
     thump(t, 130, 55, 0.25, 0.5 * level, [trolley, stairs]);
@@ -383,7 +396,9 @@ export async function renderSoundtrack(rate = 44100) {
         );
     }
     const pitch = [1.1, 0.82, 0.7, 0.95][i];
-    groan(0.3 * i, 9.5, 0.55, pitch * 1.1, place, stairs);
+    groan(0.3 * i, 3.6, 0.55, pitch * 1.1, place, stairs);
+    // Two flights behind him already: less of them, more of his own shoes.
+    groan(3.5, 9.5, 0.26, pitch * 1.05, place, stairs);
     groan(10, 21 + i, 0.4, pitch, place, stairs);
   }
 
@@ -453,7 +468,7 @@ export async function renderSoundtrack(rate = 44100) {
   play("verrou", CUES.bolt + 0.14, { level: 1.3 }, door, room);
   const glass = [0, 1, 2, 3].map((i) =>
     muffled(
-      850,
+      620,
       follow(`outside${i}`, (t) => packAt(t)[i]),
       room,
     ),
@@ -470,6 +485,24 @@ export async function renderSoundtrack(rate = 44100) {
   const shelf = at([-19.1, 0, -2.1]);
   clang(CUES.take + 0.08, 0.4, 410, 0.9, shelf, room);
   clang(CUES.take + 0.42, 0.55, 560, 1.4, shelf, room);
+  // The far end drags on the tiles, then lets go.
+  const tip = at([-18.9, 0, -1.85]);
+  send(
+    chain(
+      air(white, CUES.take + 0.2, CUES.take + 0.95),
+      filter("bandpass", 3100, 5),
+      envelope([
+        [CUES.take + 0.2, 0],
+        [CUES.take + 0.3, 0.1],
+        [CUES.take + 0.5, 0.05],
+        [CUES.take + 0.7, 0.12],
+        [CUES.take + 0.93, 0],
+      ]),
+    ),
+    tip,
+    room,
+  );
+  clang(CUES.take + 0.95, 0.32, 760, 1.6, tip, room);
   // An object of the System: heavier than a word, closed like a lock.
   thump(CUES.item, 58, 36, 0.9, 0.4);
   for (const [i, f] of [196, 294, 392].entries())
@@ -535,7 +568,9 @@ export async function renderSoundtrack(rate = 44100) {
   // The bar in his chest: more meat than metal.
   play("coup-1", CUES.shove, { level: 1.1, rate: 0.85 }, worker, room);
   thump(CUES.shove, 130, 42, 0.35, 1.3, [worker, master]);
-  clang(CUES.shove, 0.4, 470, 0.5, worker, room);
+  clang(CUES.shove, 0.5, 470, 0.5, worker, room);
+  clang(CUES.shove + 0.02, 0.22, 1130, 0.7, master, room);
+  play("draps", CUES.shove + 0.2, { level: 0.9, length: 0.5 }, worker, room);
   shout(CUES.shove + 0.03, 0.7, 88, 0.8, worker, room);
   groan(CUES.shove + 0.7, CUES.pull, 0.85, 0.9, worker, room);
   shout(59.4, 0.9, 124, 0.7, worker, room);
@@ -551,7 +586,27 @@ export async function renderSoundtrack(rate = 44100) {
   ])
     clang(CUES.shoulder + after, level, 300, 0.7, rack, room);
   creak(CUES.shoulder + 0.2, 1.9, 34, 28, 0.08, [rack, room]);
-  creak(CUES.pull, 1.1, 30, 62, 0.22, [rack, room]);
+  // It holds; its feet let go; then all of it comes.
+  clang(CUES.pull + 0.08, 0.55, 210, 0.8, rack, room);
+  creak(CUES.pull + 0.05, 0.5, 26, 34, 0.14, [rack, room]);
+  creak(CUES.pull + 0.45, 0.85, 34, 78, 0.24, [rack, room]);
+  send(
+    chain(
+      air(white, CUES.pull + 0.45, CUES.pull + 1.0),
+      filter("bandpass", 1500, 3),
+      envelope([
+        [CUES.pull + 0.45, 0],
+        [CUES.pull + 0.55, 0.2],
+        [CUES.pull + 1.0, 0],
+      ]),
+    ),
+    rack,
+    room,
+  );
+  for (const t of knocks) {
+    carton(t, 1.5, worker, room);
+    thump(t, 120, 50, 0.25, 0.8, [worker, master]);
+  }
   shout(CUES.strike, 0.5, 150, 0.9, worker, room);
   thump(CUES.strike, 120, 44, 0.35, 1.2, [rack, master]);
   for (const [after, level, pitch, length] of [
@@ -621,10 +676,10 @@ export async function renderSoundtrack(rate = 44100) {
     );
   // Counted, quick and small: three grains going up.
   for (const [i, f] of [1046.5, 1318.5, 1568].entries())
-    note(CUES.xp + 0.1 + 0.07 * i, f, 0.07, 0.7);
+    note(CUES.xp + 0.1 + 0.07 * i, f, 0.05, 0.7);
   thump(CUES.xp, 64, 40, 0.5, 0.3);
   for (const [i, f] of [1174.7, 1568, 1975.5, 2349].entries())
-    note(CUES.bonus + 0.08 + 0.055 * i, f, 0.055, 0.8);
+    note(CUES.bonus + 0.08 + 0.055 * i, f, 0.038, 0.8);
   // The level: it comes from under him, opens, and stays a while.
   const { level } = CUES;
   send(
@@ -640,16 +695,16 @@ export async function renderSoundtrack(rate = 44100) {
     master,
     space,
   );
-  thump(level, 52, 30, 1.8, 0.9, [master, space]);
+  thump(level, 52, 30, 1.8, 0.7, [master, space]);
   for (const [i, f] of [146.8, 220, 293.7, 440, 587.3, 880].entries()) {
-    note(level + 0.05 * i, f, 0.085 / (1 + 0.25 * i), 3.2, "triangle");
-    note(level + 0.05 * i, f * 1.003, 0.05 / (1 + 0.25 * i), 3.2);
+    note(level + 0.05 * i, f, 0.064 / (1 + 0.25 * i), 4.1, "triangle");
+    note(level + 0.05 * i, f * 1.003, 0.038 / (1 + 0.25 * i), 4.1);
   }
   for (const [i, f] of [1760, 2349, 2637].entries())
     note(level + 0.35 + 0.11 * i, f, 0.03, 1.6);
 
   /* ---- Black ---------------------------------------------------------------- */
-  thump(end, 74, 24, 2.4, 0.7, [master, space]);
+  thump(end, 74, 24, 1.8, 0.32, [master, space]);
   breathe(end + 0.3, 0.9, 0.6);
   return mixer.finish();
 }

@@ -9,10 +9,11 @@ import { SHOP } from "./shop-plan.js";
 const OPPOSITE = -14.92;
 const OWN = STREET.door - 0.12;
 
-function frontTexture(seed, lit) {
+function frontTexture(seed, lit, tone = "#737a7b", flaps = null) {
   const random = seeded(seed);
   return canvasTexture(1024, 1024, (ctx, w, h) => {
-    ctx.fillStyle = "#737a7b";
+    // Stone, render or brick: no two owners cleaned theirs the same year.
+    ctx.fillStyle = tone;
     ctx.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 32) {
       ctx.fillStyle = "rgba(0,0,0,0.10)";
@@ -40,7 +41,21 @@ function frontTexture(seed, lit) {
         if (on) {
           ctx.fillStyle = "rgba(255,222,170,0.55)";
           ctx.fillRect(x + 8, y + 6, 88, 70);
-        } else if (random() < 0.35) {
+        } else if (random() < 0.34) {
+          // Curtains, drawn or not, and a room behind them.
+          const shut = random() < 0.4;
+          ctx.fillStyle = ["#8f9391", "#7f7668", "#6c7880"][
+            Math.floor(3 * random())
+          ];
+          const part = shut ? 50 : 16 + 16 * random();
+          ctx.fillRect(x, y, part, 166);
+          ctx.fillRect(x + 104 - part, y, part, 166);
+          ctx.fillStyle = "rgba(20,24,28,0.25)";
+          for (let i = 0; i < part; i += 9) {
+            ctx.fillRect(x + i, y, 3, 166);
+            ctx.fillRect(x + 101 - i, y, 3, 166);
+          }
+        } else if (random() < 0.4) {
           // Shutters, half down.
           ctx.fillStyle = "#6d7473";
           ctx.fillRect(x, y, 104, 40 + random() * 100);
@@ -50,6 +65,15 @@ function frontTexture(seed, lit) {
         }
         ctx.fillStyle = "#7c8382";
         ctx.fillRect(x + 49, y, 6, 166);
+        if (flaps && random() < 0.7) {
+          // Wooden shutters folded back against the wall.
+          for (const sx of [x - 44, x + 110]) {
+            ctx.fillStyle = flaps;
+            ctx.fillRect(sx, y - 4, 38, 172);
+            ctx.fillStyle = "rgba(0,0,0,0.28)";
+            for (let i = 0; i < 20; i++) ctx.fillRect(sx + 4, y + 8 * i, 30, 2);
+          }
+        }
         ctx.fillStyle = "#23292b";
         for (let i = 0; i < 12; i++)
           ctx.fillRect(x - 6 + i * 10, y + 112, 3, 54);
@@ -151,6 +175,8 @@ export function createAvenue(scene) {
     frontTexture(17, true),
     frontTexture(29, true),
     frontTexture(53, false),
+    frontTexture(71, true, "#857d70", "#4c5d58"),
+    frontTexture(88, true, "#6b6462", "#5b4a44"),
   ];
   const built = [];
   for (let i = 0; i < 7; i++) {
@@ -167,7 +193,7 @@ export function createAvenue(scene) {
       3.6,
       14.4,
       Math.PI / 2,
-      fronts[i % 3],
+      fronts[[0, 3, 1, 4, 0, 3, 1][i]],
     );
     wallAt(
       "Façade côté Adam",
@@ -177,7 +203,7 @@ export function createAvenue(scene) {
       2.95,
       13.75,
       -Math.PI / 2,
-      fronts[(i + 1) % 3],
+      fronts[[3, 1, 4, 0, 4, 1, 3][i]],
     );
   }
   frontRelief(root, built);
