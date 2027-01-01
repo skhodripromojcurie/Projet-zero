@@ -23,6 +23,7 @@ import { manAt, womanAt } from "./people.js";
 import {
   bagAt,
   bottleAt,
+  bottleAxis,
   draughtAt,
   dripAt,
   FLOOR,
@@ -48,18 +49,25 @@ const AT = {
     [50.2, -20.46],
     [58.9, -20.48],
     [62.5, -20.5],
-    [CUES.grab - 0.1, -20.44],
-    [CUES.set, -20.5],
-    [CUES.zip, -20.44],
-    [CUES.rub, -20.46],
+    // A step towards each thing: an arm is only so long.
+    [CUES.grab - 0.1, -20.24],
+    [CUES.lift + 0.2, -20.25],
+    [CUES.set - 0.35, -20.34],
+    [CUES.zip, -20.35],
+    [CUES.zipped, -20.34],
+    [CUES.bottle - 0.05, -20.22],
+    [CUES.bottle + 0.15, -20.22],
+    [CUES.inside - 0.4, -20.25],
+    [CUES.inside + 0.1, -20.26],
+    [CUES.rub, -20.44],
     [CUES.rub + 0.8, -20.5],
     [CUES.leave, -20.5],
     [CUES.leave + 0.75, -20.36],
-    [CUES.cover, -20.02],
-    [CUES.shock + 0.02, -20.0],
-    [CUES.shock + 0.45, -20.13],
-    [CUES.last, -20.14],
-    [CUES.last + 0.1, -20.18],
+    [CUES.cover, -19.97],
+    [CUES.shock + 0.02, -19.95],
+    [CUES.shock + 0.45, -20.06],
+    [CUES.last, -20.07],
+    [CUES.last + 0.1, -20.11],
   ],
   y: [
     [0, START.path[1] - FLOOR],
@@ -85,15 +93,21 @@ const AT = {
     [CUES.back + 2.5, -2.33],
     [58.9, -2.35],
     [61.2, -2.5],
-    [CUES.grab - 0.1, -2.9],
-    [CUES.set, -2.72],
-    [CUES.bottle - 0.1, -2.84],
-    [CUES.inside - 0.2, -2.72],
+    [CUES.grab - 0.1, -2.92],
+    [CUES.lift + 0.2, -2.88],
+    [CUES.set - 0.35, -2.56],
+    [CUES.zip, -2.58],
+    [CUES.zipped, -2.5],
+    [CUES.bottle - 0.05, -3.12],
+    [CUES.bottle + 0.15, -3.1],
+    [CUES.inside - 0.4, -2.56],
+    [CUES.inside + 0.1, -2.54],
+    [CUES.rub, -2.66],
     [CUES.leave, -2.7],
     [CUES.leave + 0.75, -2.15],
-    [CUES.cover, -1.24],
-    [CUES.shock + 0.02, -1.24],
-    [CUES.shock + 0.45, -1.3],
+    [CUES.cover, -1.12],
+    [CUES.shock + 0.02, -1.11],
+    [CUES.shock + 0.45, -1.14],
   ],
 };
 export const pathAt = (t) => [
@@ -163,8 +177,8 @@ const LOOKS = [
   [CUES.ask - 0.1, 0.5, { yaw: PANE.yaw, pitch: PANE.pitch - 0.05 }],
   [CUES.confirm + 0.25, 0.7, { yaw: PANE.yaw, pitch: 0.0 }],
   // One sound after the other, each from where it is.
-  [CUES.neon - 0.1, 0.75, [-21.75, FLOOR + 2.3, -0.95]],
-  [CUES.drop - 0.5, 0.7, [CORNER.leak.x, FLOOR + 0.35, CORNER.leak.z]],
+  [CUES.neon - 0.35, 0.65, [-21.75, FLOOR + 2.3, -0.95]],
+  [CUES.drop - 1.2, 0.7, [CORNER.leak.x, FLOOR + 0.2, CORNER.leak.z]],
   [CUES.slipOfPaper + 0.08, 0.6, [-21.1, FLOOR + 1.34, 0]],
   [CUES.metal + 0.08, 0.4, [-21.55, FLOOR + 0.75, -0.9]],
   [CUES.hand + 0.05, 0.6, handSpot],
@@ -185,9 +199,9 @@ const LOOKS = [
   [CUES.rub + 0.4, 0.8, up([-19.9, 1.16, -2.3])],
   [CUES.clink + 0.06, 0.75, [-19.66, FLOOR + 1.35, -1.0]],
   [CUES.leave + 0.5, 0.9, [window.x, window.y - 0.05, -2.5]],
-  [CUES.palm - 0.02, 0.4, [window.x, window.y, -2.5]],
-  [CUES.other + 0.02, 0.4, [window.x, window.y + 0.05, -3.05]],
-  [CUES.face + 0.15, 0.5, [window.x, window.y + 0.06, -2.8]],
+  [CUES.palm - 0.02, 0.4, [window.x, window.y + 0.02, -2.72]],
+  [CUES.other + 0.02, 0.4, [window.x, window.y + 0.06, -3.15]],
+  [CUES.face + 0.15, 0.5, [window.x, window.y + 0.06, -2.98]],
 ];
 const { look, facing } = createGaze({
   looks: LOOKS,
@@ -225,9 +239,9 @@ const CARRY = [
   [CUES.rub + 0.3, ...HUNG],
   // His fingers close again before he knows why.
   [CUES.clink + 1.6, [0.24, -0.36, 0.4], [-0.35, 0.55, 0.76]],
-  [CUES.cover, [0.23, -0.31, 0.38], [-0.3, 0.72, 0.62]],
-  [CUES.shock, [0.23, -0.31, 0.38], [-0.3, 0.72, 0.62]],
-  [CUES.shock + 0.3, [0.2, -0.25, 0.36], [-0.5, 0.74, 0.44]],
+  [CUES.cover, [0.27, -0.42, 0.34], [-0.12, 0.5, 0.86]],
+  [CUES.shock, [0.27, -0.42, 0.34], [-0.12, 0.5, 0.86]],
+  [CUES.shock + 0.3, [0.25, -0.33, 0.36], [-0.2, 0.72, 0.66]],
 ];
 function carried(t) {
   let i = CARRY.findIndex(([at]) => at > t);
@@ -349,7 +363,7 @@ export function sampleEpisode(time) {
           [48.6, 60],
           [CUES.neon, 58],
           [CUES.neon + 0.9, 46],
-          [CUES.drop, 32],
+          [CUES.drop - 0.3, 30],
           [CUES.slipOfPaper + 0.5, 36],
           [CUES.metal + 0.3, 44],
           [56.2, 50],
@@ -359,9 +373,9 @@ export function sampleEpisode(time) {
           [CUES.rub, 62],
           [CUES.clink + 0.4, 54],
           [CUES.leave + 0.7, 56],
-          [CUES.palm - 0.1, 36],
-          [CUES.face, 34],
-          [CUES.shock + 0.5, 33],
+          [CUES.palm - 0.1, 30],
+          [CUES.face, 27],
+          [CUES.shock + 0.5, 25],
         ],
         t,
       ),
@@ -414,13 +428,14 @@ export function sampleEpisode(time) {
   const along = [-bx, 0, by];
   const loop = fist(
     "L",
-    inBag([0, 0.0, -0.05]),
+    inBag([0.022, 0, -0.05]),
     along.map((v) => -v),
     [0.55, -0.75, 0],
   );
   const slider = inBag(sliderAt(bag.zip));
-  const grip = water.at.map((v, i) => v + BOTTLE.grip * (i === 1));
-  const round = fist("L", grip, [0, 1, 0], [0.72, -0.1, -0.68], [0.08, 0.058]);
+  const standsUp = bottleAxis(water.tilt);
+  const grip = water.at.map((v, i) => v + BOTTLE.grip * standsUp[i]);
+  const round = fist("L", grip, standsUp, [0.72, -0.1, -0.68], [0.08, 0.058]);
   const letGo = CUES.inside - 0.12;
   const hands = {
     L: [
@@ -502,10 +517,11 @@ export function sampleEpisode(time) {
           CUES.zipped + 0.02,
           CUES.zipped + 0.4,
         ),
-        target: [slider[0] - 0.13, slider[1] + 0.075, slider[2] - 0.045],
-        fingers: [0.82, -0.52, 0.22],
+        target: [slider[0] - 0.135, slider[1] + 0.075, slider[2] - 0.045],
+        fingers: [0.66, -0.7, 0.26],
         palm: [-0.25, -0.62, 0.74],
-        curl: 0.62,
+        curl: 0.8,
+        grasp: 0.55,
         elbow: [-0.3, -0.8, -0.5],
       },
       {

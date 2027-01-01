@@ -137,8 +137,8 @@ export function createStaffCorner(parent) {
     emissiveIntensity: 0.55,
     roughness: 0.05,
   });
-  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 14, 12), wet);
-  const swell = new THREE.Mesh(new THREE.SphereGeometry(0.006, 14, 12), wet);
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.008, 14, 12), wet);
+  const swell = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 12), wet);
   const puddle = new THREE.Mesh(
     new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2),
     new THREE.ShaderMaterial({
@@ -154,12 +154,12 @@ export function createStaffCorner(parent) {
           float ring = 0.0;
           for (int i = 0; i < 3; i++) {
             float at = (uSince - float(i) * 0.09) * 0.85;
-            ring += exp(-pow((r - at) * 26.0, 2.0)) * step(0.0, at);
+            ring += exp(-pow((r - at) * 48.0, 2.0)) * step(0.0, at);
           }
           ring *= exp(-uSince * 2.1);
-          vec3 c = vec3(0.035, 0.05, 0.065) + vec3(0.5, 0.62, 0.72) * ring
+          vec3 c = vec3(0.006, 0.009, 0.012) + vec3(0.07, 0.085, 0.1) * ring
             + vec3(0.09, 0.13, 0.17) * smoothstep(0.35, -0.5, vP.x);
-          gl_FragColor = vec4(c, edge * (0.62 + 0.3 * ring));
+          gl_FragColor = vec4(c, edge * (0.7 + 0.2 * ring));
         }`,
     }),
   );
@@ -187,6 +187,11 @@ export function createStaffCorner(parent) {
   paper.position.set(...CORNER.slip);
   paper.castShadow = true;
   root.add(paper);
+
+  // What little light comes round the door.
+  const fill = new THREE.PointLight("#b7c3c0", 1.1, 3.2, 1.3);
+  fill.position.set(-20.85, 2.05, -2.75);
+  root.add(fill);
 
   const bag = createBackpack(root);
   const bottle = createBottle(root);

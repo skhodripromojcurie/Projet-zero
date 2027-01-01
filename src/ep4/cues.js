@@ -21,11 +21,11 @@ export const CUES = {
   ask: 46.1,
   confirm: 48.35,
   surge: 49.35,
-  neon: 50.9,
+  neon: 50.5,
   drop: 52.55, // It hits the water.
-  slipOfPaper: 53.65,
-  metal: 54.55,
-  hand: 55.1,
+  slipOfPaper: 53.15,
+  metal: 54.2,
+  hand: 54.95,
   spot: 60.5, // The bag.
   grab: 63.5,
   lift: 63.75,

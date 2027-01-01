@@ -142,7 +142,7 @@ export function bottleAt(t) {
     above,
     over,
   );
-  at[0] -= 0.1 * Math.sin(Math.PI * over);
+  at[0] -= 0.03 * Math.sin(Math.PI * over);
   at[1] += 0.04 * Math.sin(Math.PI * over) - 0.21 * into;
   at[1] = mix(at[1], BOTTOM, gone * gone);
   return {
@@ -161,4 +161,18 @@ export function glassAt(t) {
   const hit = (at, force) =>
     t < at ? 0 : force * Math.exp(-(t - at) * 9) * Math.sin((t - at) * 95);
   return hit(CUES.shock, 0.004) + hit(CUES.last, 0.009);
+}
+
+/** Which way the bottle points: [x, y, z]. */
+export function bottleAxis([a, b, c]) {
+  const [x, y, z] = [
+    -Math.sin(c),
+    Math.cos(a) * Math.cos(c),
+    Math.sin(a) * Math.cos(c),
+  ];
+  return [
+    x * Math.cos(b) + z * Math.sin(b),
+    y,
+    -x * Math.sin(b) + z * Math.cos(b),
+  ];
 }

@@ -13,6 +13,7 @@ export const BOTTLE = { height: 0.314, grip: 0.15, radius: 0.043 };
 const ROUND = 56;
 const TALL = 26;
 const BACK = -0.06;
+const MOUTH = 0.086; // Half of its opening, seen from above.
 
 function nylon() {
   const random = seeded(88);
@@ -53,11 +54,7 @@ function shape(u, v, { zip, gape, sag }) {
   const square = (k) => Math.sign(k) * Math.abs(k) ** 0.62;
   const x = half * square(c);
   // The slider runs from his left to his right: open behind it only.
-  const passed = smooth(
-    0,
-    0.05,
-    (zip * 1.15 - 0.07) * PACK.width - (x + PACK.width / 2),
-  );
+  const passed = smooth(0, 0.05, (zip * 1.15 - 0.07) * 2 * MOUTH - (x + MOUTH));
   const mouth =
     0.007 + 0.064 * passed * gape * (1 - (x / (half + 0.004)) ** 4 * 0.8);
   const belly = (PACK.depth / 2) * mix(0.8, 1, foot) * (1 - 0.16 * v) * squash;
@@ -85,14 +82,14 @@ function shape(u, v, { zip, gape, sag }) {
 export function createBackpack(parent) {
   const root = group(parent, "Sac à dos");
   const cloth = new THREE.MeshStandardMaterial({
-    color: "#3b444c",
+    color: "#70716c",
     map: nylon(),
     roughness: 0.82,
     side: THREE.DoubleSide,
   });
   cloth.bumpMap = cloth.map;
   cloth.bumpScale = 0.5;
-  const trim = material("#15181b", 0.7);
+  const trim = material("#22272b", 0.7);
   const metal = material("#8d9396", 0.4, { metalness: 0.7 });
 
   const body = new THREE.PlaneGeometry(1, 1, ROUND, TALL);
@@ -214,7 +211,7 @@ export function createBackpack(parent) {
       teeth.computeBoundingSphere();
       const along = clamp(form.zip * 1.15 - 0.07, 0.02, 0.98) - 0.5;
       const [, top] = shape(0.25, 1, form);
-      slider.position.set(along * PACK.width * 0.9, top + 0.006, BACK + 0.03);
+      slider.position.set(along * 2 * MOUTH, top + 0.006, BACK + 0.03);
       const [, low, front] = shape(0.25, 0.3, form);
       pocket.position.set(0, low, front - 0.008);
       seam.position.set(0, low + 0.062, front + 0.017);
@@ -224,7 +221,7 @@ export function createBackpack(parent) {
 }
 /** Where the slider is, in the frame of the bag. */
 export const sliderAt = (zip) => [
-  (clamp(zip * 1.15 - 0.07, 0.02, 0.98) - 0.5) * PACK.width * 0.9,
+  (clamp(zip * 1.15 - 0.07, 0.02, 0.98) - 0.5) * 2 * MOUTH,
   -PACK.drop + 0.006,
   BACK + 0.04,
 ];
