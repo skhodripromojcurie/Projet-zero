@@ -35,6 +35,9 @@ Dans le cloud, le cache npm peut être dirigé vers /workspace/.npm-cache.
 Si Chromium système existe : `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`.
 Les captures sont dans artifacts/ (ignoré). Vérifier aussi visuellement cadrage, lumière,
 notification, affichage téléphone et absence de changements d’apparence entre images.
+Avant tout tournage d'un épisode, suivre `docs/avant-tournage.md` : aucune collision visible
+(`node tools/video/controler-collisions.mjs <épisode>`, serveur de développement lancé).
+Tenir `docs/suivi.md` à jour à chaque étape et redonner cette liste à l'utilisateur.
 Conserver le package-lock.json et préférer npm ci aux installations non verrouillées.
 
 ## Déploiement Pages

@@ -9,7 +9,7 @@ import {
 } from "../environments/aftermath.js";
 import { createHallway } from "../environments/hallway.js";
 import { createEntrance } from "../environments/entrance.js";
-import { createIronBar } from "../environments/iron-bar.js";
+import { createIronBar, layBar } from "../environments/iron-bar.js";
 import { createLanding } from "../environments/landing.js";
 import { createShop } from "../environments/shop.js";
 import { createStreet } from "../environments/street.js";
@@ -127,8 +127,6 @@ export function createFirstBloodShot(canvas, config, cast) {
   const night = scene.background.clone();
   const morning = new THREE.Color("#66798a");
   const haze = [scene.fog.color.clone(), new THREE.Color("#71828f")];
-  const up = new THREE.Vector3(0, 1, 0);
-  const along = new THREE.Vector3();
 
   return {
     render(time) {
@@ -195,8 +193,7 @@ export function createFirstBloodShot(canvas, config, cast) {
       bulb.intensity = power.bulb * s.storeLight;
       parts.tubes.store.color.copy(colour.store).multiplyScalar(s.storeLight);
 
-      bar.position.set(...s.bar.at);
-      bar.quaternion.setFromUnitVectors(up, along.set(...s.bar.dir));
+      layBar(bar, s.bar);
 
       people.first.apply(firstAt(time), config, time);
       packAt(time).forEach((state, i) =>

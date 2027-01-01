@@ -14,7 +14,7 @@ import {
   gazeAt as lastGaze,
   sampleEpisode as lastEpisode,
 } from "../ep2/timeline.js";
-import { fist, gazeFrame, lerp, unit } from "../pov/held.js";
+import { fist, gazeFrame, lerp, pinch, unit } from "../pov/held.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { BAR_HOME, RACK, SHOP } from "../environments/shop-plan.js";
 import { WELL } from "../environments/stairs-plan.js";
@@ -148,12 +148,13 @@ const INSIDE = {
     [35.2, -17.92],
     [36.6, -18.05],
     [CUES.reach, -18.62],
-    [CUES.take + 0.1, -18.8],
+    [CUES.take - 0.1, -18.84],
+    [CUES.take + 0.35, -18.84],
     [CUES.identify, -18.2],
     [47.4, -18.15],
     [49.6, -18.6],
-    [CUES.push + 0.1, -19.0],
-    [51.7, -19.3],
+    [CUES.push - 0.05, -19.36],
+    [51.7, -19.55],
     [52.3, -19.95],
     [CUES.shoe + 0.8, -20.75],
     [CUES.surge, -20.8],
@@ -188,7 +189,9 @@ const INSIDE = {
     [35.1, 1.24],
     [36.3, 1.58],
     [CUES.reach - 0.6, 1.56],
-    [CUES.take, 1.12],
+    // Low enough for his arm, and not up again before the bar.
+    [CUES.take - 0.1, 1.0],
+    [CUES.take + 0.35, 1.04],
     [CUES.identify, 1.6],
     [CUES.surge, 1.6],
     [CUES.surge + 0.4, 1.52],
@@ -409,6 +412,11 @@ const READY = [
   [0.2, -0.34, 0.42],
   [-0.3, 0.5, 0.82],
 ];
+// Nearly upright against him: the door comes close.
+const UPRIGHT = [
+  [0.24, -0.33, 0.32],
+  [-0.12, 0.92, 0.3],
+];
 const CARRY = [
   [CUES.take + 0.35, ...LOW],
   [CUES.identify - 0.1, [0.135, -0.22, 0.46], [-0.84, 0.42, 0.12]],
@@ -417,6 +425,10 @@ const CARRY = [
   [45.4, [0.17, -0.27, 0.45], [-0.72, 0.5, 0.3]],
   [CUES.noise, [0.17, -0.28, 0.44], [-0.72, 0.5, 0.3]],
   [CUES.noise + 0.5, ...READY],
+  [49.5, ...READY],
+  [CUES.push - 0.3, ...UPRIGHT],
+  [51.8, ...UPRIGHT],
+  [52.8, ...READY],
   [CUES.surge, ...READY],
   [CUES.surge + 0.4, [0.22, -0.3, 0.34], [-0.72, 0.6, 0.2]],
   // Brought across, both hands on it, before he is there.
@@ -466,7 +478,7 @@ export function barAt(t, camera) {
   if (t < CUES.take + 0.05) return barHome;
   const frame = chestFrame(t, camera);
   const hold = carried(t);
-  const k = smoother(CUES.take + 0.08, CUES.take + 1.2, t);
+  const k = smoother(CUES.take + 0.08, CUES.take + 0.95, t);
   const tremor =
     0.004 +
     0.006 * smooth(CUES.surge, CUES.surge + 0.4, t) +
@@ -723,6 +735,7 @@ export function sampleEpisode(time) {
     palm: lerp(right.palm, flat.palm, pushing),
     fingers: lerp(right.fingers, flat.fingers, pushing),
     target: lerp(right.target, flat.target, pushing),
+    across: lerp(right.across, flat.across, pushing),
   };
   const raised = between(66.5, 67.2, 68.6, 69.4);
   const hands = {
@@ -747,19 +760,19 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(28.1, 28.8, 34.7, 35.5),
-        target: [-17.4 + tremble(31, 0.002), FLOOR + 1.035, -3.02],
+        target: [-17.44 + tremble(31, 0.002), FLOOR + 1.035, -3.52],
         fingers: [0.95, -0.05, -0.3],
         palm: [0, -1, 0],
         curl: 0.22 + 0.25 * between(CUES.pause, CUES.pause + 0.3, 33, 34),
-        elbow: [-0.3, -0.8, 0.5],
+        elbow: [-0.5, -0.8, -0.5],
       },
       {
         world: true,
-        weight: between(CUES.push - 0.55, CUES.push, 52.0, 52.7),
+        weight: between(CUES.push - 0.5, CUES.push, 51.6, 52.1),
         target: onDoor(
           [SHOP.back - 0.06, SHOP.inner.z + SHOP.inner.half - 0.01],
           store,
-          0.66,
+          0.52,
           FLOOR + 1.22 + tremble(32),
           0.045,
         ),
@@ -852,7 +865,7 @@ export function sampleEpisode(time) {
       },
       {
         world: true,
-        weight: between(CUES.shop - 0.35, CUES.shop + 0.05, 22.6, 23.0),
+        weight: between(CUES.shop - 0.35, CUES.shop + 0.05, 22.2, 22.55),
         target: onDoor(shopHinge, shop, 0.79, FLOOR + 1.12, 0.12),
         fingers: [-Math.cos(shop), 0.35, 0.3 + Math.sin(shop)],
         palm: [-Math.cos(shop), -0.1, Math.sin(shop) - 0.35],
@@ -872,10 +885,14 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(CUES.bolt - 0.25, CUES.bolt + 0.08, 26.2, 26.55),
-        target: [SHOP.front - 0.165, FLOOR + 1.36, shopHinge[1] - 0.83 + 0.05],
-        fingers: [0.86, 0.4, -0.15],
-        palm: [0.2, -0.2 - 0.4 * boltAt(t), -0.95],
-        curl: 0.72,
+        ...pinch(
+          "R",
+          [SHOP.front - 0.074, FLOOR + 1.42, -1.44],
+          [0.86, 0.4, -0.15],
+          [0.2, -0.2 - 0.4 * boltAt(t), -0.95],
+        ),
+        curl: 0.6,
+        pinch: 1,
         elbow: [-0.3, -0.9, 0.4],
       },
       {
@@ -941,7 +958,11 @@ export function sampleEpisode(time) {
       ],
       t,
     ),
-    bar,
+    bar: {
+      ...bar,
+      across: gripped.across,
+      held: smoother(CUES.take - 0.05, CUES.take + 0.3, t),
+    },
     streetDoor: street,
     shopDoor: shop,
     bolt: boltAt(t),

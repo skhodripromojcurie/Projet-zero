@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Banc des mains · Projet Zéro</title>
+<script type="module">
+  // Les mains d'Adam vues de près, sous quatre angles : la barre, une poignée,
+  // la main ouverte. npm run dev, puis /tools/video/banc-des-mains.html
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import { createIronBar } from "/src/environments/iron-bar.js";
+  import { createArms } from "/src/pov/arms.js";
+  import { fist, pinch } from "/src/pov/held.js";
+  import { publicAssetUrl } from "/src/assets/paths.js";
+
+  const W = 360;
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setScissorTest(true);
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#30363d");
+  scene.add(new THREE.HemisphereLight("#ffffff", "#30343a", 1.6));
+  const sun = new THREE.DirectionalLight("#ffffff", 2.4);
+  sun.position.set(-1, 2, 2);
+  scene.add(sun);
+  const { scene: adam } = await new GLTFLoader().loadAsync(
+    publicAssetUrl("assets/models/Adam_Morel_candidat.glb"),
+  );
+  scene.add(adam);
+  adam.updateMatrixWorld(true);
+  adam.traverse((o) => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    o.material.transparent = false;
+    o.material.depthWrite = true;
+  });
+  const arms = createArms(adam);
+  const held = new THREE.Group();
+  createIronBar(held);
+  scene.add(held);
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.004),
+    new THREE.MeshBasicMaterial({ color: "#ff3020" }),
+  );
+  scene.add(dot);
+  const V = (...a) => new THREE.Vector3(...a);
+  const AT = { R: [-0.25, 1.25, 0.42], L: [0.25, 1.25, 0.42] };
+  const poses = [
+    ["R", 0, 0],
+    ["R", 1.15, 1],
+    ["L", 1.15, 1],
+    ["R", 0.35, 0],
+    ["R", 0.6, 0, 1],
+    ["L", 0.6, 0, 1],
+  ];
+  const views = [
+    [0, 0.05, 1],
+    [1, 0.05, 0.1],
+    [-1, 0.05, 0.1],
+    [0, 1, 0.3],
+    [0, -0.1, -1],
+  ];
+  renderer.setSize(W * views.length, W * poses.length);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.45, 0.9);
+  poses.forEach(([side, curl, grasp, small], row) => {
+    const at = AT[side];
+    const mirror = side === "L" ? -1 : 1;
+    const grip = small
+      ? pinch(side, at, [0.85 * mirror, 0, 0.5], [0.5 * mirror, 0, -0.85])
+      : fist(side, at, [0, 1, 0], [0.5 * mirror, 0, -0.85]);
+    const own = (key) => V(...grip[key]);
+    arms.reach(side, {
+      weight: 1,
+      target: own("target"),
+      fingers: own("fingers"),
+      palm: own("palm"),
+      elbow: V(-0.4 * mirror, -1, -0.2),
+      curl,
+      grasp,
+      pinch: small,
+    });
+    dot.visible = Boolean(small);
+    dot.position.set(...at);
+    held.visible = curl > 0.9;
+    held.position.set(...at);
+    if (!small)
+      held.quaternion.setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(
+          own("across"),
+          V(0, 1, 0),
+          own("across").cross(V(0, 1, 0)),
+        ),
+      );
+    views.forEach((view, column) => {
+      const centre = V(...at);
+      camera.position
+        .copy(centre)
+        .addScaledVector(V(...view).normalize(), 0.62);
+      camera.lookAt(centre);
+      const box = [column * W, (poses.length - 1 - row) * W, W, W];
+      renderer.setViewport(...box);
+      renderer.setScissor(...box);
+      renderer.render(scene, camera);
+    });
+  });
+  document.body.dataset.ready = "true";
+</script>

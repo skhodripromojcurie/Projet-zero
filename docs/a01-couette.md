@@ -4,6 +4,7 @@
 
 L'ancienne couette était une surface figée, réglée pour le rig procédural. Avec
 `Adam_Morel.glb`, le corps la traversait :
+
 - couché, Adam était enfoui sous une nappe plate dont seules les mains dépassaient ;
 - assis, son torse sortait tout droit de la surface ;
 - ses mains et ses pieds s'y enfonçaient.

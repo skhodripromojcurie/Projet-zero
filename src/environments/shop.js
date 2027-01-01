@@ -164,7 +164,7 @@ const labelTexture = () =>
   });
 
 /** Water, by the dozen. */
-function bottles(parent, places) {
+export function bottles(parent, places) {
   const shape = [
     [0, 0],
     [0.041, 0],

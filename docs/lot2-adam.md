@@ -7,15 +7,15 @@ plan, avant toute intégration dans le plan A01.
 
 ## État au moment de cette PR
 
-| Élément | État |
-| --- | --- |
-| Évaluation d'un GLB dans le studio (en pied, gros plan, rapport) | ✅ fonctionne, testé dans Chromium |
-| Scripts Blender : évaluation, habillage, expressions, export | ✅ testés dans le cloud sur un mannequin de test, et à chaque push en CI |
-| Pilotage d'un squelette MPFB en pose A par le studio | ✅ testé sur un export Blender réel |
-| Essai sur `Adam_Morel.glb` | ⏳ à faire sur votre PC (le fichier n'est pas dans le dépôt) |
-| Qualité du visage, des plis et des expressions sur le vrai Adam | ⏳ à juger sur les rendus produits |
-| Chargement d'un GLB habillé dans le plan A01 | ✅ essayé localement avec le mannequin habillé : lit, redressement, regard, lumière sans retouche |
-| Intégration d'Adam dans le plan A01 | ⛔ volontairement non faite avant votre validation |
+| Élément                                                          | État                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Évaluation d'un GLB dans le studio (en pied, gros plan, rapport) | ✅ fonctionne, testé dans Chromium                                                                |
+| Scripts Blender : évaluation, habillage, expressions, export     | ✅ testés dans le cloud sur un mannequin de test, et à chaque push en CI                          |
+| Pilotage d'un squelette MPFB en pose A par le studio             | ✅ testé sur un export Blender réel                                                               |
+| Essai sur `Adam_Morel.glb`                                       | ⏳ à faire sur votre PC (le fichier n'est pas dans le dépôt)                                      |
+| Qualité du visage, des plis et des expressions sur le vrai Adam  | ⏳ à juger sur les rendus produits                                                                |
+| Chargement d'un GLB habillé dans le plan A01                     | ✅ essayé localement avec le mannequin habillé : lit, redressement, regard, lumière sans retouche |
+| Intégration d'Adam dans le plan A01                              | ⛔ volontairement non faite avant votre validation                                                |
 
 Les scripts ont été mis au point sur un mannequin sans visage. Ils sont robustes sur
 ce mannequin, mais **le résultat sur Adam reste à voir** : les plis, la capuche et
@@ -37,21 +37,21 @@ Le fichier est lu par le navigateur uniquement : il n'est ni envoyé, ni enregis
 Prérequis : Blender 4.2 LTS ou plus récent, installé normalement.
 
 1. Récupérer le dépôt sur la branche `claude/projet-zero-lot2-adam` (GitHub Desktop :
-   *Current branch* › cette branche ; ou bouton *Code › Download ZIP* sur GitHub).
+   _Current branch_ › cette branche ; ou bouton _Code › Download ZIP_ sur GitHub).
 2. Dans l'explorateur Windows, ouvrir le dossier `tools\blender`.
 3. **Glisser `Adam_Morel.glb` sur `preparer_adam.bat`.** Une fenêtre noire s'ouvre et
    affiche les étapes ; ne pas la fermer.
 4. À la fin, le dossier `Adam_Morel_projet_zero` s'ouvre à côté de votre fichier :
 
-| Dossier ou fichier | Contenu |
-| --- | --- |
-| `1-avant/` | rapport et rendus du modèle d'origine |
-| `3-expressions/` | un gros plan par expression faciale créée |
-| `4-apres/` | rendus en pied (face, trois-quarts, profil, dos), plan taille, gros plans |
-| `5-ambiance/` | mêmes rendus sous la lumière froide et chaude du plan A01 |
-| `adam_v1.glb` | le modèle prêt pour le studio |
-| `adam_v1.blend` | le fichier Blender correspondant, modifiable |
-| `bilan.txt` | résumé et alertes |
+| Dossier ou fichier | Contenu                                                                   |
+| ------------------ | ------------------------------------------------------------------------- |
+| `1-avant/`         | rapport et rendus du modèle d'origine                                     |
+| `3-expressions/`   | un gros plan par expression faciale créée                                 |
+| `4-apres/`         | rendus en pied (face, trois-quarts, profil, dos), plan taille, gros plans |
+| `5-ambiance/`      | mêmes rendus sous la lumière froide et chaude du plan A01                 |
+| `adam_v1.glb`      | le modèle prêt pour le studio                                             |
+| `adam_v1.blend`    | le fichier Blender correspondant, modifiable                              |
+| `bilan.txt`        | résumé et alertes                                                         |
 
 5. Ouvrir `adam_v1.glb` dans le studio avec **Évaluer un GLB local…** pour le voir
    bouger avec les poses du plan A01.
@@ -65,13 +65,13 @@ set BLENDER_EXE=C:\Program Files\Blender Foundation\Blender 4.2\blender.exe
 
 ## Ce que fait chaque script
 
-| Script | Rôle |
-| --- | --- |
-| `preparer_adam.py` / `.bat` | enchaîne tout, ne modifie jamais le fichier d'origine |
-| `evaluer_adam.py` | rapport technique et rendus Cycles en pied et en gros plan |
-| `habiller_adam.py` | sweat à capuche anthracite et jean sombre : découpe d'après le squelette, tissu posé au-dessus de la peau, simulation de tissu (tombé, volume), plis guidés aux poignets, coudes, ourlet, chevilles et genoux, capuche rabattue, poche kangourou, cordons ; poids du squelette transférés ; peau couverte retirée |
-| `expressions_adam.py` | expressions aux noms ARKit (clignements, yeux écarquillés, sourcils, mâchoire, commissures), déduites de la position des yeux — **expérimental** |
-| `mannequin_test.py` | mannequin de test créé par le projet, pour éprouver les scripts |
+| Script                      | Rôle                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preparer_adam.py` / `.bat` | enchaîne tout, ne modifie jamais le fichier d'origine                                                                                                                                                                                                                                                             |
+| `evaluer_adam.py`           | rapport technique et rendus Cycles en pied et en gros plan                                                                                                                                                                                                                                                        |
+| `habiller_adam.py`          | sweat à capuche anthracite et jean sombre : découpe d'après le squelette, tissu posé au-dessus de la peau, simulation de tissu (tombé, volume), plis guidés aux poignets, coudes, ourlet, chevilles et genoux, capuche rabattue, poche kangourou, cordons ; poids du squelette transférés ; peau couverte retirée |
+| `expressions_adam.py`       | expressions aux noms ARKit (clignements, yeux écarquillés, sourcils, mâchoire, commissures), déduites de la position des yeux — **expérimental**                                                                                                                                                                  |
+| `mannequin_test.py`         | mannequin de test créé par le projet, pour éprouver les scripts                                                                                                                                                                                                                                                   |
 
 Si `Adam_Morel.glb` porte déjà des vêtements MPFB, ils sont **retirés et remplacés**
 par le sweat et le jean (la liste s'affiche) ; cheveux, sourcils, cils, yeux, dents et

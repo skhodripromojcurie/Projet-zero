@@ -40,11 +40,11 @@ foot` côtés `L` et `R`. Repère de référence : debout, bras le long du corps
 vers +Z, Y vers le haut, mètres. Le profil (`src/characters/rig-profiles.js`) associe
 ces articulations aux noms d’os du modèle :
 
-| Profil        | Origine                         | État                                      |
-| ------------- | ------------------------------- | ----------------------------------------- |
-| `projet-zero` | export Blender du lot 2         | cible ; testé avec le mannequin technique |
-| `mixamo`      | auto-rig Mixamo (`mixamorig:*`) | correction de T-pose prévue, à valider    |
-| `mpfb`        | MPFB 2, squelette « game engine » | validé avec `Adam_Morel.glb` (lot 3)    |
+| Profil        | Origine                           | État                                      |
+| ------------- | --------------------------------- | ----------------------------------------- |
+| `projet-zero` | export Blender du lot 2           | cible ; testé avec le mannequin technique |
+| `mixamo`      | auto-rig Mixamo (`mixamorig:*`)   | correction de T-pose prévue, à valider    |
+| `mpfb`        | MPFB 2, squelette « game engine » | validé avec `Adam_Morel.glb` (lot 3)      |
 
 Les axes propres à chaque os sont gérés par le chargeur : une rotation exprimée dans le
 repère du personnage est transposée dans le repère de repos de l’os.

@@ -11,19 +11,34 @@ const EyeShader = {
     tDiffuse: { value: null },
     uBlur: { value: 0 },
     uLids: { value: 0 },
+    // Sharper senses: how much finer he sees, and the instant it changes.
+    uAcute: { value: 0 },
+    uSurge: { value: 0 },
     uAspect: { value: 9 / 16 },
   },
   vertexShader: `varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur; uniform float uLids; uniform float uAspect;
+    uniform float uAcute; uniform float uSurge;
     varying vec2 vUv;
     void main() {
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec2 away = vUv - 0.5;
+      vec2 uv = vUv - away * dot(away, away) * 0.09 * uSurge;
+      vec3 c = texture2D(tDiffuse, uv).rgb;
+      if (uAcute > 0.001) {
+        vec2 px = vec2(1.1 / uAspect, 1.1) / 1920.0;
+        vec3 near = 0.25 * (texture2D(tDiffuse, uv + px).rgb + texture2D(tDiffuse, uv - px).rgb
+          + texture2D(tDiffuse, uv + vec2(px.x, -px.y)).rgb + texture2D(tDiffuse, uv - vec2(px.x, -px.y)).rgb);
+        c = max(c + clamp(c - near, -0.06, 0.06) * 1.3 * uAcute, 0.0);
+        float grey = dot(c, vec3(0.3, 0.59, 0.11));
+        c = mix(vec3(grey), c, 1.0 + 0.1 * uAcute);
+      }
+      c *= 1.0 + 0.3 * uSurge * (0.25 - dot(away, away));
       if (uBlur > 0.003) {
         for (int i = 1; i < 48; i++) {
           float a = float(i) * 2.39996;
           float r = sqrt(float(i) / 48.0) * uBlur * 0.03;
-          c += texture2D(tDiffuse, vUv + r * vec2(cos(a) / uAspect, sin(a))).rgb;
+          c += texture2D(tDiffuse, uv + r * vec2(cos(a) / uAspect, sin(a))).rgb;
         }
         c /= 48.0;
       }
@@ -95,6 +110,7 @@ export function createViewer(
       const eye = head.clone().add(place([0, 0.075, 0.085]));
       eye.lerp(new THREE.Vector3(...s.camera.path), s.camera.free);
       eye.y += s.camera.lift;
+      arms?.rest();
       if (arms)
         for (const side of ["L", "R"]) {
           arms.curl(side, 0.3);
@@ -104,6 +120,7 @@ export function createViewer(
             const target = turn(goal.target);
             arms.reach(side, {
               ...goal,
+              stretch: goal.world ? 0.1 : 0,
               target: goal.world ? target : target.add(eye),
               fingers: turn(goal.fingers),
               palm: turn(goal.palm),
@@ -139,6 +156,8 @@ export function createViewer(
       } else panel.touch(null);
       eyes.uniforms.uBlur.value = s.blur;
       eyes.uniforms.uLids.value = s.inner ? 0 : s.lids;
+      eyes.uniforms.uAcute.value = s.acute ?? 0;
+      eyes.uniforms.uSurge.value = s.surge ?? 0;
       return eye;
     },
   };
