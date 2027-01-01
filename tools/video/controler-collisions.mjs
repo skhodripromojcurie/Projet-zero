@@ -28,7 +28,7 @@ const rows = await p.evaluate(
     const V = shot.camera.position.constructor,
       M = shot.camera.matrixWorld.constructor;
     const flat = [];
-    for (const [k, v] of Object.entries(shot.people))
+    for (const [k, v] of Object.entries(shot.people ?? {}))
       (Array.isArray(v) ? v.map((x, i) => [k + i, x]) : [[k, v]]).forEach(
         (e) => e[1]?.root && flat.push(e),
       );
