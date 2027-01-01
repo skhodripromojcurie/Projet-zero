@@ -46,7 +46,7 @@ export async function renderSoundtrack(rate = 44100) {
     front: [-1, 0],
     rate,
   });
-  const { master, glue, pink, white, random } = mixer;
+  const { ctx, master, glue, pink, white, random } = mixer;
   const { room, street, stairs, space, thought } = mixer;
   const { envelope, filter, air, tone, chain, send, play, placed } = mixer;
   const { creak, click, thump, appear, breathe } = mixer;
@@ -203,16 +203,20 @@ export async function renderSoundtrack(rate = 44100) {
             [13, 0.2],
             [CUES.back, 0.45],
             [CUES.bell, 0.2],
-            [CUES.pass, 0.22],
-            [CUES.pause + 0.5, 0.42],
-            [CUES.leave + 1, 0.25],
+            // It beats like an animal breathing: kept away from the throats.
+            [CUES.pass, 0.07],
+            [CUES.pause + 0.5, 0.1],
+            [CUES.leave + 1, 0.07],
             [38, 0.08],
             [CUES.noise, 0.05],
             [CUES.noise + 1.5, 0.3],
             [CUES.shoe, 0.55],
             [CUES.surge - 0.4, 0.05],
             [CUES.surge, 1],
-            [CUES.crash, 1.1],
+            [CUES.shove + 0.3, 0.8],
+            [57.3, 0.2],
+            [CUES.pull, 0.22],
+            [CUES.crash, 0.9],
             [63.5, 0.15],
             [68, 0.05],
             [CUES.level, 0.12],
@@ -402,7 +406,7 @@ export async function renderSoundtrack(rate = 44100) {
           out ? street : stairs,
         );
     }
-    const pitch = [1.1, 0.82, 0.7, 0.95][i];
+    const pitch = [1.1, 0.98, 0.92, 1.04][i];
     groan(0.3 * i, 3.6, 0.28, pitch * 1.1, place, stairs);
     inStairs[i].idle(0.9 + 0.45 * i, 3.8, 0.55);
     // Two flights behind him already: less of them, more of his own shoes.
@@ -478,23 +482,51 @@ export async function renderSoundtrack(rate = 44100) {
   creak(CUES.close + 0.1, 0.8, 26, 40, 0.05, [door, room]);
   play("serrure", CUES.close + 1.05, { level: 0.6 }, door, room);
   play("verrou", CUES.bolt + 0.14, { level: 1.3 }, door, room);
-  const glass = [0, 1, 2, 3].map((i) =>
-    muffled(
-      620,
-      follow(`outside${i}`, (t) => packAt(t)[i]),
-      room,
-    ),
-  );
+  // Through a shop window: the lows stay outside, the highs arrive worn.
+  const glass = [0, 1, 2, 3].map((i) => {
+    const pane = filter("highpass", 260, 0.6);
+    const thick = ctx.createGain();
+    thick.gain.value = 0.8;
+    chain(
+      pane,
+      thick,
+      muffled(
+        1150,
+        follow(`outside${i}`, (t) => packAt(t)[i]),
+        room,
+      ),
+    );
+    return pane;
+  });
   const beyond = people.map((name, i) => glass[i] && voice(name, glass[i]));
-  beyond[0].idle(28.2, 30.8, 0.85);
-  beyond[1].growl(CUES.pause - 1.1, 1.0, 0.8);
+  beyond[0].moan(28.3, 0.9, 1.0);
+  beyond[0].rattle(29.3, 0.7, 0.8);
+  beyond[0].gasp(30.15, 0.5, 0.8);
+  beyond[1].moan(CUES.pause - 0.95, 0.8, 1.0);
   // She stops, and smells: only her breath, and her teeth.
   beyond[1].whistle(CUES.pause + 0.1, 0.9, 1.3);
   beyond[1].jaws(CUES.pause + 1.05, 4, 0.9);
   beyond[1].gasp(CUES.leave - 0.45, 0.45, 0.8);
-  beyond[1].growl(CUES.leave + 0.15, 1.0, 0.7);
-  beyond[1].idle(CUES.leave + 1.4, 36, 0.55);
-  beyond[2].idle(30.4, 32.4, 0.4);
+  beyond[1].gulp(CUES.leave + 0.12, 1.0);
+  beyond[1].moan(CUES.leave + 0.45, 0.85, 0.8);
+  beyond[1].whistle(34.5, 0.7, 1.0);
+  beyond[1].rattle(35.4, 0.6, 0.5);
+  beyond[2].whistle(30.5, 0.6, 0.8);
+  // Shoes nobody lifts any more, each at its own pace.
+  for (const [i, from, to, gap] of [
+    [0, 28.4, 31.0, 0.62],
+    [1, 29.0, CUES.pause, 0.74],
+    [1, CUES.leave + 0.1, 36.2, 0.81],
+  ])
+    for (let t = from, k = 0; t < to; k++) {
+      play(
+        k % 2 ? "pas-traine-1" : "pas-traine-2",
+        t,
+        { level: 1.5 + 0.6 * random(), length: 0.55, rate: 1 + 0.2 * random() },
+        glass[i],
+      );
+      t += gap * (0.8 + 0.5 * random());
+    }
   // A finger along the window.
   creak(CUES.pause + 0.55, 0.7, 92, 120, 0.05, [glass[1]]);
 
@@ -593,11 +625,13 @@ export async function renderSoundtrack(rate = 44100) {
   play("draps", CUES.shove + 0.2, { level: 0.9, length: 0.5 }, worker, room);
   clerk.effort(CUES.shove + 0.03, 0.55, 1.1);
   clerk.last(CUES.shove + 0.6, 0.7, 0.7);
-  clerk.rattle(57.4, 1.0, 0.9);
-  clerk.whistle(58.45, 0.6, 0.7);
-  clerk.growl(59.1, 0.95, 0.9);
-  clerk.jaws(60.1, 4, 0.9);
-  clerk.effort(60.5, 0.7, 0.8);
+  clerk.gulp(57.35, 1.2);
+  clerk.rattle(57.65, 0.6, 0.8);
+  clerk.whistle(58.45, 0.55, 1.0);
+  clerk.moan(59.05, 0.9, 1.1);
+  clerk.jaws(60.05, 3, 0.9);
+  clerk.gasp(60.45, 0.4, 0.8);
+  clerk.effort(60.95, 0.3, 0.8);
   clerk.gasp(61.3, 0.45, 0.8);
   // His shoulder against the shelf, and what it was holding.
   const rack = at([-21.6, 0, -1.9]);

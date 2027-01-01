@@ -244,13 +244,23 @@ export async function createMixer({
     send(out, ...output);
   };
   // Voices: vocal cords with jitter, breath noise, and moving vowels.
-  const cry = ({ at, length, pitch, vowels, level, rough, output }) => {
+  // `under`: the octave below. A little of it is a beast, none of it a man.
+  const cry = ({
+    at,
+    length,
+    pitch,
+    vowels,
+    level,
+    rough,
+    under = rough,
+    output,
+  }) => {
     const cords = ctx.createGain();
     const steps = 40;
     for (const [detune, gain] of [
       [0, 1],
       [14, 0.5],
-      [-1200, rough],
+      [-1200, under],
     ]) {
       const cord = tone("sawtooth", pitch[0][1], at, at + length);
       cord.detune.value = detune;
