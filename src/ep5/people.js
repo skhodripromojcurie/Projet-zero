@@ -116,22 +116,22 @@ function presser({ z, hands, seed, lame, mine, sway = 0.03 }) {
 }
 const pressing = {
   woman: presser({
-    z: -2.42,
-    hands: { L: [1.5, -2.2], R: [1.34, -2.74] },
+    z: -2.28,
+    hands: { L: [1.5, -2.06], R: [1.34, -2.55] },
     seed: 5,
     lame: -1,
     mine: (i) => i % 2 === 0,
   }),
   man: presser({
-    z: -3.72,
-    hands: { L: [1.58, -3.46], R: [1.3, -3.98] },
+    z: -3.86,
+    hands: { L: [1.58, -3.62], R: [1.3, -4.1] },
     seed: 2,
     lame: 1,
     mine: (i) => i % 3 !== 1,
   }),
   third: presser({
-    z: -3.02,
-    hands: { L: [1.28, -2.86], R: [1.62, -3.14] },
+    z: -2.95,
+    hands: { L: [1.28, -2.8], R: [1.62, -3.03] },
     seed: 9,
     lame: 1,
     mine: (i) => i % 2 === 1,
@@ -152,18 +152,18 @@ const B = CUES.break;
  */
 const falling = keyed([
   // t, x, height, z, tip, yaw
-  [B, WALL + 0.45, -0.05, -2.42, 0.1, -Math.PI / 2],
-  [B + 0.28, WALL + 0.43, 0.0, -2.42, 0.5, -Math.PI / 2 + 0.05],
-  [B + 0.55, WALL + 0.4, 0.34, -2.38, 1.12, -Math.PI / 2 + 0.14],
-  [B + 0.8, WALL + 0.12, 0.53, -2.33, 1.58, -Math.PI / 2 + 0.24],
-  [B + 1.02, WALL - 0.12, 0.3, -2.28, 1.66, -Math.PI / 2 + 0.3],
-  [B + 1.16, WALL - 0.24, 0.13, -2.26, 1.57, -Math.PI / 2 + 0.33],
-  [B + 1.32, WALL - 0.28, 0.16, -2.25, 1.54, -Math.PI / 2 + 0.33],
-  [B + 1.5, WALL - 0.3, 0.13, -2.25, 1.57, -Math.PI / 2 + 0.33],
+  [B, WALL + 0.45, -0.03, -2.28, 0.1, -Math.PI / 2],
+  [B + 0.28, WALL + 0.45, 0.08, -2.28, 0.5, -Math.PI / 2 + 0.05],
+  [B + 0.55, WALL + 0.42, 0.5, -2.26, 1.12, -Math.PI / 2 + 0.14],
+  [B + 0.8, WALL + 0.12, 0.64, -2.22, 1.58, -Math.PI / 2 + 0.24],
+  [B + 1.02, WALL - 0.12, 0.38, -2.18, 1.66, -Math.PI / 2 + 0.3],
+  [B + 1.16, WALL - 0.24, 0.18, -2.16, 1.57, -Math.PI / 2 + 0.33],
+  [B + 1.32, WALL - 0.28, 0.21, -2.15, 1.54, -Math.PI / 2 + 0.33],
+  [B + 1.5, WALL - 0.3, 0.18, -2.15, 1.57, -Math.PI / 2 + 0.33],
   // Her arms find the floor; the chest comes up first.
-  [B + 2.3, WALL - 0.32, 0.13, -2.24, 1.5, -Math.PI / 2 + 0.33],
-  [B + 3.2, WALL - 0.38, 0.1, -2.2, 1.22, -Math.PI / 2 + 0.36],
-  [B + 4.2, WALL - 0.72, 0.0, -2.05, 0.75, -Math.PI / 2 + 0.42],
+  [B + 2.3, WALL - 0.32, 0.2, -2.14, 1.5, -Math.PI / 2 + 0.33],
+  [B + 3.2, WALL - 0.38, 0.19, -2.1, 1.22, -Math.PI / 2 + 0.36],
+  [B + 4.2, WALL - 0.72, 0.02, -2.03, 0.75, -Math.PI / 2 + 0.42],
 ]);
 function falls(t) {
   const [x, y, z, tip, yaw] = falling(t);
@@ -268,9 +268,10 @@ const RUN = B + 4.05;
 const womanRuns = runner({
   points: [
     [WALL - 0.75, -2.02],
-    [-16.5, -1.25],
-    [-17.15, -0.82],
-    [-18.4, -0.98],
+    [-16.2, -1.2],
+    [-16.75, -0.66],
+    [-17.2, -1.02],
+    [-18.4, -1.0],
     [INNER.x + 0.42, -1.02],
   ],
   pace: [
@@ -360,11 +361,11 @@ function climbs(t, { at, z, seed, lame, lead }) {
     curl: { L: 0.3, R: 0.3 },
   };
 }
-const MAN_IN = { at: 37.9, z: -3.72, seed: 2, lame: 1, lead: 3.1 };
+const MAN_IN = { at: 37.9, z: -3.86, seed: 2, lame: 1, lead: 3.1 };
 const THIRD_IN = { at: 39.4, z: -3.02, seed: 9, lame: 1, lead: 3.4 };
 const manRuns = runner({
   points: [
-    [WALL - 0.62, -3.72],
+    [WALL - 0.62, -3.86],
     [-16.2, -3.45],
     [-16.95, -2.2],
     [-17.9, -1.35],
@@ -389,14 +390,18 @@ const womanAfter = later(
     (({ position: [x, , z] }) => [x, z])(womanRuns.at(CUES.burst)),
     [-20.15, -1.15],
     [-20.55, -2.3],
-    [-22.3, -2.75],
-    [-23.6, -2.2],
+    [-22.2, -2.75],
+    [-23.5, -2.2],
+    [-24.4, -1.66],
+    [-25.5, -1.78],
+    [-26.75, -1.6],
   ],
   [
     [CUES.burst - 0.1, 0],
     [CUES.burst + 0.5, 0.75],
-    [CUES.burst + 1.5, 2.2],
-    [CUES.burst + 3.2, 5.2],
+    [CUES.burst + 1.5, 2.3],
+    [CUES.burst + 2.9, 5.4],
+    [CUES.closed, 8.1],
   ],
   5,
   -1,
@@ -474,21 +479,21 @@ export function trappedAt(t) {
   const j = pose.joints;
   const pant = Math.sin(t * 2.6 + 0.6 * noise(t, 72));
   // On his belly: only the back, the neck and the arms still answer.
-  j.spine[0] = -0.16 - 0.14 * up + 0.05 * weak - 0.06 * lunge;
+  j.spine[0] = -0.16 - 0.2 * up + 0.05 * weak - 0.06 * lunge;
   j.chest[0] = -0.2 - 0.16 * up + 0.03 * pant - 0.05 * lunge;
   j.spine[1] = 0.1 * noise(t * 0.5, 73);
-  j.chest[1] = 0.24 * lunge - 0.08;
-  j.neck[0] = -0.22 - 0.3 * seen + 0.05 * pant;
-  j.head[0] = 0.25 * (1 - seen) - 0.34 * seen;
-  j.head[2] = 0.3 * (1 - seen) + 0.16 + 0.08 * noise(t * 1.1, 74);
+  j.chest[1] = 0.1 - 0.24 * lunge;
+  j.neck[0] = -0.3 - 0.42 * seen + 0.05 * pant;
+  j.head[0] = 0.1 * (1 - seen) - 0.66 * seen;
+  j.head[2] = -0.3 * (1 - seen) - 0.1 + 0.08 * noise(t * 1.1, 74);
   j.thighL[0] = 0.06;
   j.thighR[0] = -0.05;
   j.shinL[0] = 0.08;
   // His eyes follow him round, and after him.
   const away = smoother(round, round + 1.7, t);
-  j.head[1] = mix(-0.28, -1.0, away) * seen + 0.05 * noise(t * 1.7, 75);
-  j.neck[1] = mix(-0.1, -0.5, away) * seen;
-  pose.gaze.yaw = -0.25 * away;
+  j.head[1] = mix(0.42, 1.0, away) * seen + 0.05 * noise(t * 1.7, 75);
+  j.neck[1] = mix(0.2, 0.5, away) * seen;
+  pose.gaze.yaw = 0.25 * away;
   const f = pose.face;
   f.jawOpen = 0.28 + 0.16 * pant + 0.35 * lunge;
   f.eyeBlinkLeft =
@@ -507,12 +512,12 @@ export function trappedAt(t) {
   const tremble = (s) => 0.008 * noise(t * 7, s);
   return {
     pose,
-    position: [x + pull, FLOOR + 0.13, z],
+    position: [x + pull, FLOOR + 0.17, z],
     yaw,
     tilt: [1.57, 0],
     hands: {
-      // His right arm is on Adam's side: it reaches, drops, then snatches.
-      R: [
+      // His left arm is on Adam's side: it reaches, drops, then snatches.
+      L: [
         {
           weight: 1,
           target: [-25.3, floorAt, -1.17],
@@ -550,7 +555,7 @@ export function trappedAt(t) {
           elbow: [-0.3, 0.6, -1],
         },
       ],
-      L: [
+      R: [
         {
           weight: 1,
           target: [-25.52, floorAt, -0.66],

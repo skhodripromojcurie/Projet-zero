@@ -17,20 +17,31 @@ export function rearTexture(seed, tone = "#85837b", rows = 4, columns = 4) {
       const r = 1 + 7 * random();
       ctx.fillRect(w * random(), h * random(), r, r * (1 + random()));
     }
-    // Where the render came off.
-    for (let i = 0; i < 5; i++) {
-      const [x, y] = [w * random(), h * (0.55 + 0.42 * random())];
-      ctx.fillStyle = "#6d5f52";
-      ctx.beginPath();
-      for (let k = 0; k < 11; k++) {
-        const a = (k / 11) * 6.28;
-        const r = 22 + 44 * random();
-        ctx.lineTo(x + 1.5 * r * Math.cos(a), y + r * Math.sin(a));
-      }
-      ctx.fill();
-      ctx.strokeStyle = "rgba(40,34,28,0.5)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // Where the render came off: soft edges, a little of the brick behind.
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = [w * random(), h * (0.5 + 0.48 * random())];
+      const size = 14 + 30 * random();
+      const [p, q] = [6.3 * random(), 6.3 * random()];
+      const edge = (grow) => {
+        ctx.beginPath();
+        for (let k = 0; k < 48; k++) {
+          const a = (k / 48) * 2 * Math.PI;
+          const r =
+            size *
+            grow *
+            (1 +
+              0.24 * Math.sin(3 * a + p) +
+              0.1 * Math.sin(7 * a + q) +
+              0.06 * Math.sin(17 * a));
+          ctx.lineTo(x + 1.3 * r * Math.cos(a), y + r * Math.sin(a));
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
+      ctx.fillStyle = "rgba(40,38,34,0.22)";
+      edge(1.14);
+      ctx.fillStyle = "rgba(116,104,92,0.75)";
+      edge(1);
     }
     const [cw, rh] = [w / columns, h / rows];
     for (let r = 0; r < rows; r++)

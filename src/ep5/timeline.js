@@ -69,7 +69,7 @@ const PATH = [
   [5.9, -20.36, 1.56, -1.85],
   [6.6, -20.34, 1.47, -2.54],
   [9.9, -20.34, 1.46, -2.55],
-  [10.4, -20.38, 1.52, -2.42],
+  [10.4, -20.44, 1.54, -2.16],
   [CUES.take, -20.34, 1.47, -2.54],
   [11.6, -20.42, 1.55, -2.4],
   [12.4, -20.36, 1.6, -1.55],
@@ -79,29 +79,29 @@ const PATH = [
   [CUES.lay, -17.9, 1.48, -2.5],
   [15.15, -17.92, 1.48, -2.56],
   [CUES.set - 0.1, -18.08, 1.47, -3.06],
-  [16.45, -17.93, 1.44, -3.42],
-  [CUES.pull, -17.93, 1.43, -3.45],
+  [16.45, -17.84, 1.42, -3.45],
+  [CUES.pull, -17.8, 1.4, -3.47],
   [CUES.pull + 0.65, -18.08, 1.45, -3.5],
   [CUES.kit, -18.0, 1.43, -3.5],
   [18.5, -18.08, 1.48, -3.42],
   [CUES.shut, -18.08, 1.48, -3.4],
   [CUES.stow - 0.2, -18.07, 1.48, -3.1],
   [23.6, -18.08, 1.52, -3.12],
-  [CUES.first - 0.1, -17.97, 1.44, -3.48],
-  [CUES.first + 0.15, -17.97, 1.44, -3.48],
+  [CUES.first - 0.1, -17.93, 1.42, -3.52],
+  [CUES.first + 0.15, -17.93, 1.42, -3.52],
   [CUES.first + 0.85, -18.07, 1.47, -3.16],
-  [CUES.second - 0.1, -17.96, 1.44, -3.44],
-  [CUES.second + 0.15, -17.96, 1.44, -3.44],
+  [CUES.second - 0.1, -17.88, 1.4, -3.56],
+  [CUES.second + 0.15, -17.88, 1.4, -3.56],
   [CUES.second + 0.85, -18.07, 1.47, -3.14],
-  [CUES.third - 0.1, -17.92, 1.44, -3.42],
-  [CUES.third + 0.15, -17.92, 1.44, -3.42],
+  [CUES.third - 0.1, -17.88, 1.4, -3.46],
+  [CUES.third + 0.15, -17.88, 1.4, -3.46],
   [CUES.third + 0.85, -18.07, 1.47, -3.1],
   [CUES.zip, -18.08, 1.44, -3.04],
   [CUES.zipped, -18.08, 1.44, -2.98],
   [CUES.sling, -18.1, 1.5, -3.02],
   [CUES.slung, -18.12, 1.6, -2.9],
-  [CUES.bar - 0.15, -17.91, 1.49, -2.52],
-  [CUES.bar + 0.15, -17.91, 1.5, -2.5],
+  [CUES.bar - 0.15, -17.84, 1.48, -2.52],
+  [CUES.bar + 0.15, -17.84, 1.49, -2.5],
   [33.2, -17.98, 1.6, -2.52],
   [CUES.step, -18.0, 1.6, -2.55],
   [35.0, -18.24, 1.59, -2.56],
@@ -114,18 +114,19 @@ const PATH = [
   [41.9, -18.85, 1.6, -1.45],
   [42.6, -19.1, 1.6, -1.22],
   [43.3, -19.6, 1.6, -1.05],
-  [CUES.trip, -20.02, 1.57, -1.12],
-  [CUES.slam, -20.44, 1.56, -1.62],
-  [CUES.slam + 0.45, -20.42, 1.53, -1.64],
-  [CUES.latched, -20.24, 1.53, -1.5],
-  [CUES.run, -20.38, 1.57, -1.68],
+  [CUES.trip, -20.12, 1.57, -1.14],
+  [CUES.slam - 0.15, -20.62, 1.57, -1.14],
+  [CUES.slam + 0.1, -20.64, 1.55, -1.12],
+  [CUES.slam + 0.5, -20.44, 1.54, -1.3],
+  [CUES.latched, -20.2, 1.53, -1.42],
+  [CUES.run, -20.38, 1.57, -1.66],
   [46.2, -20.72, 1.6, -2.45],
   [47.0, -21.6, 1.6, -2.8],
   [47.9, -22.75, 1.6, -2.75],
   [CUES.found, -23.35, 1.6, -2.3],
   [49.5, -23.58, 1.59, -1.95],
-  [CUES.push - 0.1, -23.76, 1.57, -1.66],
-  [CUES.push + 0.2, -23.8, 1.57, -1.64],
+  [CUES.push - 0.1, -23.86, 1.55, -1.62],
+  [CUES.push + 0.2, -23.9, 1.56, -1.62],
   [51.5, -24.35, 1.6, -1.6],
   [CUES.brake - 0.15, -24.9, 1.6, -1.6],
   [CUES.brake + 0.25, -24.98, 1.54, -1.62],
@@ -138,17 +139,17 @@ const PATH = [
   [CUES.round, -24.66, 1.59, -1.74],
   [65.3, -25.6, 1.6, -1.8],
   [66.0, -26.55, 1.6, -1.74],
-  [CUES.panic, -27.06, 1.55, -1.58],
-  [67.0, -27.02, 1.56, -1.58],
-  [67.9, -26.95, 1.58, -1.56],
-  [CUES.shoulder - 0.3, -26.92, 1.55, -1.55],
-  [CUES.shoulder + 0.05, -27.2, 1.5, -1.5],
-  [69.0, -27.5, 1.55, -1.42],
+  [CUES.panic, -27.24, 1.52, -1.52],
+  [67.0, -27.2, 1.54, -1.52],
+  [67.9, -27.1, 1.58, -1.54],
+  [CUES.shoulder - 0.3, -27.14, 1.54, -1.52],
+  [CUES.shoulder + 0.05, -27.36, 1.5, -1.48],
+  [69.3, -27.5, 1.55, -1.42],
   [CUES.out, -28.35, 1.6, -1.25],
-  [CUES.close - 0.1, -28.98, 1.59, -1.55],
-  [CUES.close + 0.35, -28.86, 1.57, -1.78],
-  [CUES.closed, -28.24, 1.52, -1.55],
-  [CUES.blow, -28.2, 1.5, -1.52],
+  [CUES.close - 0.1, -28.95, 1.58, -1.6],
+  [CUES.close + 0.35, -28.68, 1.55, -1.82],
+  [CUES.closed, -28.22, 1.5, -1.38],
+  [CUES.blow, -28.2, 1.49, -1.36],
   [CUES.blow + 0.4, -28.42, 1.49, -1.5],
   [CUES.yard, -28.6, 1.5, -1.48],
   [74.6, -29.2, 1.59, -1.3],
@@ -168,7 +169,7 @@ const LOOKS = [
   [3.7, 0.7, pane(1.6, -3.1)],
   [CUES.back - 0.25, 0.75, [-20.15, FLOOR + 1.0, -3.6]],
   [5.9, 0.7, ON_CRATE],
-  [CUES.call + 0.05, 0.36, [-19.66, FLOOR + 1.35, -1.0]],
+  [CUES.call + 0.05, 0.36, [-19.86, FLOOR + 1.35, -1.12]],
   [10.75, 0.4, ON_CRATE],
   [11.55, 0.6, [-19.6, FLOOR + 1.25, -1.05]],
   [12.9, 0.45, pane(1.45, -3.0)],
@@ -194,15 +195,16 @@ const LOOKS = [
   [38.3, 0.5, [-15.0, FLOOR + 1.1, -3.4]],
   [39.3, 0.4, [-15.9, FLOOR + 0.6, -2.3]],
   [CUES.turn - 0.05, 0.55, [-19.66, FLOOR + 1.3, -1.02]],
-  [CUES.glance - 0.05, 0.42, [-16.7, FLOOR + 1.15, -1.35]],
+  [CUES.glance - 0.05, 0.42, [-16.9, FLOOR + 1.15, -0.68]],
   [42.6, 0.42, [-19.9, FLOOR + 1.2, -1.1]],
   [43.35, 0.3, [-20.32, FLOOR + 0.35, -1.0]],
-  [CUES.slam - 0.3, 0.4, [-19.95, FLOOR + 1.3, -0.98]],
-  [CUES.run - 0.15, 0.55, [-21.3, FLOOR + 0.9, -3.0]],
-  [46.3, 0.62, [-21.8, FLOOR + 0.5, -1.3]],
+  [CUES.slam - 0.35, 0.4, [-20.2, FLOOR + 1.2, -0.72]],
+  [CUES.slam + 0.3, 0.45, [-19.66, FLOOR + 1.25, -1.2]],
+  [CUES.run - 0.15, 0.4, [-20.75, FLOOR + 1.0, -4.1]],
+  [CUES.run + 0.3, 0.55, [-23.0, FLOOR + 0.95, -3.3]],
   [47.2, 0.55, [-24.3, FLOOR + 1.35, -1.9]],
   [CUES.found, 0.5, [-24.35, FLOOR + 1.56, -1.6]],
-  [CUES.push - 0.45, 0.35, [-24.3, FLOOR + 1.12, -1.84]],
+  [CUES.push - 0.45, 0.35, [-24.3, FLOOR + 1.12, -1.38]],
   [CUES.push + 0.35, 0.5, [-27.5, FLOOR + 1.45, -1.5]],
   [CUES.brake - 0.12, 0.3, trappedHead],
   [55.6, 0.6, [-26.4, FLOOR + 0.3, -0.9]],
@@ -220,7 +222,7 @@ const LOOKS = [
   [CUES.round + 0.1, 0.55, [-26.3, FLOOR + 0.55, -1.6]],
   [65.5, 0.55, [EXIT_X + 0.1, FLOOR + 1.08, -1.5]],
   [CUES.burst + 0.04, 0.44, [-20.1, FLOOR + 1.35, -1.1]],
-  [67.95, 0.42, [EXIT_X + 0.1, FLOOR + 1.1, -1.46]],
+  [68.16, 0.44, [EXIT_X + 0.1, FLOOR + 1.1, -1.46]],
   [CUES.shoulder + 0.35, 0.5, [-31.5, FLOOR + 1.3, -1.7]],
   [CUES.out, 0.62, [-28.1, FLOOR + 1.25, -1.72]],
   [CUES.close + 0.35, 0.6, [EXIT_X, FLOOR + 1.3, -1.35]],
@@ -269,7 +271,7 @@ export function bagAt(t) {
   if (t < sling) {
     const up1 = smoother(lift, lift + 0.5, t);
     const down = smoother(set - 0.75, set, t);
-    const hang = body.point([-0.3, -0.9 + 0.02 * gait * moving, 0.2]);
+    const hang = body.point([-0.25, -0.78 + 0.02 * gait * moving, 0.2]);
     const from = lerp([ON_CRATE[0], ON_CRATE[1], ON_CRATE[2]], hang, up1);
     from[1] += 0.16 * Math.sin(Math.PI * up1);
     const at = lerp(from, ON_STOOL, down);
@@ -533,8 +535,8 @@ export function sampleEpisode(time) {
           [61, 54],
           [C.grab, 64],
           [66, 64],
-          [C.burst + 0.5, 46],
-          [68.3, 62],
+          [C.burst + 0.45, 44],
+          [68.6, 62],
           [C.out, 68],
           [72, 64],
           [75, 62],
@@ -556,7 +558,7 @@ export function sampleEpisode(time) {
       [
         1.25, 3.5, 5.3, 7.4, 9.5, 10.9, 13.75, 16.1, 18.3, 21.9, 24.0, 26.9,
         29.9, 32.1, 35.3, 39.25, 42.75, 45.45, 48.4, 50.9, 54.3, 56.2, 59.4,
-        62.3, 65.4, 68.05, 69.5, 72.7, 74.5, 76.9,
+        62.3, 65.4, 68.42, 70.2, 72.7, 74.5, 76.9,
       ],
       0.06,
       0.12,
@@ -654,7 +656,7 @@ export function sampleEpisode(time) {
   const servicePoint = (r, y, out) => [
     SERVICE_HINGE[0] - r * Math.sin(service) + out * Math.cos(service),
     FLOOR + y,
-    SERVICE_HINGE[1] - r * Math.cos(service) - out * Math.sin(service),
+    SERVICE_HINGE[1] + r * Math.cos(service) + out * Math.sin(service),
   ];
   const exit = exitDoorAt(t);
   const hinge = [EXIT_X, EXIT.z - EXIT.half + 0.01];
@@ -665,7 +667,7 @@ export function sampleEpisode(time) {
   ];
   const lever = servicePoint(0.68, SERVICE.height / 2 + 0.03, 0.067);
   const pushing = exitPoint(0.5, EXIT.bar, 0.116 - panicBarAt(t));
-  const shut = exitPoint(0.68, 1.25, -0.062);
+  const shut = exitPoint(0.42, 1.22, -0.062);
 
   const hands = {
     L: [
@@ -729,10 +731,10 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(18.15, 18.6, C.shut + 0.35, C.shut + 0.75),
-        target: kitPoint([-0.05, -0.034, 0.1]),
+        target: kitPoint([-0.05, -0.052, 0.1]),
         fingers: kitWay([0.32, 0, -1]),
         palm: kitWay([0, 1, 0]),
-        curl: 0.22,
+        curl: 0.04,
         elbow: [-0.4, -0.9, -0.5],
       },
       pick("L", items.torch, C.first, C.first + 1.0),
@@ -783,11 +785,29 @@ export function sampleEpisode(time) {
         curl: 0.75,
         elbow: [-0.85, -0.55, 0.25],
       },
-      // The storeroom's door, pushed shut and held.
+      // The storeroom's door: caught by its edge, then pushed shut and held.
+      {
+        ...fist(
+          "L",
+          leafPoint(0.85, 1.22, 0),
+          [0, 1, 0],
+          [Math.sin(inner), 0, Math.cos(inner)],
+        ),
+        weight: between(
+          C.slam - 0.35,
+          C.slam - 0.02,
+          C.slam + 0.42,
+          C.slam + 0.62,
+        ),
+        curl: 0.9,
+        elbow: [-0.6, -0.75, -0.3],
+      },
       {
         world: true,
-        weight: between(C.slam - 0.3, C.slam, C.run - 0.05, C.run + 0.3),
-        target: leafPoint(0.66, 1.24, 0.062),
+        weight:
+          smooth(0.85, 0.5, inner) *
+          between(C.slam, C.slam + 0.2, C.run - 0.36, C.run - 0.08),
+        target: leafPoint(0.68, 1.22, 0.05),
         fingers: [0.1 * Math.cos(inner), 0.97, 0.2],
         palm: [Math.cos(inner), 0.05, -Math.sin(inner)],
         curl: 0.1,
@@ -798,17 +818,17 @@ export function sampleEpisode(time) {
         ...fist(
           "L",
           lever,
-          [Math.sin(service) * -1, 0, -Math.cos(service)].map((v) => -v),
+          [Math.sin(service), 0, -Math.cos(service)],
           [-0.35, -0.9, 0],
         ),
         weight: between(
           C.push - 0.5,
           C.push - 0.04,
-          C.push + 0.62,
-          C.push + 1.0,
+          C.push + 0.28,
+          C.push + 0.6,
         ),
         curl: 1.0,
-        grasp: between(C.push - 0.16, C.push, C.push + 0.55, C.push + 0.7),
+        grasp: between(C.push - 0.16, C.push, C.push + 0.22, C.push + 0.36),
         elbow: [0.5, -0.7, 0.5],
       },
       // Backwards, palm out: do not.
@@ -833,19 +853,21 @@ export function sampleEpisode(time) {
       // The red bar: once with the hand, once with all of him.
       {
         ...fist("L", pushing, [0, 0, -1], [-1, -0.18, 0], [0.075, 0.03]),
-        weight: between(
-          C.panic - 0.45,
-          C.panic - 0.05,
-          C.out - 0.4,
-          C.out - 0.1,
-        ),
+        weight:
+          between(C.panic - 0.45, C.panic - 0.05, 67.05, 67.35) +
+          between(
+            C.shoulder - 0.42,
+            C.shoulder - 0.12,
+            C.out - 0.72,
+            C.out - 0.42,
+          ),
         curl: 0.45,
         elbow: [0.5, -0.5, 0.75],
       },
       // Outside: the back of the door, pushed home.
       {
         world: true,
-        weight: between(C.close - 0.25, C.close + 0.1, 72.5, 73.0),
+        weight: between(C.close + 0.12, C.close + 0.36, 72.12, 72.45),
         target: shut,
         fingers: lerp(
           [0.1, 0.95, 0.1],
@@ -941,7 +963,7 @@ export function sampleEpisode(time) {
     panel:
       named > 0
         ? {
-            at: [trappedHead[0] + 0.3, FLOOR + 1.02, trappedHead[2] - 0.15],
+            at: [trappedHead[0] + 0.1, FLOOR + 0.86, trappedHead[2] - 0.1],
             size: 1.05,
           }
         : null,
@@ -953,9 +975,17 @@ export function sampleEpisode(time) {
       track(
         [
           [0, 1],
-          [68.6, 1],
-          [69.4, 0.92],
-          [71, 0.66],
+          [CUES.glance, 1],
+          [42.15, 0.72],
+          [42.6, 0.72],
+          [43.3, 1],
+          [51.2, 1],
+          [53.2, 1.3],
+          [67, 1.3],
+          [67.5, 1],
+          [68.9, 1],
+          [69.7, 0.92],
+          [71.3, 0.66],
           [80, 0.62],
         ],
         t,

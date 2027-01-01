@@ -72,18 +72,18 @@ export function createBackExit(shop) {
       [STORE.back - 0.05, s.height / 2, z],
       frame,
     );
-  // Painted like the wall, hinged on his left, opens away from him.
+  // Painted like the wall, hinged on his right, opens away from him.
   const pass = group(root, "Porte de service", [
     STORE.back - 0.075,
     0,
-    ze - 0.005,
+    zs + 0.005,
   ]);
   const pw = 2 * s.half - 0.01;
   box(
     pass,
     "Battant",
     [0.04, s.height - 0.015, pw],
-    [0, s.height / 2, -pw / 2],
+    [0, s.height / 2, pw / 2],
     material("#98927f", 0.9),
   );
   const notice = new THREE.Mesh(
@@ -93,7 +93,7 @@ export function createBackExit(shop) {
     }),
   );
   notice.name = "Indication";
-  notice.position.set(0.0215, 1.56, -pw / 2);
+  notice.position.set(0.0215, 1.56, pw / 2);
   notice.rotation.y = Math.PI / 2;
   pass.add(notice);
   const lever = (parent, x, y, z, out) => {
@@ -103,7 +103,7 @@ export function createBackExit(shop) {
       metal,
     );
     handle.name = "Béquille";
-    handle.position.set(x + out * 0.045, y + 0.03, z + 0.05);
+    handle.position.set(x + out * 0.045, y + 0.03, z - 0.05);
     handle.castShadow = true;
     parent.add(handle);
     box(
@@ -114,7 +114,7 @@ export function createBackExit(shop) {
       metal,
     );
   };
-  lever(pass, 0.022, 1.02, -pw + 0.06, 1);
+  lever(pass, 0.022, 1.02, pw - 0.06, 1);
 
   /* ---- The passage ------------------------------------------------------- */
   const p = PASSAGE;
@@ -150,7 +150,7 @@ export function createBackExit(shop) {
   box(
     root,
     "Sol du dégagement",
-    [long + 0.12, 0.1, wide],
+    [long + 0.12, 0.1, wide + 0.2],
     [mx - 0.0, -0.053, mz],
     material("#77766f", 0.9, { map: asphaltTexture(61) }),
   );
@@ -259,10 +259,10 @@ export function createBackExit(shop) {
   lit.position.x = 0.0315;
   lit.rotation.y = Math.PI / 2;
   block.add(lit);
-  const safe = new THREE.PointLight("#9fe3bd", 1.5, 4.5, 1.4);
+  const safe = new THREE.PointLight("#9fe3bd", 2.1, 5, 1.3);
   safe.position.set(p.back + 0.35, 2.05, e.z);
   // What comes round the exit door, and back from the storeroom.
-  const fill = new THREE.PointLight("#a9bccb", 1.15, 4.5, 1.2);
+  const fill = new THREE.PointLight("#b9c8d2", 3.2, 6, 1.1);
   fill.position.set(p.front - 1.1, 2.05, -1.5);
   root.add(safe, fill);
 

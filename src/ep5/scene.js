@@ -133,6 +133,7 @@ export function createEscapeShot(canvas, config, cast) {
   const pipeline = createPipeline(renderer, scene, camera, [eyes]);
   pipeline.setQuality(config.quality);
 
+  const posters = loosePosters(parts.root);
   // Magazines along the left wall: her shoulder sends some of them down.
   const flying = magazines(parts.root);
 
@@ -170,7 +171,7 @@ export function createEscapeShot(canvas, config, cast) {
         bottle: { ...s.bottle, at: local(s.bottle.at) },
       });
       parts.pass.rotation.y = s.doors.inner;
-      back.pass.rotation.y = s.doors.service;
+      back.pass.rotation.y = -s.doors.service;
       back.exit.rotation.y = -s.doors.exit;
       back.push.position.x = 0.1 - s.doors.panic;
       settle(parts.load[11], s.stray);
@@ -181,6 +182,7 @@ export function createEscapeShot(canvas, config, cast) {
       if (star) star.visible = time < CUES.break;
       shatter.update(time);
       flying(time);
+      posters(time);
 
       drawer.position.set(
         DRAWER_AT[0] - s.drawer,
@@ -241,6 +243,54 @@ export function createEscapeShot(canvas, config, cast) {
 }
 /** The clock of the street goes on from episode to episode. */
 const LASTING = 80;
+
+/** What was taped to the panes comes down with them. */
+function loosePosters(parent) {
+  const sheets = parent.children.filter(({ name }) => name === "Affiche");
+  const lands = {
+    "-2.2": [0.62, 0.06],
+    "-3.5": [0.34, 0.2],
+    "-4.25": [0.4, -0.1],
+  };
+  const pieces = sheets.map((sheet, i) => {
+    const { y, z } = sheet.position;
+    const back = parent.children[parent.children.indexOf(sheet) + 1];
+    const piece = new THREE.Group();
+    piece.name = "Affiche arrachée";
+    piece.rotation.order = "YXZ";
+    parent.add(piece);
+    piece.add(sheet, back);
+    sheet.position.set(0.012, 0, 0);
+    back.position.set(-0.012, 0, 0);
+    const pane = PANES.find(({ from, to }) => z < from && z > to);
+    return {
+      piece,
+      y,
+      z,
+      leaves: pane.breaks + 0.05,
+      land: lands[z] ?? [0.4, 0],
+      i,
+    };
+  });
+  return (t) => {
+    for (const { piece, y, z, leaves, land, i } of pieces) {
+      const u = clamp((t - leaves) / (0.75 + 0.3 * y), 0, 1);
+      const drop = u * u * (1.6 - 0.6 * u);
+      const sway = Math.sin(u * 9 + i) * u * (1 - u);
+      piece.position.set(
+        SHOP.front - 0.02 * Math.min(1, u * 9) - land[0] * u,
+        mix(y, 0.016 + 0.003 * i, drop),
+        z + land[1] * u + 0.25 * sway,
+      );
+      // Flat on the floor at the end, printed side up or down.
+      piece.rotation.set(
+        0.7 * sway,
+        (0.4 + 0.5 * i) * u,
+        (Math.PI / 2) * smooth(0, 1, u) * (i % 2 ? -1 : 1),
+      );
+    }
+  };
+}
 
 /** Eleven covers that leave the rack when she runs into it. */
 function magazines(parent) {

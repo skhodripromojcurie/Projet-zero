@@ -129,7 +129,7 @@ export const panicBarAt = (t) =>
       (1 - smoother(CUES.out - 0.1, CUES.out + 0.1, t)));
 export const SERVICE_HINGE = [
   SERVICE.x - 0.075,
-  SERVICE.z + SERVICE.half - 0.005,
+  SERVICE.z - SERVICE.half + 0.005,
 ];
 export const EXIT_X = PASSAGE.back - 0.12;
 
@@ -139,7 +139,7 @@ export function strayAt(t, rest) {
   const [x, y, z] = rest.position;
   const [a, b, c] = rest.rotation;
   return {
-    position: [mix(x, -20.02, u), y, mix(z, -1.84, u)],
+    position: [mix(x, -20.0, u), y, mix(z, -1.97, u)],
     rotation: [a, b + 0.5 * u, c],
   };
 }
