@@ -1,0 +1,165 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Photo de profil · Projet Zéro</title>
+<style>
+  body {
+    margin: 0;
+    background: #02050b;
+  }
+</style>
+<script type="module">
+  // Photo de profil des comptes : Adam à contre-jour, sa barre de fer, le halo du Système.
+  // C'est le vrai modèle 3D de la série. npm run dev, puis /tools/video/photo-de-profil.html
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import { createIronBar } from "/src/environments/iron-bar.js";
+  import { createArms } from "/src/pov/arms.js";
+  import { fist } from "/src/pov/held.js";
+  import { addStrands } from "/src/characters/strands.js";
+  import { publicAssetUrl } from "/src/assets/paths.js";
+
+  const SIZE = 1080;
+  const BAR_AXIS = [0.2, 1, -0.1];
+  const WRIST = [-0.335, 1.26, 0.24];
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(SIZE, SIZE);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#02060e");
+  const camera = new THREE.PerspectiveCamera(19.5, 1, 0.1, 30);
+  camera.position.set(0.05, 1.5, 3.1);
+  camera.lookAt(-0.02, 1.52, 0);
+
+  function paint(draw) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1024;
+    const ctx = canvas.getContext("2d");
+    ctx.translate(512, 512);
+    draw(ctx);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+  const halo = paint((ctx) => {
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 510);
+    glow.addColorStop(0, "rgba(96,178,255,0.95)");
+    glow.addColorStop(0.35, "rgba(40,118,226,0.72)");
+    glow.addColorStop(0.68, "rgba(14,56,128,0.34)");
+    glow.addColorStop(1, "rgba(4,16,40,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(-512, -512, 1024, 1024);
+  });
+  const ring = paint((ctx) => {
+    ctx.shadowColor = "#58b4ff";
+    ctx.shadowBlur = 26;
+    ctx.strokeStyle = "#d4efff";
+    ctx.lineWidth = 9;
+    // Broken like the corners of the System's panes.
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(
+        0,
+        0,
+        400,
+        (i * Math.PI) / 2 + 0.16,
+        ((i + 1) * Math.PI) / 2 - 0.16,
+      );
+      ctx.stroke();
+    }
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(150,212,255,0.8)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 366, 0, 7);
+    ctx.stroke();
+  });
+  const behind = (material, size, z) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), material);
+    mesh.renderOrder = -1;
+    mesh.position.set(-0.03, 1.53, z);
+    scene.add(mesh);
+  };
+  behind(halo, 1.9, -1);
+  behind(ring, 1.52, -0.95);
+
+  // Only the edges catch the light.
+  for (const [x, y, z, power, color] of [
+    [-1.5, 2.3, -1.3, 38, "#58b2ff"],
+    [1.6, 2.2, -1.2, 38, "#4aa4ff"],
+    [0.4, 3.2, -0.9, 7, "#bfe2ff"],
+  ]) {
+    const light = new THREE.SpotLight(color, power, 0, 0.7, 0.6);
+    light.position.set(x, y, z);
+    light.target.position.set(0, 1.45, 0);
+    scene.add(light, light.target);
+  }
+  scene.add(new THREE.HemisphereLight("#3c6ea8", "#05080e", 0.22));
+
+  const { scene: adam } = await new GLTFLoader().loadAsync(
+    publicAssetUrl("assets/models/Adam_Morel_candidat.glb"),
+  );
+  adam.rotation.y = -0.38;
+  scene.add(adam);
+  adam.updateMatrixWorld(true);
+  adam.traverse((o) => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    // A silhouette has no see-through skin.
+    const hair = /short|eyebrow/.test(o.material.name);
+    o.material.transparent = false;
+    o.material.depthWrite = true;
+    o.material.alphaTest = hair ? 0.35 : 0;
+    o.material.envMapIntensity = 0;
+    if (/teeth|eyebrow/.test(o.material.name)) o.visible = false;
+    if (/short/.test(o.material.name)) {
+      o.material.color.multiplyScalar(0.25);
+      o.material.roughness = 1;
+      addStrands(o, { seed: 7, count: 6000 });
+    }
+  });
+  const arms = createArms(adam);
+  const axis = new THREE.Vector3(...BAR_AXIS).normalize();
+  const wrist = new THREE.Vector3(...WRIST);
+  const grip = fist("R", WRIST, axis.toArray(), [0.9, 0, -0.45]);
+  const own = (key) => new THREE.Vector3(...grip[key]);
+  arms.reach("R", {
+    weight: 1,
+    target: own("target"),
+    fingers: own("fingers"),
+    palm: own("palm"),
+    elbow: new THREE.Vector3(-0.7, -1, -0.1),
+    curl: 1.2,
+    grasp: 1,
+  });
+  const down = new THREE.Vector3(0.36, 0.86, 0.12);
+  arms.reach("L", {
+    weight: 1,
+    target: down,
+    fingers: new THREE.Vector3(0, -1, 0.15),
+    palm: new THREE.Vector3(-1, 0, 0),
+    elbow: new THREE.Vector3(0.6, 0, -1),
+    curl: 0.5,
+  });
+  const held = new THREE.Group();
+  createIronBar(held);
+  held.position.copy(wrist);
+  held.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      own("fingers").cross(axis).negate(),
+      axis,
+      own("fingers"),
+    ),
+  );
+  scene.add(held);
+  renderer.render(scene, camera);
+  document.body.dataset.ready = "true";
+</script>
