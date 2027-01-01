@@ -8,13 +8,14 @@ Biographie :
 
 « Chaque jour » n'est à afficher que si le rythme est tenu.
 
-Photo de profil : Adam à contre-jour avec sa barre de fer, devant le halo du Système. C'est le
+Photo de profil : Adam, sa barre de fer en main, devant le halo du Système. C'est le
 modèle 3D de la série, rendu par `tools/video/photo-de-profil.html`.
 
 ## Couvertures
 
 Une image forte tirée de l'épisode, « ÉPISODE N » toujours au même endroit, lisible aussi dans
-la grille du profil. Montage : `tools/video/couverture.mjs`.
+la grille du profil. Image tirée nette avec `FLOU=0 LARGEUR=1800 INSTANTS=…
+node tools/video/filmer-episode.mjs`, puis montage : `tools/video/couverture.mjs`.
 
 | Épisode | Image                       | Instant |
 | ------- | --------------------------- | ------- |

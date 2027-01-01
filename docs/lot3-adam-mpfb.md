@@ -14,13 +14,13 @@ PC n'a pas été utilisé.
 
 ## Licences vérifiées
 
-| Élément | Source | Licence |
-| --- | --- | --- |
-| Maillage de base, cibles, squelettes, unités d'expression, masques de peau | `mpfb2` (`LICENSE.ASSETS.md`) | CC0 1.0, usage commercial libre |
-| Code de MPFB | `mpfb2` (`LICENSE.CODE.md`) | GPLv3 (outil ; le code n'est pas intégré au studio) |
-| Yeux `high-poly` et iris `brown_eye.png` | `makehuman` (`data/eyes`) | CC0 1.0 (en-tête des fichiers) |
-| Sorties de MPFB (modèles, rendus, exports) | `mpfb2/LICENSE.md`, section D | aucune revendication de l'équipe MakeHuman |
-| Cheveux, sourcils, cils, barbe et leurs textures | `tools/mpfb/pilosite.py` | création du projet |
+| Élément                                                                    | Source                        | Licence                                             |
+| -------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------- |
+| Maillage de base, cibles, squelettes, unités d'expression, masques de peau | `mpfb2` (`LICENSE.ASSETS.md`) | CC0 1.0, usage commercial libre                     |
+| Code de MPFB                                                               | `mpfb2` (`LICENSE.CODE.md`)   | GPLv3 (outil ; le code n'est pas intégré au studio) |
+| Yeux `high-poly` et iris `brown_eye.png`                                   | `makehuman` (`data/eyes`)     | CC0 1.0 (en-tête des fichiers)                      |
+| Sorties de MPFB (modèles, rendus, exports)                                 | `mpfb2/LICENSE.md`, section D | aucune revendication de l'équipe MakeHuman          |
+| Cheveux, sourcils, cils, barbe et leurs textures                           | `tools/mpfb/pilosite.py`      | création du projet                                  |
 
 Aucune ressource MakeHuman n'est copiée dans le dépôt : les scripts les lisent depuis
 l'installation de MPFB (ou `PZ_RESSOURCES_MH`).
@@ -35,13 +35,13 @@ Une fois la variante choisie, ses valeurs sont figées dans la recette.
 
 ## Fichiers
 
-| Fichier | Rôle |
-| --- | --- |
-| `mpfb_outils.py` | active MPFB (cloud ou PC), crée Adam depuis la recette, peau, yeux, repères |
-| `pilosite.py` | cheveux courts (cartes de mèches et sous-couche), sourcils, cils, barbe |
-| `expressions_mpfb.py` | 10 expressions du studio (noms ARKit) depuis les unités MPFB ; les poils suivent |
-| `rendus_visage.py` | rendus face, trois-quarts, profil, yeux, bouche, cadrés sur les repères |
-| `generer_variantes.py` / `.bat` | les six variantes, leurs rendus et `comparaison.html` |
+| Fichier                         | Rôle                                                                             |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `mpfb_outils.py`                | active MPFB (cloud ou PC), crée Adam depuis la recette, peau, yeux, repères      |
+| `pilosite.py`                   | cheveux courts (cartes de mèches et sous-couche), sourcils, cils, barbe          |
+| `expressions_mpfb.py`           | 10 expressions du studio (noms ARKit) depuis les unités MPFB ; les poils suivent |
+| `rendus_visage.py`              | rendus face, trois-quarts, profil, yeux, bouche, cadrés sur les repères          |
+| `generer_variantes.py` / `.bat` | les six variantes, leurs rendus et `comparaison.html`                            |
 
 ## Résultat : six visages réels
 

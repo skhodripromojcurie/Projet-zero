@@ -15,6 +15,14 @@ corrigés en une seule passe et seules les scènes touchées sont refilmées (`R
 - Ne voit pas : les cheveux, les vêtements amples, les très petits détails, ni une bouteille
   tenue, dont la surface compte trop peu de points. Ceux-là se contrôlent à l'œil.
 
+`node tools/video/controler-prises.mjs <épisode> [début] [fin] [pas]`
+
+- Vérifie que la main arrive bien jusqu'à ce qu'elle tient. Sinon : rapprocher Adam ou le
+  baisser, jamais laisser la main à côté.
+- Une barre, une poignée : `fist`. Un bouton, une chaînette, une fermeture : `pinch`
+  (`src/pov/held.js`). Ne jamais placer un poignet à la main pour ces gestes.
+- Après toute retouche des mains : `tools/video/banc-des-mains.html`.
+
 ## 2. À l'œil, sur des images rapprochées
 
 - Les doigts touchent vraiment ce qu'ils tiennent, sans le traverser.

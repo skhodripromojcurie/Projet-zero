@@ -28,14 +28,14 @@ rejoue toute la chaîne depuis la recette, en 3 à 4 minutes dans le cloud :
 
 ## Le fichier
 
-| Mesure | Valeur |
-| --- | --- |
-| Poids | 4,0 Mo (budget : 15 Mo) |
-| Triangles | 66 921 : cheveux 19 600, corps 20 800, sweat, capuche et poche 14 886, jean 5 223, sourcils 2 880, autres 3 532 |
-| Squelette | 55 os ; les 19 articulations du studio sont reconnues (profil `mpfb`) |
-| Expressions | 10 : clignements, yeux écarquillés, sourcils, mâchoire, coins de la bouche |
-| Textures | peau 2048², yeux 1024², mèches 256×512, sourcils 64×128, cils 64×64 (WebP) |
-| Hauteur | 1,79 m, cheveux compris (corps : 1,78 m) |
+| Mesure      | Valeur                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Poids       | 4,0 Mo (budget : 15 Mo)                                                                                         |
+| Triangles   | 66 921 : cheveux 19 600, corps 20 800, sweat, capuche et poche 14 886, jean 5 223, sourcils 2 880, autres 3 532 |
+| Squelette   | 55 os ; les 19 articulations du studio sont reconnues (profil `mpfb`)                                           |
+| Expressions | 10 : clignements, yeux écarquillés, sourcils, mâchoire, coins de la bouche                                      |
+| Textures    | peau 2048², yeux 1024², mèches 256×512, sourcils 64×128, cils 64×64 (WebP)                                      |
+| Hauteur     | 1,79 m, cheveux compris (corps : 1,78 m)                                                                        |
 
 ## Captures réelles
 
