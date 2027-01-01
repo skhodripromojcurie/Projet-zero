@@ -13,7 +13,7 @@ export const THROATS = {
 };
 
 export function createThroats(mixer) {
-  const { white, random, envelope, filter, air, chain, send, cry, click } =
+  const { ctx, white, random, envelope, filter, air, chain, send, cry, click } =
     mixer;
 
   const breath = (at, length, level, tones, who, output) => {
@@ -82,7 +82,11 @@ export function createThroats(mixer) {
 
   const voice = (name, ...output) => {
     const who = THROATS[name];
-    const to = output;
+    // Loud enough to be told apart from the bed of the place they are in.
+    const near = ctx.createGain();
+    near.gain.value = 2.3;
+    send(near, ...output);
+    const to = [near];
     const self = {
       /** Air through a windpipe that has closed by half. */
       whistle(at, length, level) {
@@ -165,6 +169,7 @@ export function createThroats(mixer) {
       },
       /** He has seen you. */
       alarm(at, length, level) {
+        level *= 0.62;
         cords(
           at,
           length,
