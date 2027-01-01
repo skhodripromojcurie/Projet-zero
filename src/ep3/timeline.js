@@ -153,8 +153,8 @@ const INSIDE = {
     [CUES.identify, -18.2],
     [47.4, -18.15],
     [49.6, -18.6],
-    [CUES.push + 0.1, -19.0],
-    [51.7, -19.3],
+    [CUES.push - 0.05, -19.36],
+    [51.7, -19.55],
     [52.3, -19.95],
     [CUES.shoe + 0.8, -20.75],
     [CUES.surge, -20.8],
@@ -412,6 +412,11 @@ const READY = [
   [0.2, -0.34, 0.42],
   [-0.3, 0.5, 0.82],
 ];
+// Nearly upright against him: the door comes close.
+const UPRIGHT = [
+  [0.24, -0.33, 0.32],
+  [-0.12, 0.92, 0.3],
+];
 const CARRY = [
   [CUES.take + 0.35, ...LOW],
   [CUES.identify - 0.1, [0.135, -0.22, 0.46], [-0.84, 0.42, 0.12]],
@@ -420,6 +425,10 @@ const CARRY = [
   [45.4, [0.17, -0.27, 0.45], [-0.72, 0.5, 0.3]],
   [CUES.noise, [0.17, -0.28, 0.44], [-0.72, 0.5, 0.3]],
   [CUES.noise + 0.5, ...READY],
+  [49.5, ...READY],
+  [CUES.push - 0.3, ...UPRIGHT],
+  [51.8, ...UPRIGHT],
+  [52.8, ...READY],
   [CUES.surge, ...READY],
   [CUES.surge + 0.4, [0.22, -0.3, 0.34], [-0.72, 0.6, 0.2]],
   // Brought across, both hands on it, before he is there.
@@ -751,19 +760,19 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(28.1, 28.8, 34.7, 35.5),
-        target: [-17.4 + tremble(31, 0.002), FLOOR + 1.035, -3.02],
+        target: [-17.44 + tremble(31, 0.002), FLOOR + 1.035, -3.52],
         fingers: [0.95, -0.05, -0.3],
         palm: [0, -1, 0],
         curl: 0.22 + 0.25 * between(CUES.pause, CUES.pause + 0.3, 33, 34),
-        elbow: [-0.3, -0.8, 0.5],
+        elbow: [-0.5, -0.8, -0.5],
       },
       {
         world: true,
-        weight: between(CUES.push - 0.55, CUES.push, 52.0, 52.7),
+        weight: between(CUES.push - 0.5, CUES.push, 51.6, 52.1),
         target: onDoor(
           [SHOP.back - 0.06, SHOP.inner.z + SHOP.inner.half - 0.01],
           store,
-          0.66,
+          0.52,
           FLOOR + 1.22 + tremble(32),
           0.045,
         ),
@@ -856,7 +865,7 @@ export function sampleEpisode(time) {
       },
       {
         world: true,
-        weight: between(CUES.shop - 0.35, CUES.shop + 0.05, 22.6, 23.0),
+        weight: between(CUES.shop - 0.35, CUES.shop + 0.05, 22.2, 22.55),
         target: onDoor(shopHinge, shop, 0.79, FLOOR + 1.12, 0.12),
         fingers: [-Math.cos(shop), 0.35, 0.3 + Math.sin(shop)],
         palm: [-Math.cos(shop), -0.1, Math.sin(shop) - 0.35],
