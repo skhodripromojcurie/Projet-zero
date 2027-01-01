@@ -53,3 +53,21 @@ reste verrouillé : Adam porte vraiment sa barre.
 - Les voix sont synthétiques : texte vérifié par reconnaissance vocale, jeu à juger à
   l'oreille, en particulier le « Putain ! » du combat et la dernière réplique.
 - Mobile : vérifié dans un navigateur au format téléphone, pas sur un vrai appareil.
+
+## Reprise après relecture
+
+- Ouverture : une infectée barre la porte d'Adam, il ne peut plus rentrer chez lui.
+- Combat et chute de l'étagère repris (appuis, recul, cartons, réaction du corps).
+- Hall, rue, devanture et rayons détaillés (`src/environments/aftermath.js`).
+- Infectés : peau marbrée, regard désaccordé, visage asymétrique.
+- « De l'expérience… ? » devient « Un bonus pour une étagère… Sérieusement ? ».
+- Récompenses plus lisibles, niveau 2 à 75 s, noir à 78 s. Gains d'XP inchangés.
+
+## Passe visuelle
+
+- `src/characters/ravages.js` : infectés (yeux voilés, lèvres fendues, mâchoire de travers,
+  cheveux collés, accrocs) et mains d'Adam (phalanges, tendons, plis des manches).
+  Réservé à l'épisode 3 pour l'instant ; s'applique à tout modèle de la série.
+- `src/pov/throats.js` : huit sons d'infectés synthétisés (sifflement, grognement, mâchoire,
+  râle, inspiration, alerte, effort, dernier souffle) et une gorge par personnage.
+- Rien n'est téléchargé : ni texture, ni enregistrement externe.

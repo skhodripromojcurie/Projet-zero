@@ -9,7 +9,8 @@ import {
   walkedAt,
   samplePov,
 } from "./timeline.js";
-import { LIMP } from "./passerby.js";
+import { breathing } from "./breath.js";
+import { LIMP, RUN } from "./passerby.js";
 
 // Real recordings (all CC0, listed in THIRD_PARTY_NOTICES.md) for bodies, doors
 // and voices; synthesis for the System, the drone and the weight of the thuds.
@@ -89,8 +90,8 @@ export async function renderSoundtrack(rate = 44100) {
   pane.frequency.setValueAtTime(1500, 0);
   pane.frequency.setValueAtTime(1500, 29);
   pane.frequency.linearRampToValueAtTime(3400, 33);
-  pane.frequency.setValueAtTime(3400, 49.3);
-  pane.frequency.linearRampToValueAtTime(1200, 50.3);
+  pane.frequency.setValueAtTime(3400, CUES.recoil);
+  pane.frequency.linearRampToValueAtTime(1200, CUES.recoil + 1);
   pane.frequency.linearRampToValueAtTime(500, 66);
   const outdoors = placed(WINDOW);
   pane.connect(outdoors);
@@ -221,38 +222,23 @@ export async function renderSoundtrack(rate = 44100) {
 
   /* ---- Adam ---------------------------------------------------------- */
   // Breath in through the nose, out through the mouth; [start, length, force].
-  const breaths = [
-    [0.5, 1.9, 0.5],
-    [2.8, 1.9, 0.5],
-    [11.6, 1.3, 0.8],
-    [13.1, 1.3, 0.6],
-    [14.6, 1.5, 0.6],
-    [16.4, 1.7, 0.6],
-    [18.4, 1.9, 0.55],
-    [20.4, 1.3, 0.8],
-    [22.2, 1.7, 0.7],
-    [24.2, 1.2, 1],
-    [25.6, 1.1, 0.9],
-    [27, 1.4, 0.65],
-    [28.7, 1.5, 0.6],
-    [30.6, 1.7, 0.55],
-    [32.6, 1.8, 0.55],
-    [34.8, 1.7, 0.5],
-    [37, 1.2, 0.8],
-    [38.5, 1.4, 0.7],
-    [40.3, 1.6, 0.55],
-    [42.4, 1.7, 0.5],
-    [44.5, 1.6, 0.5],
-    [51.4, 1.1, 0.9],
-    [52.9, 1.4, 0.7],
-    [54.7, 1.6, 0.65],
-    [56.7, 1.5, 0.6],
-  ];
+  // He holds it when the head comes up, and when the feet stop outside.
+  const breaths = breathing([
+    [0.6, 5.2, "repos"],
+    [11.3, 16.4, "inquietude"],
+    [16.4, 24, "concentration"],
+    [24.1, 32.2, "marche"],
+    [32.8, 36.2, "concentration"],
+    [36.6, 41, "inquietude"],
+    [41.6, 46.4, "concentration"],
+    [52.2, 58.3, "inquietude"],
+  ]);
   for (const breath of breaths) breathe(...breath);
   // Frightened, it is a real man's breath; held when the feet stop outside.
   for (const [at, offset, length, level, slow] of [
     [5.62, 0.1, 5.6, 0.5, 0.92],
-    [47.35, 2.2, 4.2, 0.45, 0.95],
+    // Nothing at all, then it all comes at once.
+    [48.75, 2.2, 3.4, 0.45, 0.95],
     [58.72, 0.6, 5.4, 0.5, 0.95],
     [65.8, 3.4, 4.2, 0.55, 0.97],
     [71.1, 1.2, 0.75, 0.4, 0.9],
@@ -281,7 +267,7 @@ export async function renderSoundtrack(rate = 44100) {
   play("draps", 5.55, { level: 0.75 }, master, room);
   rustle(12.6, 0.8, 0.03);
   play("draps-longs", 24.1, { level: 0.42, length: 2.4 }, master, room);
-  play("draps", 49.3, { level: 0.35, length: 0.6 }, master, room);
+  play("draps", CUES.recoil, { level: 0.35, length: 0.6 }, master, room);
   play("draps", 58.8, { level: 0.3, length: 0.7 }, master, room);
   rustle(72.4, 1.2, 0.025);
   play("draps", 74.75, { level: 0.35, length: 0.6 }, master, room);
@@ -312,6 +298,8 @@ export async function renderSoundtrack(rate = 44100) {
       master,
       room,
     );
+    // His clothes, between two steps.
+    rustle(t + 0.12, 0.3, 0.014 + 0.006 * noise(step, 12), 1900);
     if (step % 4 === 2) creak(t + 0.05, 0.22, 60, 95, 0.05);
   }
   // Heart, driven by the same fear as the picture.
@@ -340,9 +328,28 @@ export async function renderSoundtrack(rate = 44100) {
 
   /* ---- The street ---------------------------------------------------- */
   // The very first sound: the scream that wakes him, close, through his sleep.
-  play("cri", 0, { level: 1.9, offset: 0.12, length: 3.2 }, outside, space);
+  // Its sharpest edge taken off: it has to wake him, not hurt.
+  const soft = () => {
+    const shelf = filter("highshelf", 2600);
+    shelf.gain.value = -7;
+    return shelf;
+  };
+  play(
+    "cri",
+    0,
+    { level: 1.9, offset: 0.12, length: 3.2, tone: soft() },
+    outside,
+    space,
+  );
   // 06:42. A man, then not quite: the same voice falls an octave lower.
-  play("cri", CUES.scream - 0.1, { level: 1.5, length: 3.4 }, outside);
+  // Further down the street this time, shorter, lost between the fronts.
+  play(
+    "cri",
+    CUES.scream - 0.1,
+    { level: 1.25, rate: 0.91, offset: 0.2, length: 2.1, tone: soft() },
+    outside,
+    space,
+  );
   play(
     "cri",
     CUES.scream + 0.75,
@@ -438,21 +445,32 @@ export async function renderSoundtrack(rate = 44100) {
       ),
       outside,
     );
-  play(
-    "course",
-    CUES.runner,
-    {
-      length: 4.4,
-      level: 1.5,
-      points: [
-        [0, 0.15],
-        [1.6, 1],
-        [3, 0.7],
-        [4.4, 0],
-      ],
-    },
-    outside,
-  );
+  // Every strike of the picture has its own, and they cross the street.
+  const pavement = placed((t) => {
+    const [x, , z] = RUN.at(Math.min(Math.max(t - CUES.runner, 0), 4.4));
+    return [x + 2.87, z - 0.5];
+  });
+  const STRIKES = [0.77, 1.07, 1.42, 1.73, 3.25, 3.58];
+  RUN.strikes(0.1, 4.3).forEach((s, i) => {
+    const near = Math.exp(-(((s - 1.9) / 1.5) ** 2));
+    play(
+      "course",
+      CUES.runner + s - 0.03,
+      {
+        offset: STRIKES[i % STRIKES.length] - 0.03,
+        length: 0.27,
+        level: 0.35 + 1.25 * near,
+        points: [
+          [0, 0.4],
+          [0.03, 1],
+          [0.2, 0.6],
+          [0.27, 0],
+        ],
+      },
+      pavement,
+      street,
+    );
+  });
   // One step and one scrape for each cycle of his walk; the last one dies out.
   [1.2, 1.3, 1.16, 1.06].forEach((rate, k) =>
     play(
@@ -474,7 +492,7 @@ export async function renderSoundtrack(rate = 44100) {
   thump(CUES.blackout, 105, 27, 1.5, 0.9);
   click(CUES.dark, 0.3, [outside]);
   thump(CUES.dark, 70, 30, 1.1, 0.5);
-  click(CUES.dark + 0.88, 0.3, [outside]);
+  click(CUES.relit, 0.3, [outside]);
 
   /* ---- The System ---------------------------------------------------- */
   appear(CUES.system, [587.3, 880, 1318.5], 0.11);
@@ -498,6 +516,25 @@ export async function renderSoundtrack(rate = 44100) {
   play("chaine", CUES.knock2 + 0.02, { level: 0.9 }, landing, room);
   rattle(CUES.knock2, 13, 1);
   // Bedroom door.
+  // The flat answers: a pipe, a glass, the length of the corridor.
+  for (const [f, level] of [
+    [96, 0.09],
+    [187, 0.05],
+    [412, 0.02],
+  ])
+    send(
+      chain(
+        tone("sine", f, CUES.knock, CUES.knock + 1.6),
+        envelope([
+          [CUES.knock + 0.02, 0],
+          [CUES.knock + 0.06, level],
+          [CUES.knock + 0.5, level * 0.35],
+          [CUES.knock + 1.6, 0],
+        ]),
+      ),
+      landing,
+      stairs,
+    );
   play("verrou", 62.45, { level: 0.7 }, master, room);
   play("grincement", 62.95, { level: 0.55, length: 1.5 }, master, room);
   // The landing: a foot that drags, then stops on the other side.
@@ -509,6 +546,19 @@ export async function renderSoundtrack(rate = 44100) {
     landing,
     stairs,
   );
+  // Soles that settle: one, the other, and the weight that shifts.
+  for (const [at, level] of [
+    [CUES.shadow + 0.6, 0.2],
+    [CUES.shadow + 1.25, 0.16],
+    [CUES.shadow + 2.5, 0.09],
+  ])
+    play(
+      "pas-traine-1",
+      at,
+      { level, rate: 1.25, offset: 0.3, length: 0.35 },
+      landing,
+      stairs,
+    );
   // Its breath against the wood.
   play(
     "rale",
@@ -530,8 +580,12 @@ export async function renderSoundtrack(rate = 44100) {
     stairs,
   );
   // The handle: a dry spring, a stop, then all the way down.
-  play("serrure", CUES.handle, { level: 0.9, rate: 0.7 }, landing, room);
-  creak(CUES.handle + 0.3, 1.2, 24, 41, 0.12, [landing, room]);
+  click(CUES.handle, 0.35, [landing, room]);
+  play("serrure", CUES.handle + 0.28, { level: 0.9, rate: 0.7 }, landing, room);
+  creak(CUES.handle + 0.3, 1.1, 24, 41, 0.12, [landing, room]);
+  // It stops, and the spring shivers.
+  click(CUES.handle + 1.32, 0.3, [landing, room]);
+  rattle(CUES.handle + 1.32, 3, 0.25);
   rattle(CUES.handle + 0.1, 5, 0.4);
   play("poignee", 76.35, { level: 1.4, rate: 0.85 }, landing, room);
   creak(76.4, 0.9, 38, 66, 0.16, [landing, room]);

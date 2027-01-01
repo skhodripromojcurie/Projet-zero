@@ -33,11 +33,12 @@ function asphaltTexture() {
   return texture;
 }
 
-function shopTexture() {
+export function shopTexture(
+  shops = ["BOULANGERIE", "", "LAVERIE", "PRESSE", "", "COIFFURE"],
+) {
   return canvasTexture(2048, 256, (ctx, w, h) => {
     ctx.fillStyle = "#4b5053";
     ctx.fillRect(0, 0, w, h);
-    const shops = ["BOULANGERIE", "", "LAVERIE", "PRESSE", "", "COIFFURE"];
     shops.forEach((name, i) => {
       const x = 20 + i * 340;
       ctx.fillStyle = ["#5a3030", "#2c3438", "#2d4a57"][i % 3];
@@ -54,19 +55,182 @@ function shopTexture() {
   });
 }
 
+/** Wet and dry, patched and polished by tyres: grey is how rough the road is. */
+function wearTexture() {
+  const random = seeded(58);
+  const texture = canvasTexture(512, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#e6e6e6";
+    ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(14px)";
+    for (const x of [0.22, 0.36, 0.62, 0.76]) {
+      ctx.fillStyle = "rgba(120,120,120,0.5)";
+      ctx.fillRect(x * w, -20, 0.045 * w, h + 40);
+    }
+    for (let i = 0; i < 34; i++) {
+      const tone = random() < 0.5 ? 90 : 250;
+      ctx.fillStyle = `rgba(${tone},${tone},${tone},${0.2 + 0.4 * random()})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        w * random(),
+        h * random(),
+        12 + 44 * random(),
+        10 + 60 * random(),
+        random() * 3,
+        0,
+        7,
+      );
+      ctx.fill();
+    }
+    ctx.filter = "none";
+  });
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(1, 3);
+  return texture;
+}
+
+/** What the night left on the road: a hard braking, oil, a patch, wet leaves. */
+function tracesTexture() {
+  const random = seeded(83);
+  return canvasTexture(1024, 2048, (ctx, w, h) => {
+    const m = w / 9; // 9 m by 18 m
+    ctx.lineCap = "round";
+    // Tyres locked, then sliding round to where the car stands.
+    for (const side of [-0.7, 0.7])
+      for (let i = 0; i < 90; i++) {
+        const u = i / 90;
+        const at = (k) => [
+          (4.7 + side + 0.55 * k * k) * m,
+          (1.6 + 5.6 * k) * m + side * 0.5 * k * m,
+        ];
+        ctx.strokeStyle = `rgba(12,12,13,${(0.15 + 0.7 * u) * (0.7 + 0.3 * random())})`;
+        ctx.lineWidth = (0.11 + 0.05 * random()) * m;
+        ctx.beginPath();
+        ctx.moveTo(...at(u));
+        ctx.lineTo(...at(u + 0.012));
+        ctx.stroke();
+      }
+    ctx.filter = "blur(5px)";
+    const stain = (x, y, size, colour) => {
+      for (let i = 0; i < 9; i++) {
+        ctx.fillStyle = colour;
+        ctx.beginPath();
+        ctx.ellipse(
+          (x + (random() - 0.5) * size) * m,
+          (y + (random() - 0.5) * size) * m,
+          (0.2 + 0.4 * random()) * size * m,
+          (0.2 + 0.4 * random()) * size * m,
+          0,
+          0,
+          7,
+        );
+        ctx.fill();
+      }
+    };
+    stain(5.1, 8.4, 0.6, "rgba(10,11,13,0.16)");
+    stain(2.2, 13.2, 0.8, "rgba(20,21,23,0.1)");
+    stain(6.9, 3.4, 0.7, "rgba(20,21,23,0.1)");
+    ctx.filter = "blur(1.5px)";
+    // A trench reopened for a pipe, filled with fresher asphalt.
+    ctx.fillStyle = "rgba(24,26,28,0.12)";
+    ctx.fillRect(6.1 * m, 12.4 * m, 0.7 * m, 3.4 * m);
+    // Leaves gathered along both gutters.
+    ctx.filter = "none";
+    for (let i = 0; i < 900; i++) {
+      const edge = random() < 0.5 ? 0.12 : 8.7;
+      const x = edge + (random() + random() - 1) * 0.3;
+      ctx.fillStyle = ["#3b2d1c", "#4b3820", "#2c2618"][i % 3];
+      ctx.globalAlpha = 0.5 + 0.4 * random();
+      ctx.beginPath();
+      ctx.ellipse(
+        x * m,
+        random() * h,
+        2 + 4 * random(),
+        2 + 2 * random(),
+        random() * 3,
+        0,
+        7,
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+
 /** Built below the apartment; `update({ hazard, beam })` drives the lights. */
 export function createStreet(scene) {
   const street = group(scene, "Rue en contrebas", [0, STREET_Y, 0]);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(13, 60),
-    material("#ffffff", 0.82, { map: asphaltTexture() }),
+    material("#ffffff", 0.96, {
+      map: asphaltTexture(),
+      roughnessMap: wearTexture(),
+    }),
   );
   ground.name = "Chaussée";
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(-9.2, 0, 0);
   ground.receiveShadow = true;
   street.add(ground);
+  const traces = new THREE.Mesh(
+    new THREE.PlaneGeometry(9, 18),
+    new THREE.MeshStandardMaterial({
+      map: tracesTexture(),
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.8,
+    }),
+  );
+  traces.name = "Traces sur la chaussée";
+  // The top of the picture is behind the car, towards the crossing.
+  traces.rotation.x = -Math.PI / 2;
+  traces.position.set(-9.05, 0.004, 0.6);
+  traces.receiveShadow = true;
+  street.add(traces);
   const kerb = material("#7b7f80", 0.9);
+  // Slabs of asphalt between granite kerbs, patched and stained.
+  const chance = seeded(77);
+  const slabs = canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#c9c9c6";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5200; i++) {
+      ctx.fillStyle =
+        chance() < 0.5 ? "rgba(40,42,44,0.16)" : "rgba(255,255,255,0.13)";
+      ctx.fillRect(
+        w * chance(),
+        h * chance(),
+        1 + 2 * chance(),
+        1 + 2 * chance(),
+      );
+    }
+    ctx.filter = "blur(6px)";
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = `rgba(48,50,52,${0.08 + 0.16 * chance()})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        w * chance(),
+        h * chance(),
+        8 + 30 * chance(),
+        6 + 18 * chance(),
+        chance() * 3,
+        0,
+        7,
+      );
+      ctx.fill();
+    }
+    ctx.filter = "none";
+    ctx.fillStyle = "rgba(38,40,42,0.55)";
+    ctx.fillRect(0, 0, w, 2);
+    ctx.fillRect(w / 2 - 1, 0, 2, h);
+    ctx.fillStyle = "#dcdcd8";
+    for (const x of [0, w - 20]) ctx.fillRect(x, 0, 20, h);
+    ctx.fillStyle = "rgba(38,40,42,0.7)";
+    for (const x of [20, w - 22]) ctx.fillRect(x, 0, 2, h);
+  });
+  slabs.wrapS = slabs.wrapT = THREE.RepeatWrapping;
+  slabs.repeat.set(1, 30);
+  slabs.anisotropy = 8;
+  kerb.map = slabs;
   box(street, "Trottoir côté Adam", [2.2, 0.14, 60], [-4.3, 0.07, 0], kerb);
   box(street, "Trottoir d’en face", [2.4, 0.14, 60], [-14, 0.07, 0], kerb);
   const paint = material("#b9bab4", 0.8);
@@ -108,6 +272,7 @@ export function createStreet(scene) {
     -1.6,
     0.32,
     "#a9adad",
+    true,
   );
   // Hinged at the front edge, wide open on the driver's side.
   const door = group(stopped, "Portière ouverte", [0.86, 0, 0.62]);
@@ -123,6 +288,14 @@ export function createStreet(scene) {
   );
   box(door, "Cadre", [0.045, 0.04, 0.78], [0, 1.4, -0.63], skin);
   box(door, "Cadre", [0.045, 0.5, 0.04], [0, 1.16, -1.0], skin);
+  box(door, "Rétroviseur", [0.16, 0.11, 0.08], [0.08, 1.0, -0.1], skin);
+  box(
+    door,
+    "Poignée",
+    [0.03, 0.03, 0.16],
+    [0.045, 0.84, -0.88],
+    material("#7d8286", 0.35, { metalness: 0.8 }),
+  );
   const slope = box(door, "Cadre", [0.045, 0.56, 0.04], [0, 1.16, -0.13], skin);
   slope.rotation.x = -0.42;
   const amber = new THREE.MeshBasicMaterial({ color: "#ff9a2e", fog: false });
@@ -141,7 +314,7 @@ export function createStreet(scene) {
   const cabin = new THREE.PointLight("#ffe2b0", 1.6, 3, 2);
   cabin.position.set(0.5, 1.1, 0.2);
   stopped.add(cabin);
-  const beam = new THREE.SpotLight("#ffe9c4", 90, 18, 0.5, 0.7, 1.6);
+  const beam = new THREE.SpotLight("#ffe9c4", 86, 18, 0.56, 1, 1.6);
   beam.name = "Faisceau des phares";
   beam.position.set(0, 0.7, 2.1);
   beam.target.position.set(0, 0.25, 9);

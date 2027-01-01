@@ -53,7 +53,8 @@ const EYES = 1.62;
 /* ---- The run: down two storeys, out, across the street ------------------- */
 const WAY = [
   [START.path[0], START.path[2]],
-  [1.75, 7.86],
+  [0.48, 8.62],
+  [1.6, 8.52],
   [2.6, 8.12],
   [3.6, 8.36],
   [4.5, 8.3],
@@ -76,33 +77,37 @@ const WAY = [
   [-13.5, -1.0],
   [-14.32, -1.22],
 ];
-// [time, rank on that way]: 2 is the top of the stairs, 12 the hall, 14 the door.
+// [time, rank on that way]: 3 is the top of the stairs, 13 the hall, 15 the door.
 const RUN = [
-  [0.15, 0],
-  [1.35, 1.55],
-  [1.95, 2.55],
-  [2.75, 4.9],
-  [3.35, 6],
-  [4.35, 7],
-  [5.0, 8],
-  [5.7, 9],
-  [6.55, 9.75],
-  [7.15, 9.95],
-  [7.9, 10.8],
-  [8.5, 12],
-  [9.5, 13],
-  [10.2, 14],
-  [11.25, 14.93],
-  [11.75, 15.1],
-  [12.6, 16],
-  [13.3, 16.75],
-  [14.9, 17],
-  [16.1, 17.95],
-  [17.2, 18.3],
-  [18.7, 19.4],
-  [20.2, 20.3],
-  [20.9, 21],
-  [CUES.shop, 22],
+  [0.25, 0],
+  // Away from the one he pushes, and there he stays: his door is taken.
+  [0.95, 0.9],
+  [1.5, 1.0],
+  [1.95, 1.95],
+  [2.25, 2.95],
+  [2.55, 4],
+  [3.2, 5.9],
+  [3.75, 7],
+  [4.6, 8],
+  [5.15, 9],
+  [5.8, 10],
+  [6.55, 10.75],
+  [7.15, 10.95],
+  [7.9, 11.8],
+  [8.5, 13],
+  [9.5, 14],
+  [10.2, 15],
+  [11.25, 15.93],
+  [11.75, 16.1],
+  [12.6, 17],
+  [13.3, 17.75],
+  [14.9, 18],
+  [16.1, 18.95],
+  [17.2, 19.3],
+  [18.7, 20.4],
+  [20.2, 21.3],
+  [20.9, 22],
+  [CUES.shop, 23],
 ];
 const route = createRoute(WAY);
 const reached = [0];
@@ -148,30 +153,40 @@ const INSIDE = {
     [47.4, -18.15],
     [49.6, -18.6],
     [CUES.push + 0.1, -19.0],
-    [52.2, -20.0],
+    [51.7, -19.3],
+    [52.3, -19.95],
     [CUES.shoe + 0.8, -20.75],
     [CUES.surge, -20.8],
     [CUES.surge + 0.5, -20.55],
-    [55.5, -20.6],
-    [CUES.shove, -20.82],
-    [CUES.shove + 0.9, -20.45],
-    [57.6, -20.45],
+    // Half a step back, the blow, his elbows, then all his weight into it.
+    [CUES.shove - 0.3, -20.52],
+    [CUES.shove, -20.6],
+    [CUES.shove + 0.16, -20.5],
+    [CUES.shove + 0.42, -20.72],
+    [CUES.shove + 1.1, -20.44],
+    [57.6, -20.43],
     [CUES.shoulder, -20.66],
     [59.6, -20.4],
-    [CUES.pull - 0.1, -20.4],
-    [CUES.strike, -20.32],
-    [62.4, -20.2],
-    [73, -20.2],
-    [77, -20.25],
+    // The shelf does not come: he hangs all his weight on it.
+    [CUES.pull - 0.1, -20.58],
+    [CUES.pull + 0.24, -20.6],
+    [CUES.pull + 0.85, -20.54],
+    [CUES.strike + 0.05, -20.28],
+    [62.6, -20.02],
+    [73, -20.05],
+    [77, -20.1],
   ],
   y: [
-    [CUES.hide - 0.7, EYES],
-    [CUES.hide + 0.5, 1.2],
+    [CUES.hide - 0.8, EYES],
+    [CUES.hide + 0.25, 1.24],
+    [CUES.hide + 0.55, 1.13],
+    [CUES.hide + 0.95, 1.2],
     [CUES.pause, 1.18],
     [CUES.pause + 0.5, 1.09],
     [CUES.leave + 0.4, 1.1],
-    [34.4, 1.2],
-    [35.8, 1.58],
+    [34.6, 1.13],
+    [35.1, 1.24],
+    [36.3, 1.58],
     [CUES.reach - 0.6, 1.56],
     [CUES.take, 1.12],
     [CUES.identify, 1.6],
@@ -179,7 +194,8 @@ const INSIDE = {
     [CUES.surge + 0.4, 1.52],
     [CUES.shove, 1.55],
     [CUES.pull, 1.6],
-    [CUES.strike, 1.52],
+    [CUES.pull + 0.5, 1.49],
+    [CUES.strike, 1.54],
     [63, 1.56],
     [66, 1.6],
   ],
@@ -206,9 +222,11 @@ const INSIDE = {
     [57.6, -1.3],
     [CUES.shoulder, -1.62],
     [59.4, -1.42],
-    [CUES.pull - 0.1, -1.5],
-    [CUES.strike, -1.42],
-    [62.4, -1.5],
+    [CUES.pull - 0.1, -1.6],
+    [CUES.pull + 0.24, -1.62],
+    [CUES.pull + 0.85, -1.5],
+    [CUES.strike + 0.05, -1.32],
+    [62.6, -1.38],
   ],
 };
 export function pathAt(t) {
@@ -242,68 +260,77 @@ const chaser = (i) => (t) => head(packAt(t)[i], 1.5, [-13.8, -4.6, -9]);
 const upright = (y) => (t) => onRack(leanAt(t), [RACK.length / 2, y, 0]);
 const LOOKS = [
   [0, 0, () => lastGaze(BEFORE.end)],
-  [0.12, 0.45, (t) => head(firstAt(t), 1.35, [3.5, 0, 7.8])],
-  [1.05, 0.5, [4.6, -0.55, 7.9]],
-  [1.6, 0.55, ahead(2.0, 0.95)],
+  [0.05, 0.25, chaser(0)],
+  // His door. Somebody is standing there.
+  [0.42, 0.6, [0.98, 1.36, 7.75]],
+  // No way in: down, then.
+  [1.85, 0.55, [7.5, -1.6, 8.3]],
+  [2.35, 0.65, ahead(1.6, 0.9)],
   [3.0, 0.5, ahead(1.3, 0.75)],
   [4.5, 0.6, ahead(1.4, 0.5)],
   [5.5, 0.5, ahead(1.5, 0.95)],
   // The wall, and his hand on it.
   [
-    CUES.miss + 0.02,
-    0.5,
+    CUES.miss - 0.02,
+    0.56,
     (t) => {
       const [x, y] = pathAt(t);
-      return [x + 0.55, y - 0.36, 7.5];
+      return [x + 0.5, y - 0.3, 7.5];
     },
   ],
-  [7.15, 0.6, [5.75, -3.15, 9.25]],
-  [7.85, 0.6, ahead(1.3, 0.75)],
+  [7.28, 0.62, [5.75, -3.15, 9.25]],
+  [7.95, 0.65, ahead(1.3, 0.75)],
   [9.1, 0.7, ahead(2.2, 0.2)],
   [10.3, 0.6, [-7, FLOOR + 1.6, 8.2]],
   [11.8, 0.8, [-10.5, -4.9, 5.4]],
   [13.05, 0.9, [-9.2, -5.1, -1.2]],
-  [CUES.scream, 0.55, (t) => head(runnerAt(t), 1.3, [-9, -4.7, -18])],
-  [15.35, 0.6, [-6.6, -4.7, 1.0]],
+  [CUES.scream, 0.7, (t) => head(runnerAt(t), 1.3, [-9, -4.7, -18])],
+  [15.3, 0.75, [-6.6, -4.7, 1.0]],
   [CUES.back, 0.7, (t) => head(packAt(t)[1], 1.4, [-3.4, -4.6, 8.4])],
   // Back round by the same shoulder, not in a full circle.
-  [17.05, 0.55, [-5.7, -4.6, -4]],
-  [17.45, 0.7, [-14.9, FLOOR + 1.9, -2.2]],
-  [18.35, 0.45, (t) => head(stoopedAt(t), 1.0, [-10.7, -5.3, 5.4])],
-  [19.2, 0.65, [-14.95, FLOOR + 1.35, -1.3]],
+  [17.0, 0.7, [-5.7, -4.6, -4]],
+  [17.5, 0.85, [-14.9, FLOOR + 1.9, -2.2]],
+  [18.35, 0.6, (t) => head(stoopedAt(t), 1.0, [-10.7, -5.3, 5.4])],
+  [19.15, 0.8, [-14.95, FLOOR + 1.35, -1.3]],
   [CUES.shop - 0.45, 0.5, [-15.0, FLOOR + 1.15, -1.45]],
-  [CUES.bell - 0.08, 0.35, [-15.09, FLOOR + 2.16, -1.15]],
-  [22.95, 0.45, [-18.2, FLOOR + 1.3, -2.0]],
+  [CUES.bell - 0.06, 0.4, [-15.3, FLOOR + 1.96, -1.25]],
+  [23.0, 0.55, [-18.2, FLOOR + 1.3, -2.0]],
   [CUES.close - 0.5, 0.75, [-15.0, FLOOR + 1.25, -1.35]],
   [CUES.bolt - 0.25, 0.4, [-15.0, FLOOR + 1.38, -1.45]],
-  [26.25, 0.4, [-11.5, FLOOR + 1.35, 0.4]],
-  [26.7, 0.75, [-19.2, FLOOR + 1.0, -4.6]],
+  [26.2, 0.5, [-11.5, FLOOR + 1.35, -0.4]],
+  [26.75, 1.0, [-17.6, FLOOR + 1.0, -3.9]],
   [CUES.hide + 0.1, 0.8, [-14.9, FLOOR + 1.36, -2.7]],
   [CUES.pass + 0.3, 0.9, [-14.9, FLOOR + 1.4, -3.4]],
   [CUES.pause - 0.35, 0.6, [-14.9, FLOOR + 1.4, -3.42]],
   [CUES.leave + 0.5, 1.0, [-14.9, FLOOR + 1.36, -4.1]],
-  [34.5, 0.7, [-16.9, FLOOR + 0.98, -3.2]],
+  [34.3, 0.6, [-15.6, FLOOR + 1.16, -3.0]],
   [35.7, 0.7, [-16.6, FLOOR + 1.3, -0.6]],
-  [36.9, 0.8, [-19.5, FLOOR + 1.15, -3.5]],
-  [38.0, 0.6, [-19.12, FLOOR + 0.6, -2.02]],
-  [CUES.take + 0.25, 0.75, [-18.95, FLOOR + 1.32, -2.05]],
+  [36.3, 0.4, [-14.9, FLOOR + 1.4, -3.3]],
+  [36.95, 0.8, [-19.5, FLOOR + 1.15, -3.5]],
+  // The shelves from top to bottom, until something is not a box.
+  [37.55, 0.6, [-19.3, FLOOR + 1.0, -2.5]],
+  [38.15, 0.65, [-19.12, FLOOR + 0.6, -2.02]],
+  [CUES.take + 0.62, 0.7, [-18.95, FLOOR + 1.32, -2.05]],
   [CUES.item + 0.4, 0.5, [-19.0, FLOOR + 1.42, -2.0]],
   [44.1, 0.8, [-18.98, FLOOR + 1.36, -2.08]],
   [CUES.optional, 0.5, [-19.0, FLOOR + 1.44, -1.95]],
-  [CUES.noise + 0.12, 0.35, [-19.7, FLOOR + 1.2, -1.15]],
+  [CUES.noise + 0.12, 0.42, [-19.7, FLOOR + 1.2, -1.15]],
   [48.5, 0.6, [-20.2, FLOOR + 1.35, -1.25]],
   [CUES.push - 0.1, 0.5, [-19.75, FLOOR + 1.1, -1.25]],
-  [51.5, 0.7, [-21.3, FLOOR + 1.35, -2.1]],
-  [CUES.shoe - 0.15, 0.65, [-22.5, FLOOR + 0.12, -0.66]],
+  [51.35, 0.9, [-21.3, FLOOR + 1.35, -2.1]],
+  [CUES.shoe - 0.1, 0.7, [-22.5, FLOOR + 0.12, -0.66]],
   [CUES.surge + 0.03, 0.26, workerHead],
   [CUES.shove + 0.35, 0.4, workerHead],
-  [CUES.shoulder + 0.15, 0.4, upright(1.75)],
-  [59.3, 0.4, workerHead],
+  // What he bumped into, what it carries, the other one: then he sees it.
+  [CUES.shoulder + 0.12, 0.35, upright(1.3)],
+  [CUES.shoulder + 0.6, 0.5, (t) => onRack(leanAt(t), [0.25, 1.62, -0.05])],
+  [59.45, 0.4, workerHead],
   [60.0, 0.35, upright(1.35)],
-  [CUES.strike - 0.05, 0.35, [-21.7, FLOOR + 0.55, -1.0]],
+  [CUES.pull + 0.6, 0.45, (t) => onRack(leanAt(t), [0.1, 1.7, 0])],
+  [CUES.strike - 0.05, 0.4, [-21.7, FLOOR + 0.55, -1.0]],
   [62.9, 0.6, [-21.15, FLOOR + 0.1, -0.95]],
   [66.4, 0.75, (t) => handsSpot(t)],
-  [68.9, 0.6, [-21.6, FLOOR + 1.28, -1.25]],
+  [68.85, 0.5, [-21.6, FLOOR + 1.28, -1.25]],
   [CUES.level - 0.1, 0.6, [-21.6, FLOOR + 1.46, -1.25]],
 ];
 /** Just in front of him, where he raises his hands to look at them. */
@@ -391,20 +418,29 @@ const CARRY = [
   [CUES.noise, [0.17, -0.28, 0.44], [-0.72, 0.5, 0.3]],
   [CUES.noise + 0.5, ...READY],
   [CUES.surge, ...READY],
-  [CUES.surge + 0.35, [0.2, -0.24, 0.33], [-0.8, 0.55, 0.1]],
-  [CUES.shove - 0.3, [0.24, -0.2, 0.31], [-1, 0.03, 0.05]],
-  [CUES.shove, [0.24, -0.16, 0.56], [-1, 0.06, 0.03]],
-  [CUES.shove + 0.2, [0.24, -0.15, 0.59], [-1, 0.1, 0.0]],
-  [CUES.shove + 0.85, [0.25, -0.34, 0.36], [-0.5, 0.72, 0.4]],
-  [CUES.shoulder, [0.26, -0.33, 0.36], [-0.4, 0.75, 0.45]],
+  [CUES.surge + 0.4, [0.22, -0.3, 0.34], [-0.72, 0.6, 0.2]],
+  // Brought across, both hands on it, before he is there.
+  [CUES.surge + 1.35, [0.24, -0.23, 0.36], [-1, 0.1, 0.06]],
+  [CUES.shove - 0.14, [0.24, -0.2, 0.4], [-1, 0.06, 0.03]],
+  [CUES.shove, [0.24, -0.19, 0.43], [-1, 0.06, 0.02]],
+  [CUES.shove + 0.17, [0.24, -0.2, 0.29], [-1, 0.13, -0.05]],
+  [CUES.shove + 0.42, [0.24, -0.15, 0.57], [-1, 0.03, 0.05]],
+  [CUES.shove + 0.62, [0.24, -0.17, 0.54], [-1, 0.1, 0.02]],
+  // On guard: still two hands, closer, and it shakes.
+  [CUES.shove + 1.15, [0.24, -0.25, 0.4], [-0.93, 0.3, 0.12]],
+  [CUES.shove + 1.7, [0.24, -0.27, 0.38], [-0.9, 0.36, 0.14]],
+  [CUES.shoulder + 0.05, [0.26, -0.32, 0.36], [-0.45, 0.74, 0.42]],
   [CUES.shoulder + 0.4, [0.24, -0.27, 0.38], [-0.6, 0.65, 0.4]],
   [CUES.pull - 0.2, [0.24, -0.38, 0.34], [-0.1, 0.35, 0.93]],
   [CUES.strike + 0.2, [0.25, -0.38, 0.34], [-0.15, 0.4, 0.9]],
-  [62.6, [0.22, -0.3, 0.42], [-0.45, 0.72, 0.5]],
+  [63.1, [0.22, -0.3, 0.42], [-0.45, 0.72, 0.5]],
   [66.3, [0.22, -0.34, 0.42], [-0.45, 0.72, 0.5]],
   [67.2, [0.15, -0.17, 0.43], [-0.62, 0.42, 0.45]],
   [68.7, [0.15, -0.17, 0.43], [-0.62, 0.42, 0.45]],
-  [69.6, [0.23, -0.36, 0.42], [-0.45, 0.42, 0.8]],
+  [69.6, [0.23, -0.34, 0.42], [-0.45, 0.42, 0.8]],
+  [71.4, [0.23, -0.34, 0.42], [-0.45, 0.42, 0.8]],
+  // Nothing happens any more: the bar weighs what it weighs.
+  [74.6, [0.24, -0.41, 0.41], [-0.5, 0.26, 0.85]],
 ];
 function carried(t) {
   let i = CARRY.findIndex(([at]) => at > t);
@@ -425,19 +461,42 @@ const chestFrame = (t, camera) =>
     },
     camera.path,
   );
+const TIP = 0.71; // From his hand to the far end.
 export function barAt(t, camera) {
   if (t < CUES.take + 0.05) return barHome;
   const frame = chestFrame(t, camera);
   const hold = carried(t);
-  const k = smoother(CUES.take + 0.05, CUES.take + 0.95, t);
+  const k = smoother(CUES.take + 0.08, CUES.take + 1.2, t);
   const tremor =
     0.004 +
     0.006 * smooth(CUES.surge, CUES.surge + 0.4, t) +
+    0.008 * pulse(t, CUES.shove + 0.5, 0.4, 2.6) +
     0.006 * smooth(62, 64, t) * (1 - smooth(74, 77, t));
   const shiver = [0, 1, 2].map((i) => tremor * noise(t * 9, 300 + i));
+  // The blow rings along the bar, into his wrists.
+  const rung =
+    0.011 *
+    pulse(t, CUES.shove, 0.02, 0.45) *
+    Math.sin((t - CUES.shove) * 2 * Math.PI * 9);
   const at = frame.point(hold.at).map((v, i) => v + shiver[i] * k);
-  const dir = frame.vector(hold.dir).map((v, i) => v + 2.5 * shiver[i]);
-  return { at: lerp(barHome.at, at, k), dir: unit(lerp(barHome.dir, dir, k)) };
+  const dir = frame
+    .vector(hold.dir)
+    .map((v, i) => v + 2.5 * shiver[i] + (i === 1 ? 5 * rung : 0));
+  const held = { at: lerp(barHome.at, at, k), dir: lerp(barHome.dir, dir, k) };
+  // Its far end scrapes along the tiles before he lifts all of it.
+  const drag = 1 - smoother(CUES.take + 0.55, CUES.take + 0.95, t);
+  if (drag > 0) {
+    const down = held.at[1] - FLOOR - 0.015;
+    const out = Math.sqrt(Math.max(0, TIP * TIP - down * down));
+    const flat = Math.hypot(barHome.dir[0], barHome.dir[2]);
+    const scraping = unit([
+      (barHome.dir[0] / flat) * out,
+      -down,
+      (barHome.dir[2] / flat) * out,
+    ]);
+    held.dir = lerp(unit(held.dir), scraping, drag);
+  }
+  return { at: held.at, dir: unit(held.dir) };
 }
 
 /* ---- The whole image ----------------------------------------------------- */
@@ -449,8 +508,8 @@ const facingUs = (camera, up, reach, side = 0) => {
 const NOTICES = [
   ["bar", CUES.item, 45.0, 0.86, 0, 0.07],
   ["optional", CUES.optional, 47.35, 0.84, 0, 0.1],
-  ["kill", CUES.xp, 70.55, 0.84, 0, 0.09],
-  ["bonus", CUES.bonus, 73.6, 0.84, 0, 0.09],
+  ["kill", CUES.xp, CUES.bonus - 0.05, 0.84, 0, 0.09],
+  ["bonus", CUES.bonus, 74.7, 0.84, 0, 0.09],
   ["level", CUES.level, 90, 0.98, 0, 0.085],
 ];
 
@@ -500,7 +559,8 @@ export function sampleEpisode(time) {
     0.25 * pulse(t, CUES.bell + 0.05, 0.06, 0.35) +
     0.45 * pulse(t, CUES.noise + 0.08, 0.07, 0.45) +
     1.2 * pulse(t, CUES.surge + 0.05, 0.08, 0.6) +
-    0.8 * pulse(t, CUES.shove, 0.05, 0.4) +
+    0.9 * pulse(t, CUES.shove, 0.05, 0.3) -
+    0.4 * pulse(t, CUES.shove + 0.2, 0.12, 0.35) +
     0.8 * pulse(t, CUES.shoulder, 0.05, 0.4) +
     0.9 * pulse(t, CUES.crash, 0.04, 0.5) +
     0.25 * pulse(t, CUES.level + 0.05, 0.06, 0.4);
@@ -511,13 +571,20 @@ export function sampleEpisode(time) {
   const running = smooth(1.6, 3, (pacedAt(t + 0.15) - pacedAt(t - 0.15)) / 0.3);
   const still = smooth(0, 0.6, t);
   const path = pathAt(t);
+  // Every tread he comes down on goes through his knees, up to his eyes.
+  const treads =
+    t < 10 ? smooth(0.5, 1.6, (pathAt(t - 0.12)[1] - path[1]) / 0.12) : 0;
+  const since = pacedAt(t) % 1;
+  const landed =
+    treads * smooth(0, 0.12, since) * (1 - smooth(0.12, 0.6, since));
   const camera = {
     yaw: gaze.yaw + 0.008 * shake * noise(t * 1.1, 211) * still,
     pitch:
       gaze.pitch +
       0.008 * shake * noise(t * 1.3, 212) * still +
       (0.004 + 0.008 * panic) * breath * still +
-      0.055 * jolt +
+      0.055 * jolt -
+      0.03 * landed +
       (0.006 + 0.004 * running) * body.gait * Math.cos(body.phase * 2),
     roll:
       START.roll * (1 - still) +
@@ -528,14 +595,18 @@ export function sampleEpisode(time) {
       0.06 * pulse(t, CUES.shoulder, 0.1, 0.6),
     lift:
       START.lift * (1 - still) +
-      0.006 * breath * still +
+      0.006 * breath * still -
+      0.044 * landed +
       (0.016 + 0.012 * running) * body.gait * Math.abs(Math.sin(body.phase)),
     fov:
       5 * jolt +
       track(
         [
           [0, START.fov],
-          [1.6, 76],
+          [0.35, 76],
+          [1.0, 64],
+          [1.55, 64],
+          [2.3, 76],
           [10, 76],
           [12.6, 74],
           [14.4, 62],
@@ -567,7 +638,8 @@ export function sampleEpisode(time) {
       ),
     path,
     free: 1,
-    near: 0.26,
+    // At the shelf his own forearm is closer to his eyes than usual.
+    near: t > CUES.pull - 0.5 && t < CUES.strike - 0.2 ? 0.09 : 0.26,
   };
   if (t < 0.001) {
     camera.yaw = START.yaw;
@@ -579,8 +651,10 @@ export function sampleEpisode(time) {
       t,
       [
         2.4, 5.2, 8.9, 12.05, 15.3, 19.0, 23.1, 26.6, 30.2, 35.2, 37.6, 40.6,
-        46.2, 48.6, 51.4, 53.2, 57.4, 63.9, 66.2, 68.9, 73.4,
+        46.2, 48.6, 51.4, 53.2, 57.9, 62.45, 65.8, 68.95, 73.4,
       ],
+      0.055,
+      0.11,
     ),
     0.5 * pulse(t, CUES.crash, 0.05, 0.3),
     t >= CUES.end ? 1 : 0,
@@ -594,6 +668,26 @@ export function sampleEpisode(time) {
   );
 
   /* Hands */
+  /** Both palms on the chest of the first one: he resists, then he goes. */
+  const away = (side, aside) => {
+    const [px, py, pz] = packAt(Math.min(t, 0.6))[0].position;
+    const [dx, dz] = unit([px - path[0], 0, pz - path[2]]).filter(
+      (_, i) => i !== 1,
+    );
+    return {
+      world: true,
+      weight: smoother(0, 0.16, t) * (1 - smoother(0.44, 0.72, t)),
+      target: [
+        px - 0.27 * dx + aside * dz,
+        py + 1.27,
+        pz - 0.27 * dz - aside * dx,
+      ],
+      fingers: [0.35 * dx, 0.9, 0.35 * dz],
+      palm: [dx, 0.1, dz],
+      curl: 0.18,
+      elbow: [-0.3, -0.9, -0.3 + aside],
+    };
+  };
   const tremble = (seed, size = 0.005) => size * noise(t * 6, seed);
   const frame = chestFrame(t, camera);
   const bar = barAt(t, camera);
@@ -613,13 +707,14 @@ export function sampleEpisode(time) {
   const store = storeDoorAt(t);
   const shopHinge = [SHOP.front, SHOP.door.z + SHOP.door.half - 0.02];
   const pull = upright(1.32)(t);
+  const upward = upright(2)(t).map((v, i) => v - pull[i]);
   const tug = smoother(CUES.pull - 0.05, CUES.pull + 0.1, t);
   const right = fist("R", bar.at, bar.dir, frame.vector([-1, -0.25, 0.25]));
   const pushing = between(
-    CUES.shove - 0.65,
-    CUES.shove - 0.32,
-    CUES.shove + 0.35,
-    CUES.shove + 0.7,
+    CUES.shove - 0.62,
+    CUES.shove - 0.28,
+    CUES.shove + 1.75,
+    CUES.shove + 2.2,
   );
   const second = bar.at.map((v, i) => v + 0.47 * bar.dir[i]);
   const flat = fist("R", bar.at, bar.dir, frame.vector([0, -1, 0.3]));
@@ -633,6 +728,7 @@ export function sampleEpisode(time) {
   const hands = {
     L: [
       carry(LAST.hands.L.at(-1)),
+      away("L", 0.14),
       // The wall catches him when the step does not.
       {
         world: true,
@@ -676,8 +772,8 @@ export function sampleEpisode(time) {
         weight: between(
           CUES.surge + 0.1,
           CUES.surge + 0.4,
-          CUES.shove - 0.6,
-          CUES.shove - 0.35,
+          CUES.shove - 0.62,
+          CUES.shove - 0.4,
         ),
         target: [-0.19, -0.1, 0.42],
         fingers: [0.2, 0.9, 0.35],
@@ -699,18 +795,30 @@ export function sampleEpisode(time) {
       },
       // The upright of the shelf: he pulls it down on the other one.
       {
-        world: true,
         weight: between(
-          CUES.pull - 0.4,
-          CUES.pull - 0.08,
-          CUES.strike - 0.22,
-          CUES.strike + 0.1,
+          CUES.pull - 0.45,
+          CUES.pull,
+          CUES.strike - 0.3,
+          CUES.strike - 0.06,
         ),
-        target: [pull[0] + 0.05, pull[1], pull[2] + 0.02],
-        fingers: [-0.45, 0.1, -0.9],
-        palm: [-0.8, 0, 0.45],
+        ...fist("L", pull, upward, [-0.9, 0, -0.42]),
         curl: 0.3 + 0.75 * tug,
+        grasp: tug,
         elbow: [0.4, -0.8, 0.4],
+      },
+      // Let go: the same hand, in front of his face.
+      {
+        weight: between(
+          CUES.strike - 0.16,
+          CUES.strike + 0.14,
+          CUES.crash + 0.45,
+          CUES.crash + 1.1,
+        ),
+        target: [-0.13, -0.05, 0.34],
+        fingers: [0.35, 0.9, 0.1],
+        palm: [0.1, -0.1, 1],
+        curl: 0.22 + 0.15 * pulse(t, CUES.crash, 0.05, 0.4),
+        elbow: [-0.7, -0.7, 0],
       },
       {
         weight: raised,
@@ -723,9 +831,10 @@ export function sampleEpisode(time) {
     ],
     R: [
       carry(LAST.hands.R.at(-1)),
+      away("R", -0.14),
       {
         world: true,
-        weight: between(1.95, 2.25, 2.75, 3.1),
+        weight: between(2.4, 2.65, 3.15, 3.45),
         target: [rail[0] - 0.05, rail[1] + 0.045, rail[2] - 0.03],
         fingers: [0.86, -0.35, 0.35],
         palm: [-0.2, -0.95, 0.2],
@@ -788,10 +897,10 @@ export function sampleEpisode(time) {
   if (notice) {
     const [name, a, b, size, aside, up] = notice;
     page = name;
-    const flicker = t < a + 0.45 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
-    system = smooth(a, a + 0.35, t) * (1 - smooth(b - 0.2, b, t)) * flicker;
+    const flicker = t < a + 0.28 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
+    system = smooth(a, a + 0.25, t) * (1 - smooth(b - 0.2, b, t)) * flicker;
     glow =
-      (name === "level" ? 0.5 : 0.8) *
+      ({ level: 0.12, bonus: 0.48, optional: 0.45 }[name] ?? 0.8) *
       pulse(t, a + 0.1, 0.1, name === "level" ? 1.1 : 0.5);
     // It hangs in the air where it appeared: his eyes move, not the pane.
     const seen = Math.min(t, a + 0.75);

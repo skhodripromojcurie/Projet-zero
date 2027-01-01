@@ -12,6 +12,9 @@ export const QUALITY_PRESETS = {
   basse: { post: false, ao: false, shadow: 512, pixelRatio: 1 },
   standard: { post: true, ao: false, shadow: 1024, pixelRatio: 1.5 },
   haute: { post: true, ao: true, shadow: 2048, pixelRatio: 1.75 },
+  // For tools/video: each image is the average of several, slightly shifted,
+  // which already smooths the grain of the contact shadows.
+  film: { post: true, ao: true, shadow: 2048, pixelRatio: 1, averaged: true },
 };
 
 // Display-referred grade: split toning (cold shadows, warm highlights),
@@ -45,6 +48,25 @@ const GradeShader = {
     }`,
 };
 
+// Glass, notices, light shafts and dust neither cast nor receive contact shadow.
+function keepLightOut(ao) {
+  ao._overrideVisibility = function () {
+    this.scene.traverse((object) => {
+      if (!object.visible || !(object.isMesh || object.isPoints)) return;
+      const [material] = [object.material].flat();
+      if (
+        object.isPoints ||
+        object.name === "Mèches" ||
+        material.transparent ||
+        !material.depthWrite
+      ) {
+        object.visible = false;
+        this._visibilityCache.push(object);
+      }
+    });
+  };
+}
+
 export function createRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -63,11 +85,12 @@ export function createPipeline(renderer, scene, camera, effects = []) {
   let quality = null,
     composer = null,
     grade = null,
+    ao = null,
     width = 1,
     height = 1;
   const build = () => {
     composer?.dispose();
-    composer = null;
+    composer = ao = null;
     const preset = QUALITY_PRESETS[quality];
     renderer.setPixelRatio(
       Math.min(window.devicePixelRatio, preset.pixelRatio),
@@ -76,6 +99,8 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     scene.traverse((object) => {
       if (object.isLight && object.castShadow) {
         object.shadow.mapSize.set(preset.shadow, preset.shadow);
+        // Grazing light on a curved back would draw the texels of the map.
+        object.shadow.normalBias ||= 0.025;
         object.shadow.map?.dispose();
         object.shadow.map = null;
       }
@@ -90,8 +115,19 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     composer.setSize(width, height);
     composer.addPass(new RenderPass(scene, camera));
     if (preset.ao) {
-      const ao = new GTAOPass(scene, camera, width, height);
-      ao.blendIntensity = 0.75;
+      ao = new GTAOPass(scene, camera, width, height);
+      ao.updateGtaoMaterial({
+        radius: 0.32,
+        distanceExponent: 1.4,
+        samples: preset.averaged ? 6 : 12,
+      });
+      ao.updatePdMaterial({ radius: 5, samples: 12 });
+      keepLightOut(ao);
+      if (preset.averaged) {
+        // Contact shadows are soft: half the size is enough, at a third the time.
+        const full = ao.setSize.bind(ao);
+        ao.setSize = (w, h) => full(Math.ceil(w / 2), Math.ceil(h / 2));
+      }
       composer.addPass(ao);
     }
     composer.addPass(
@@ -114,8 +150,14 @@ export function createPipeline(renderer, scene, camera, effects = []) {
       renderer.setSize(w, h, false);
       composer?.setSize(w, h);
     },
-    render(time) {
+    /** false: the shadow maps of the previous image serve once more. */
+    refreshShadows(on) {
+      renderer.shadowMap.autoUpdate = on;
+    },
+    /** `contact`: how much the contact shadows count at this instant. */
+    render(time, contact = 1) {
       if (!composer) return renderer.render(scene, camera);
+      if (ao) ao.blendIntensity = 0.8 * contact;
       grade.uniforms.uTime.value = time;
       composer.render();
     },

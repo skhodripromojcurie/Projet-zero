@@ -12,7 +12,15 @@ import { samplePov as lastEpisode } from "../pov/timeline.js";
 import { createWalker, timeWords } from "../pov/take.js";
 import { CAPTIONS, CUES, DURATION } from "./cues.js";
 import { childAt, firstHead, POST, hordeAt, neighbourAt } from "./people.js";
-import { chainAt, doorAt, gripAt, latchAt, rattleAt } from "./props.js";
+import {
+  cartAt,
+  chainAt,
+  chainLineAt,
+  doorAt,
+  gripAt,
+  latchAt,
+  rattleAt,
+} from "./props.js";
 import { onLeaf } from "./set.js";
 export { CAPTIONS, CUES, DURATION, SHOTS } from "./cues.js";
 
@@ -36,12 +44,14 @@ const PATH = {
     [34.6, 1.62],
     [CUES.flee + 0.2, 1.66],
     [CUES.grab + 0.1, 1.24],
-    [CUES.shove - 0.35, 1.2],
-    [CUES.shove + 0.55, 1.72],
+    [CUES.shove - 0.35, 1.17],
+    [CUES.shove, 1.24],
+    [CUES.hit, 1.76],
+    [CUES.topple, 1.72],
     [51.3, 1.7],
     [53, 1.36],
-    [60, 1.36],
-    [61.6, 1.22],
+    [60.8, 1.36],
+    [62, 1.24],
     [63.6, 1.34],
     [69.6, 1.36],
     [70.8, 1.16],
@@ -54,9 +64,11 @@ const PATH = {
     [CUES.approach + 1, 1.62],
     [CUES.approach + 2.5, 1.58],
     [24, 1.6],
-    [CUES.shove - 0.6, 1.62],
-    [CUES.shove, 1.54],
-    [CUES.shove + 1.2, 1.62],
+    [CUES.shove - 0.5, 1.62],
+    // His whole weight goes into it, shoulders first.
+    [CUES.shove + 0.1, 1.51],
+    [CUES.hit + 0.15, 1.52],
+    [CUES.topple + 0.4, 1.62],
     [CUES.lunge, 1.62],
     [CUES.end, 1.56],
   ],
@@ -66,8 +78,11 @@ const PATH = {
     [CUES.approach, 5.8],
     [CUES.approach + 2.5, 6.8],
     [22.3, 6.8],
-    [24.4, 6.62],
-    [CUES.open, 6.6],
+    [24.4, 6.74],
+    [CUES.free + 0.5, 6.74],
+    [CUES.handle + 0.1, 6.85],
+    [CUES.open + 0.2, 6.83],
+    [CUES.open + 1.0, 6.25],
     [CUES.open + 1.9, 5.98],
     [30.1, 6.05],
     [31.6, 7.1],
@@ -75,10 +90,10 @@ const PATH = {
     [34.6, 8.26],
     [CUES.flee + 0.2, 8.26],
     [CUES.grab + 0.1, 7.87],
-    [CUES.shove + 1.3, 7.87],
+    [CUES.topple + 0.5, 7.87],
     [53, 8.55],
-    [60, 8.6],
-    [61.6, 8.62],
+    [60.8, 8.6],
+    [62, 8.62],
     [63.6, 8.98],
     [69.6, 9.0],
     [70.8, 8.36],
@@ -106,10 +121,10 @@ const TURNS = [
   [55.0, 1.6],
   [55.6, 0.1],
   // He turns by his right, and goes on that way round to the stairs.
-  [59.7, 0.0],
-  [60.9, -2.6],
-  [62.4, -2.75],
-  [64.2, -4.93],
+  [61.5, 0.0],
+  [62.4, -2.6],
+  [63.1, -2.75],
+  [64.6, -4.93],
   [69.7, -4.93],
   [70.5, -3.78],
   [71.1, -3.78],
@@ -139,8 +154,8 @@ const LOOKS = [
   [19.5, 0.3, [1.12, 1.5, 7.9]],
   [20.4, 0.5, neighbour],
   [CUES.leaves + 0.5, 0.7, [1.3, 1.5, 7.9]],
-  [23.1, 0.6, () => [1.4, 1.36, 7.16]],
-  [CUES.unhook + 0.75, 0.5, [1.43, 1.2, 7.24]],
+  [22.75, 0.6, [1.33, 1.3, 7.16]],
+  [CUES.free + 0.35, 0.45, [1.43, 1.2, 7.24]],
   [CUES.handle - 0.15, 0.4, [1.3, 1.08, 7.2]],
   [CUES.open + 0.5, 1.1, [1.1, 1.42, 8.6]],
   [30.6, 1.0, [0.2, 1.25, 9.4]],
@@ -149,27 +164,29 @@ const LOOKS = [
   [CUES.child + 0.35, 0.5, child],
   [CUES.follower + 0.1, 0.5, firstHead],
   [38.95, 0.6, firstHead],
-  [CUES.flee - 0.6, 0.35, neighbour],
-  [CUES.flee + 0.2, 0.4, child],
-  [46.65, 0.35, [1.95, 0.75, 7.9]],
-  [CUES.grab + 0.75, 0.4, firstHead],
-  [CUES.hit + 0.5, 0.5, [3.5, -0.3, 7.95]],
+  [CUES.flee - 0.42, 0.4, neighbour],
+  [CUES.flee + 0.35, 0.45, child],
+  // Not before the boy is safe.
+  [CUES.safe - 0.02, 0.4, [1.95, 0.75, 7.9]],
+  [CUES.grab + 0.62, 0.4, firstHead],
+  [CUES.topple + 0.1, 0.5, [3.85, -0.6, 7.9]],
   [51.5, 0.6, neighbour],
   [CUES.thanks + 0.7, 0.72, [3.0, 0.0, 7.9]],
-  [CUES.shut - 0.1, 0.7, [0.98, 1.35, 9.7]],
-  // The mat, the scattered shoes; then the door again, shut for good.
-  [57.0, 0.6, [1.16, 0.98, 9.68]],
-  [58.1, 0.6, [0.98, 1.42, 9.7]],
-  [60.0, 1.1, [1.05, 1.3, 7.3]],
-  [CUES.thud + 0.35, 0.45, [2.6, 2.4, 8.3]],
-  [CUES.thud2 + 0.3, 1.0, [4.9, 2.55, 8.9]],
+  [CUES.shut - 0.4, 0.6, [0.98, 1.35, 9.7]],
+  // The mat, the scattered shoes; then up, to what lights up before him.
+  [56.5, 0.55, [1.16, 1.0, 9.68]],
+  [CUES.reward + 0.05, 0.4, [1.04, 1.5, 9.7]],
+  [61.7, 0.75, [1.05, 1.3, 7.3]],
+  [CUES.thud + 0.3, 0.7, [2.6, 2.3, 8.35]],
+  [CUES.thud2 + 0.3, 0.8, [4.9, 2.55, 8.9]],
   [CUES.hand - 0.1, 0.5, POST],
   [CUES.horde + 1.5, 0.8, horde(0)],
   [CUES.horde + 3.2, 0.6, horde(1)],
-  [CUES.cry + 1.0, 0.4, [1.0, 1.25, 7.0]],
-  [CUES.rising + 0.75, 0.4, [3.3, 0.0, 7.95]],
-  [73.0, 0.5, horde(0)],
-  [74.0, 0.5, horde(1)],
+  // Each look lands, and stays long enough to be understood.
+  [CUES.cry + 0.65, 0.65, [1.0, 1.25, 7.0]],
+  [CUES.rising + 0.45, 0.65, [3.3, 0.0, 7.95]],
+  [72.75, 0.65, horde(0)],
+  [73.95, 0.6, horde(1)],
 ];
 const angles = (target, t) => {
   const at = typeof target === "function" ? target(t) : target;
@@ -235,6 +252,7 @@ export function sampleEpisode(time) {
     0.5 * pulse(t, CUES.scream + 0.08, 0.1, 0.5) +
     0.35 * pulse(t, CUES.stare + 0.05, 0.07, 0.45) +
     0.55 * pulse(t, CUES.hit, 0.05, 0.4) +
+    0.25 * pulse(t, CUES.topple + 0.75, 0.05, 0.3) +
     0.35 * pulse(t, CUES.thud, 0.07, 0.5) +
     0.5 * pulse(t, CUES.cry, 0.08, 0.5) +
     0.9 * pulse(t, CUES.lunge + 0.25, 0.3, 1.4);
@@ -274,13 +292,14 @@ export function sampleEpisode(time) {
           [CUES.fingers + 1.6, 48],
           [CUES.approach, 54],
           [CUES.approach + 2.6, 62],
-          [CUES.open, 64],
+          [24.4, 72],
+          [CUES.open, 72],
           [CUES.open + 2, 74],
           [CUES.follower, 70],
           [CUES.stare, 56],
           [CUES.identify + 1, 46],
-          [CUES.hunt + 0.2, 50],
-          [CUES.flee, 70],
+          [CUES.hunt + 0.1, 50],
+          [CUES.flee, 68],
           [CUES.shut, 72],
           [CUES.hand - 0.1, 72],
           [CUES.hand + 0.7, 44],
@@ -311,8 +330,8 @@ export function sampleEpisode(time) {
     blinks(
       t,
       [
-        3.3, 7.4, 12.6, 16.3, 22.9, 25.4, 30.5, 34.0, 39.6, 48.2, 52.0, 57.2,
-        60.4, 64.9, 68.4, 72.7,
+        3.3, 7.4, 12.6, 16.3, 22.5, 24.5, 30.5, 34.0, 39.6, 47.0, 52.0, 57.0,
+        62.0, 65.2, 68.4, 72.7,
       ],
     ),
     0.35 * pulse(t, CUES.snap, 0.06, 0.25),
@@ -320,7 +339,7 @@ export function sampleEpisode(time) {
   );
   const blur = clamp(
     0.3 * pulse(t, CUES.snap, 0.05, 0.5) +
-      0.25 * pulse(t, CUES.hit, 0.05, 0.35) +
+      0.08 * pulse(t, CUES.hit, 0.05, 0.25) +
       0.35 * smooth(CUES.end - 0.35, CUES.end, t),
     0,
     1,
@@ -329,24 +348,35 @@ export function sampleEpisode(time) {
   /* Hands: in his gaze, or in the world when he touches something. */
   const tremble = (seed) => 0.005 * noise(t * 5, seed);
   const door = doorAt(t);
-  const chain = chainAt(Math.min(t, CUES.unhook + 0.68));
-  const push = onLeaf(door, [0.6, 1.2, -0.03]);
+  const chain = chainAt(Math.min(t, CUES.free + 0.15));
+  // Thumb and finger close on the end of the chain, then let it go.
+  const pinch =
+    smooth(CUES.unhook - 0.4, CUES.unhook - 0.12, t) *
+    (1 - smooth(CUES.free + 0.12, CUES.free + 0.28, t));
+  const push = onLeaf(door, [0.55, 1.22, -0.03]);
   const lever = onLeaf(door, [0.765, 1.075, -0.067]);
   const inward = [Math.sin(door), 0, Math.cos(door)];
   const grip = gripAt(t);
   const onDoor =
     smoother(CUES.approach + 2.0, CUES.approach + 2.9, t) *
-    (1 - smoother(CUES.handle - 0.1, CUES.handle + 0.4, t));
+    // Out of the way as soon as the door is shut and the chain is held.
+    (1 - smoother(CUES.unhook - 0.35, CUES.unhook + 0.2, t));
   const holding =
     smoother(CUES.grab - 0.05, CUES.grab + 0.45, t) *
-    (1 - smoother(CUES.shove + 0.42, CUES.shove + 0.75, t));
+    (1 - smoother(CUES.hit + 0.08, CUES.hit + 0.4, t));
+  const { yaw: askew } = cartAt(t);
   const wheel = (z) => ({
     world: true,
     weight: holding,
-    target: [grip[0] - 0.085, grip[1] + 0.05, grip[2] + z],
+    target: [
+      grip[0] - 0.085 + z * Math.sin(askew),
+      grip[1] + 0.05,
+      grip[2] + z * Math.cos(askew),
+    ],
     fingers: [0.93, -0.3, 0],
     palm: [-0.2, -1, 0],
     curl: 0.35 + 0.75 * smoother(CUES.grab + 0.3, CUES.grab + 0.5, t),
+    grasp: 0.8 * smoother(CUES.grab + 0.3, CUES.grab + 0.5, t),
     elbow: [-0.3, -0.9, z * 2],
   });
   // A hand between them and his face.
@@ -364,23 +394,24 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight:
-          smoother(CUES.slack + 0.6, CUES.unhook - 0.25, t) *
-          (1 - smoother(CUES.unhook + 0.7, CUES.unhook + 1.05, t)),
+          smoother(CUES.slack + 0.7, CUES.unhook - 0.35, t) *
+          (1 - smoother(CUES.free + 0.25, CUES.free + 0.7, t)),
         target: [
-          chain[0] + 0.02 + tremble(2),
-          chain[1] - 0.045 + tremble(3),
-          chain[2] - 0.15,
+          chain[0] + 0.058 + 0.4 * tremble(2),
+          chain[1] - 0.012 + 0.4 * tremble(3),
+          chain[2] - 0.145,
         ],
         fingers: [-0.32, 0.28, 0.9],
         palm: [-0.75, -0.55, 0],
-        curl: 0.5 + 0.3 * smooth(CUES.unhook - 0.35, CUES.unhook - 0.1, t),
+        curl: 0.45 + 0.35 * pinch,
+        grasp: 0.5 * pinch,
         elbow: [0.6, -0.8, -0.1],
       },
       {
         world: true,
         weight:
           smoother(CUES.handle - 0.25, CUES.handle + 0.15, t) *
-          (1 - smoother(CUES.open + 1.0, CUES.open + 1.5, t)),
+          (1 - smoother(CUES.open + 0.4, CUES.open + 0.85, t)),
         target: [
           lever[0] - 0.045 - 0.075 * inward[0],
           lever[1] + 0.047 - 0.045 * latchAt(t),
@@ -389,12 +420,13 @@ export function sampleEpisode(time) {
         fingers: [inward[0], -0.2, inward[2]],
         palm: [0, -1, -0.2],
         curl: 0.35 + 0.8 * smoother(CUES.handle + 0.05, CUES.handle + 0.25, t),
+        grasp: 0.8 * smoother(CUES.handle + 0.05, CUES.handle + 0.25, t),
         elbow: [0.7, -0.7, 0],
       },
       wheel(-0.17),
       {
         weight: 0.85 * shield,
-        target: [-0.2, -0.13, 0.42],
+        target: [-0.24, -0.2, 0.42],
         fingers: [0.2, 0.9, 0.35],
         palm: [0.1, -0.35, 0.95],
         curl: 0.15,
@@ -431,7 +463,7 @@ export function sampleEpisode(time) {
       wheel(0.17),
       {
         weight: shield,
-        target: [0.16, -0.09, 0.45],
+        target: [0.25, -0.2, 0.43],
         fingers: [-0.2, 0.9, 0.35],
         palm: [-0.1, -0.35, 0.95],
         curl: 0.12,
@@ -442,30 +474,46 @@ export function sampleEpisode(time) {
 
   const shown =
     smooth(CUES.identify + 0.25, CUES.identify + 0.6, t) *
-    (1 - smooth(CUES.hunt - 0.15, CUES.hunt, t));
+    (1 - smooth(CUES.hunt + 0.3, CUES.hunt + 0.45, t));
   const flicker =
     t < CUES.identify + 0.75 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1;
+  // Then, once the door is shut: somebody noticed what he has just done.
+  const { reward } = CUES;
+  const rewarded = t > reward - 0.1;
+  const lit =
+    smooth(reward, reward + 0.35, t) *
+    (1 - smooth(61.75, 61.95, t)) *
+    (t < reward + 0.45 ? 0.7 + 0.3 * Math.sign(Math.sin(t * 90)) : 1);
+  const gained = 0.5 * smoother(reward + 0.9, reward + 1.9, t);
   const [fx, fy, fz] = firstHead(t);
   const [ax, ay, az] = camera.path;
   // The label floats beside his head, a third of the way to him.
   const k = 0.42;
-  const panel = {
-    at: [mix(ax, fx, k), mix(ay, fy, k) + 0.24, mix(az, fz, k) + 0.02],
-    size: 1.55,
-  };
+  const panel = rewarded
+    ? { at: [1.18, 1.62, 9.18], size: 1.08 }
+    : {
+        at: [mix(ax, fx, k), mix(ay, fy, k) + 0.24, mix(az, fz, k) + 0.02],
+        size: 1.55,
+      };
 
   return {
     pose: body.pose,
     standing: { yaw: body.yaw },
+    // Looking over his shoulder, he would see the inside of his own collar.
+    unseen: t > 54.5 && t < 55.8,
     camera,
     lids,
     inner: false,
     blur,
     hands,
-    page: "infected",
-    countdown: 0,
-    system: shown * flicker,
-    pulse: 0,
+    page: rewarded ? "rescue" : "infected",
+    // Hundredths: the pane is only painted again when the bar moves.
+    countdown: rewarded ? Math.round(gained * 200) / 200 : 0,
+    system: rewarded ? lit : shown * flicker,
+    pulse: rewarded
+      ? 0.8 * pulse(t, reward + 0.1, 0.1, 0.5) +
+        0.25 * pulse(t, reward + 1.9, 0.08, 0.5)
+      : 0,
     panel,
     anchor: gaze,
     fear: panic,
@@ -474,7 +522,7 @@ export function sampleEpisode(time) {
     door,
     latch: latchAt(t),
     rattle: rattleAt(t),
-    chain: chainAt(t),
+    chain: chainLineAt(t),
   };
 }
 

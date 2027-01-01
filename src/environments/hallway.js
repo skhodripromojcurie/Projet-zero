@@ -7,7 +7,7 @@ import { parquetTexture } from "./details.js";
 export const FRONT_DOOR_Z = 7.3;
 const LEFT = 0.28;
 const RIGHT = 1.68;
-export const CHAIN = 0.27;
+export const LINKS = 17;
 
 function woodTexture() {
   return canvasTexture(256, 512, (ctx, w, h) => {
@@ -209,11 +209,11 @@ export function createHallway(scene) {
   // Safety chain, slack between the leaf and the frame.
   const chain = group(door, "Chaîne de sûreté", [0.36, 1.36, -0.03]);
   const slide = group(panel, "Glissière", [0.36, 1.36, -0.03]);
-  box(slide, "Rail", [0.12, 0.028, 0.014], [-0.06, 0, 0.012], steel);
+  box(slide, "Rail", [0.12, 0.028, 0.016], [-0.06, 0, 0.002], steel);
   box(chain, "Platine", [0.03, 0.06, 0.014], [0.122, 0, -0.03], steel);
   const links = [];
   const ring = new THREE.TorusGeometry(0.0085, 0.0024, 6, 12);
-  for (let i = 0; i < 17; i++) {
+  for (let i = 0; i < LINKS; i++) {
     const link = new THREE.Mesh(ring, steel);
     link.name = "Maillon";
     links.push(link);
@@ -243,7 +243,7 @@ export function createHallway(scene) {
     strip,
   );
   glow.castShadow = false;
-  const lamp = new THREE.SpotLight("#c4f2d2", 9, 5.5, 1.35, 0.5, 1.3);
+  const lamp = new THREE.SpotLight("#c4f2d2", 6.5, 5.5, 1.35, 1, 1.1);
   lamp.name = "Bloc de secours";
   lamp.position.set(centre, 0.2, FRONT_DOOR_Z + 0.9);
   lamp.target.position.set(centre, -0.12, FRONT_DOOR_Z - 1);
@@ -251,69 +251,90 @@ export function createHallway(scene) {
   lamp.shadow.mapSize.set(2048, 1024);
   lamp.shadow.camera.near = 0.1;
   lamp.shadow.bias = -0.0006;
+  lamp.shadow.normalBias = 0.003;
+  lamp.shadow.radius = 1.6;
   hall.add(lamp, lamp.target);
-  // What bounces off the parquet onto the walls and the door's lower half.
-  const bounce = new THREE.PointLight("#a9dcc0", 0.35, 3.2, 1.6);
-  bounce.position.set(centre, 0.16, FRONT_DOOR_Z - 0.55);
-  hall.add(bounce);
-  const shoes = [-0.13, 0.13].map((x) =>
-    box(
-      hall,
-      "Pied derrière la porte",
-      [0.105, 0.12, 0.26],
-      [centre + x, 0.05, FRONT_DOOR_Z + 0.24],
-      material("#0c0d0d", 1),
-    ),
+  // Shut, the door only lets light through below: a mask nobody sees.
+  const seal = box(
+    hall,
+    "Joint de la porte",
+    [width + 0.8, 2.6, 0.02],
+    [centre, 1.36, FRONT_DOOR_Z + 0.2],
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
   );
-  shoes[1].rotation.y = -0.35;
+  seal.receiveShadow = false;
+  // What bounces off the parquet onto the walls and the door's lower half.
+  const bounce = new THREE.PointLight("#a9dcc0", 0.35, 3.6, 1.4);
+  bounce.position.set(centre, 0.42, FRONT_DOOR_Z - 0.62);
+  hall.add(bounce);
+  // Two worn shoes: heel, waist and toe, so their shadows are not two bricks.
+  const leather = material("#0c0d0d", 1);
+  const shoes = [-0.13, 0.13].map((x) => {
+    const shoe = group(hall, "Pied derrière la porte", [
+      centre + x,
+      0,
+      FRONT_DOOR_Z + 0.24,
+    ]);
+    sphere(shoe, "Bout", [0.05, 0.036, 0.075], [0.006, 0.03, -0.075], leather);
+    sphere(shoe, "Cambrure", [0.037, 0.045, 0.1], [0, 0.04, 0.01], leather);
+    sphere(shoe, "Talon", [0.038, 0.05, 0.05], [-0.004, 0.045, 0.095], leather);
+    sphere(shoe, "Cheville", [0.035, 0.1, 0.04], [0, 0.13, 0.08], leather);
+    return shoe;
+  });
 
-  const tip = new THREE.Vector3();
+  const ahead = new THREE.Vector3();
+  const behind = new THREE.Vector3();
+  const along = new THREE.Quaternion();
+  const turned = new THREE.Quaternion();
+  const X = new THREE.Vector3(1, 0, 0);
   /**
-   * The chain from its plate on the frame to `end` (chain frame): straight when
-   * it is pulled, a curve of constant length when it is not.
+   * The chain laid through `line` (world), one point per link. The line itself
+   * comes from chain.js, which keeps it out of the wood.
    */
-  const hang = (end, time, rattle) => {
-    const from = tip.set(0.115, 0, -0.012);
-    const apart = from.distanceTo(end);
-    const sag = 0.5 * Math.sqrt(Math.max(0, CHAIN ** 2 - apart ** 2));
+  const hang = (line, time, rattle) => {
+    chain.updateWorldMatrix(true, false);
     links.forEach((link, i) => {
-      const u = 1 - i / (links.length - 1);
-      const low = 4 * u * (1 - u) * sag;
-      link.position.lerpVectors(from, end, u);
-      link.position.y -= low;
-      link.position.x += 0.006 * rattle * Math.sin(time * 71 + i * 1.3);
-      link.position.y += 0.008 * rattle * Math.sin(time * 83 + i);
-      link.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, (u - 0.5) * 6 * sag);
+      behind.set(...line[Math.max(i - 1, 0)]);
+      ahead
+        .set(...line[Math.min(i + 1, line.length - 1)])
+        .sub(behind)
+        .normalize();
+      link.position.set(...line[i]);
+      link.position.y += 0.004 * rattle * Math.sin(time * 83 + i);
+      chain.worldToLocal(link.position);
+      // Long links, a quarter turn from one to the next.
+      link.quaternion
+        .copy(along.setFromUnitVectors(X, ahead))
+        .multiply(turned.setFromAxisAngle(X, 0.5 + (i % 2) * (Math.PI / 2)));
+      link.scale.set(1.4, 0.9, 1);
     });
   };
 
   return {
     root: hall,
     centre,
-    door: { swing, slide, chain, handle, lens, strip: glow, shoes, lamp },
+    door: { swing, slide, chain, handle, lens, strip: glow, shoes, lamp, seal },
     hang,
     /** presence 0–1: someone at the door; feet: sideways drift; turn: handle. */
-    update({ time, on, presence, feet, handle: turn, shock }) {
+    update({ time, on, presence, steps, feet, handle: turn, shock }) {
       hall.visible = on;
       handle.rotation.z = turn;
       door.position.z = FRONT_DOOR_Z - 0.006 * Math.abs(shock);
       shoes.forEach((shoe, i) => {
-        shoe.visible = presence > 0.01;
+        const here = steps[i];
+        shoe.visible = here > 0.01;
+        // The heavier foot spreads a little, the other one turns.
+        const load = i ? feet : -feet;
         shoe.position.x =
-          centre + (i ? 0.13 : -0.13) + feet + 0.9 * (1 - presence);
+          centre + (i ? 0.13 : -0.11) + 0.012 * feet + 0.9 * (1 - here);
+        shoe.position.y = 0.03 * Math.sin(Math.PI * here);
+        shoe.position.z = FRONT_DOOR_Z + (i ? 0.24 : 0.29);
+        shoe.rotation.y = (i ? -0.38 : 0.16) - 0.09 * load;
+        shoe.scale.set(1 + 0.05 * load, 1, 1);
       });
       lens.color.set("#d8ffe4").multiplyScalar(1 - 0.97 * presence);
-      bounce.intensity = 0.4 - 0.16 * presence;
-      links.forEach((link, i) => {
-        const u = i / (links.length - 1);
-        const sag = 0.055 * 4 * u * (1 - u);
-        link.position.set(
-          -0.1 + 0.215 * u,
-          -sag + 0.012 * shock * Math.sin(time * 61 + i),
-          -0.012 - 0.012 * Math.abs(shock) * Math.sin(time * 47 + i * 1.7),
-        );
-        link.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, (u - 0.5) * -1.6);
-      });
+      // Each foot takes its share of what comes under the door.
+      bounce.intensity = 0.36 - 0.1 * steps[0] - 0.1 * steps[1] + 0.02 * feet;
     },
   };
 }

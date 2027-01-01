@@ -1,3 +1,4 @@
+import { clamp } from "../animations/curves.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
 
 // First-person arms for rigs with MPFB "game engine" bone names: two-bone IK
@@ -92,7 +93,7 @@ export function createArms(root) {
     /** Every goal is in world space; `weight` blends from the body pose. */
     reach(
       side,
-      { weight, target, fingers, palm, elbow, curl, point = 0, grasp },
+      { weight, target, fingers, palm, turn, elbow, curl, point = 0, grasp },
     ) {
       if (weight <= 0) return;
       const { upper, lower, hand, restQuaternion } = arms[side];
@@ -127,9 +128,11 @@ export function createArms(root) {
       swing(upper, b.clone().sub(a), bend.clone().sub(a));
       swing(lower, at(hand).sub(at(lower)), wrist.clone().sub(at(lower)));
 
-      const wanted = new Quaternion()
-        .setFromRotationMatrix(basis(fingers, palm))
-        .multiply(restQuaternion.clone().invert());
+      const wanted =
+        turn ??
+        new Quaternion()
+          .setFromRotationMatrix(basis(fingers, palm))
+          .multiply(restQuaternion.clone().invert());
       const orientation = handBefore.slerp(wanted, weight);
       // Most of the wrist's roll belongs to the forearm.
       const axis = wrist.clone().sub(at(lower)).normalize();
@@ -149,8 +152,49 @@ export function createArms(root) {
           .multiply(turned(lower)),
       );
       setWorld(hand, orientation);
-      this.curl(side, curl, point);
+      if (curl !== undefined) this.curl(side, curl, point);
       if (grasp) this.grasp(side, grasp);
+    },
+    /**
+     * Whatever the pose asked for, an arm stops at a wall: hand, fingers and
+     * elbow are pushed back in front of it. walls: [[normal, distance], …];
+     * a distance may depend on where the point is (the ground, step by step).
+     */
+    clear(side, walls) {
+      const { upper, lower, hand } = arms[side];
+      const tips = Object.keys({ ...FINGERS, thumb: 0 }).map((finger) =>
+        [2, 3].map((i) => find(`${finger}_0${i}_${side.toLowerCase()}`)),
+      );
+      for (let pass = 0; pass < 5; pass++) {
+        root.updateMatrixWorld(true);
+        const wrist = at(hand);
+        const elbow = at(lower);
+        const ends = tips.map(([a, b]) => at(b).multiplyScalar(2).sub(at(a)));
+        const target = wrist.clone();
+        const pole = elbow.clone().sub(at(upper)).normalize();
+        let deepest = 0;
+        for (const [normal, distance] of walls) {
+          const n = new Vector3(...normal);
+          const into = (point, r) =>
+            (distance.call ? distance(point) : distance) + r - n.dot(point);
+          const push = clamp(
+            Math.max(into(wrist, 0.045), ...ends.map((p) => into(p, 0.014))),
+            0,
+            0.5,
+          );
+          const bend = clamp(into(elbow, 0.06), 0, 0.3);
+          target.addScaledVector(n, push);
+          pole.addScaledVector(n, 4 * bend);
+          deepest = Math.max(deepest, push, bend);
+        }
+        if (deepest < 0.002) return;
+        this.reach(side, {
+          weight: 1,
+          target,
+          turn: turned(hand),
+          elbow: pole,
+        });
+      }
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
     curl(side, amount, point = 0) {

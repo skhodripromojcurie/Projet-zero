@@ -137,8 +137,26 @@ function flatDoor(parent, { number, at, turn, colour, brass, mat }) {
   for (const [y, h] of [
     [0.55, 0.74],
     [1.52, 0.86],
-  ])
-    box(hinge, "Moulure", [0.62, h, 0.014], [-0.445, y, -0.028], wood);
+  ]) {
+    // A raised moulding around a plain panel: it catches the ceiling light.
+    for (const s of [-1, 1]) {
+      box(
+        hinge,
+        "Moulure",
+        [0.032, h, 0.022],
+        [-0.445 + s * 0.31, y, -0.034],
+        wood,
+      );
+      box(
+        hinge,
+        "Moulure",
+        [0.652, 0.032, 0.022],
+        [-0.445, y + s * (h / 2), -0.034],
+        wood,
+      );
+    }
+    box(hinge, "Panneau", [0.52, h - 0.1, 0.01], [-0.445, y, -0.027], wood);
+  }
   const plate = new THREE.MeshStandardMaterial({
     map: plateTexture(number, { back: "#a78c55", ink: "#231b10" }),
     roughness: 0.4,
@@ -271,14 +289,15 @@ export function createCart(parent) {
     return wheel;
   });
   // A net of potatoes and a carton left in it.
+  const parcel = group(cart, "Contenu");
   box(
-    cart,
+    parcel,
     "Carton",
     [0.26, 0.2, 0.24],
     [-0.16, 0.6, 0.02],
     material("#8a6d4a", 0.95),
   );
-  return { root: cart, wheels };
+  return { root: cart, wheels, parcel };
 }
 
 /** One storey: landing slab, the flight down from it, the flight up. */
@@ -412,6 +431,89 @@ function storey(parent, level, look) {
   return root;
 }
 
+/** Somebody was dragged across the landing, and up. Nobody says who. */
+function createTraces(parent) {
+  const random = seeded(733);
+  const dried = (map) =>
+    new THREE.MeshStandardMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.45,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+  const drag = canvasTexture(1024, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 150; i++) {
+      const y = h * (0.5 + 0.3 * (random() + random() - 1));
+      const x = w * random() * 0.5;
+      const long = w * (0.1 + 0.45 * random());
+      const g = ctx.createLinearGradient(x, 0, x + long, 0);
+      const a = 0.1 + 0.28 * random();
+      g.addColorStop(0, "rgba(120,14,11,0)");
+      g.addColorStop(0.2, `rgba(120,14,11,${a})`);
+      g.addColorStop(1, "rgba(84,9,8,0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2 + random() * 11;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(
+        x + long / 2,
+        y + 26 * (random() - 0.5),
+        x + long,
+        y + 20 * (random() - 0.5),
+      );
+      ctx.stroke();
+    }
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.62), dried(drag));
+  floor.name = "Traînée";
+  floor.rotation.set(-Math.PI / 2, 0, -0.12);
+  floor.position.set(1.55, 0.004, 9.12);
+  // Four fingers and a palm, then the wall all the way to the stairs.
+  const hand = canvasTexture(1024, 512, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    for (let k = 0; k < 5; k++) {
+      const y = h * (0.3 + 0.085 * k);
+      for (let i = 0; i < 26; i++) {
+        const x = 70 + 12 * Math.abs(k - 1.5) + random() * w * 0.4;
+        const long = w * (0.08 + 0.4 * random());
+        const g = ctx.createLinearGradient(x, 0, x + long, 0);
+        g.addColorStop(0, `rgba(128,15,12,${0.12 + 0.3 * random()})`);
+        g.addColorStop(1, "rgba(90,9,8,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2 + random() * (k === 4 ? 26 : 13);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 12 * (random() - 0.5));
+        ctx.lineTo(x + long, y + 26 * (random() - 0.5) - long * 0.12);
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 90 + random() * w * 0.35;
+      ctx.strokeStyle = "rgba(96,10,9,0.55)";
+      ctx.lineWidth = 2 + random() * 3;
+      ctx.beginPath();
+      ctx.moveTo(x, h * 0.55);
+      ctx.lineTo(x + 2, h * (0.68 + 0.28 * random()));
+      ctx.stroke();
+    }
+  });
+  const smear = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), dried(hand));
+  smear.name = "Main sur le mur";
+  // On the far wall, from the door towards the stairs up.
+  smear.rotation.y = Math.PI;
+  smear.scale.x = -1;
+  smear.material.side = THREE.DoubleSide;
+  smear.position.set(2.45, 1.28, LANDING.back - 0.012);
+  for (const mark of [floor, smear]) {
+    mark.receiveShadow = true;
+    parent.add(mark);
+  }
+}
+
 /**
  * `street`: the stairwell goes on down to the ground-floor hall, whose end wall
  * is left open for the way out (see entrance.js).
@@ -502,7 +604,49 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   // End wall: a window at each half-landing, the only daylight there is.
   const pane = { w: 0.94, h: 1.15, y: 0.95 };
   const midZ = (front + back) / 2;
-  const glow = new THREE.MeshBasicMaterial({ color: "#6d8cab", fog: false });
+  // Wired, frosted panes: the building behind is only a darker shape in them.
+  const frosted = canvasTexture(256, 320, (ctx, w, h) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#ffffff");
+    sky.addColorStop(0.55, "#dfe6ea");
+    sky.addColorStop(1, "#a9b4ba");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(9px)";
+    ctx.fillStyle = "rgba(70,86,98,0.55)";
+    ctx.fillRect(-20, h * 0.5, w * 0.62, h);
+    ctx.fillRect(w * 0.52, h * 0.66, w, h);
+    ctx.fillStyle = "rgba(48,60,70,0.4)";
+    for (const [x, y] of [
+      [0.08, 0.58],
+      [0.34, 0.58],
+      [0.08, 0.8],
+      [0.34, 0.8],
+      [0.7, 0.78],
+    ])
+      ctx.fillRect(w * x, h * y, w * 0.13, h * 0.13);
+    // Years of dust in the corners.
+    ctx.strokeStyle = "rgba(60,62,56,0.6)";
+    ctx.lineWidth = 26;
+    ctx.strokeRect(0, 0, w / 2, h);
+    ctx.strokeRect(w / 2, 0, w / 2, h);
+    ctx.filter = "none";
+    ctx.strokeStyle = "rgba(70,82,90,0.28)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 256; i += 11) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, h);
+      ctx.moveTo(0, i * 1.25);
+      ctx.lineTo(w, i * 1.25);
+      ctx.stroke();
+    }
+  });
+  const glow = new THREE.MeshBasicMaterial({
+    color: "#7c9dbd",
+    map: frosted,
+    fog: false,
+  });
   const deep = back - front;
   const sideW = (deep - pane.w) / 2;
   for (const s of [-1, 1])
@@ -650,13 +794,13 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
       flatDoor(root, { number, at, turn, colour: "#5b3c2b", brass });
   // What shows of the neighbour's flat when he opens: a dark entrance.
   const inside = group(root, "Entrée du voisin", [doorX, 0, back + 0.05]);
-  box(inside, "Fond", [1.0, 2.2, 0.02], [0, 1.1, 0.9], material("#2b2a28", 1));
+  box(inside, "Fond", [1.0, 2.2, 0.02], [0, 1.1, 1.9], material("#2b2a28", 1));
   for (const s of [-1, 1])
     box(
       inside,
       "Côté",
-      [0.02, 2.2, 0.9],
-      [s * 0.46, 1.1, 0.45],
+      [0.02, 2.2, 1.9],
+      [s * 0.46, 1.1, 0.95],
       material("#4a463e", 1),
     );
 
@@ -708,10 +852,20 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
     map: plateTexture("SORTIE", { back: "#1d7a48", ink: "#eafff0", size: 52 }),
     fog: false,
   });
+  // The way out is by the stairs: that is where the sign hangs.
+  const way = group(root, "Panneau de sortie", [2.42, 2.36, 7.7]);
+  way.rotation.y = -Math.PI / 2;
+  box(way, "Caisson", [0.32, 0.14, 0.03], [0, 0, 0], material("#cfd3cc", 0.6));
+  for (const s of [-1, 1])
+    box(way, "Tige", [0.008, 0.36, 0.008], [s * 0.12, 0.25, 0], brass);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.105), sign);
-  plate.rotation.y = Math.PI;
-  plate.position.z = -0.027;
-  block.add(plate);
+  plate.position.z = 0.017;
+  way.add(plate);
+  const glass = new THREE.MeshBasicMaterial({ fog: false });
+  const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.09), glass);
+  lens.rotation.y = Math.PI;
+  lens.position.z = -0.027;
+  block.add(lens);
   const emergency = new THREE.SpotLight("#cfeedd", 8.5, 9, 1.25, 0.9, 1.25);
   emergency.position.set(doorX, 2.24, back - 0.12);
   emergency.target.position.set(1.7, 0, 8.1);
@@ -719,7 +873,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   emergency.shadow.camera.near = 0.2;
   emergency.shadow.bias = -0.0008;
   root.add(emergency, emergency.target);
-  const bounce = new THREE.PointLight("#b9cbc4", 0.55, 6, 1.4);
+  const bounce = new THREE.PointLight("#b9cbc4", 0.75, 6, 1.4);
   bounce.position.set(0.4, 2.2, 8.5);
   root.add(bounce);
   const dawn = [];
@@ -736,7 +890,7 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
     light.shadow.camera.near = 0.15;
     light.shadow.bias = -0.0008;
     root.add(light, light.target);
-    const fill = new THREE.PointLight("#8fabc9", power * 0.085, 6, 1.3);
+    const fill = new THREE.PointLight("#8fabc9", power * 0.12, 6, 1.3);
     fill.position.set(TURN + 0.35, y + 0.1, midZ);
     root.add(fill);
     dawn.push(light, fill);
@@ -747,5 +901,19 @@ export function createLanding(scene, { from = -1, to = 1, street } = {}) {
   root.add(turn);
   dawn.push(turn);
   const walls = { wall, floor: look.floor, ceiling: look.ceiling, trim, brass };
-  return { root, doors, cart, walls, emergency, bounce, dawn, glow, inside };
+  createTraces(root);
+
+  const full = [emergency, bounce, ...dawn].map(({ intensity }) => intensity);
+  /** The block and the morning, 0–1 each: what is left of them that day. */
+  const dim = (lamp, day) => {
+    emergency.intensity = full[0] * 0.62 * lamp;
+    bounce.intensity = full[1] * 0.28 * lamp;
+    dawn.forEach((light, i) => {
+      const kept = light.isSpotLight ? 0.6 : 0.3;
+      light.intensity = full[i + 2] * kept * day;
+    });
+    sign.color.setScalar(0.06 + 0.5 * lamp);
+    glass.color.set("#dcefe2").multiplyScalar(0.04 + 0.3 * lamp);
+  };
+  return { root, doors, cart, walls, dim, inside };
 }

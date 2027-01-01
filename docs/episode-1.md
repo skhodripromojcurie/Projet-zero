@@ -57,8 +57,8 @@ Légende du premier post (TikTok puis Instagram) :
 - `src/pov/scene.js` : caméra à la place des yeux, paupières, mise au point, lumières.
 - `src/pov/passerby.js` : celui qui fuit et celui qui boite. La jambe valide se pose et
   ne glisse pas, l'autre racle ; le buste suit avec un temps de retard.
-- `src/pov/stranger.js` : même corps qu'Adam, vêtements déchirés et tachés découpés dans
-  le shader ; le visage reste dans l'ombre (rien de clairement identifiable avant l'épisode 2).
+- Le passant est `Infecte_A.glb`, le premier infecté de l'épisode 2 : chemise à carreaux
+  rouges, sang autour de la bouche. On découvre son visage quand il lève la tête ; rien ne le nomme.
 - `src/environments/car.js`, `belongings.js` : voitures ; bureau, étagère et affiches de la
   chambre (épisode seulement, le studio A01–A04 garde son décor).
 - `src/pov/sound.js` : vrais enregistrements CC0 (cris, souffle, pas, coups, serrure,

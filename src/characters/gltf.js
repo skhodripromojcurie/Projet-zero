@@ -213,10 +213,18 @@ export async function loadRiggedCharacter(
         }
       }
       setFromEuler(delta, [-pose.gaze.pitch, pose.gaze.yaw, 0]);
-      for (const eye of eyes)
+      eyes.forEach((eye, i) => {
+        // `skew`: eyes that no longer look at the same thing.
+        if (pose.gaze.skew)
+          setFromEuler(delta, [
+            -pose.gaze.pitch - (i ? 0.5 : 0) * pose.gaze.skew,
+            pose.gaze.yaw + (i ? 1 : -0.3) * pose.gaze.skew,
+            0,
+          ]);
         eye.bone.quaternion
           .copy(eye.restLocal)
           .multiply(toBoneFrame(eye, delta, local));
+      });
       for (const mesh of faces)
         for (const key of FACE_KEYS) {
           const index = mesh.morphTargetDictionary[morphAliases[key] ?? key];

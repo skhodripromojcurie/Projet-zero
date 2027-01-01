@@ -11,7 +11,8 @@ import {
   shotAt,
   walkedAt,
 } from "../src/pov/timeline.js";
-import { limper } from "../src/pov/passerby.js";
+import { breathing } from "../src/pov/breath.js";
+import { RUN, limper } from "../src/pov/passerby.js";
 import { PAGES } from "../src/pov/panel.js";
 
 test("l’épisode est une fonction pure du temps", () => {
@@ -99,4 +100,44 @@ test("chaque texte reste lisible et respecte la bible", () => {
   assert.match(shown, /LES 72 PREMIÈRES HEURES/);
   // Level thresholds stay hidden, and nobody names a zombie in episode 1.
   assert.doesNotMatch(shown + JSON.stringify(CAPTIONS), /XP|zombie|infecté/i);
+});
+
+test("on a le temps de voir la personne qui s’enfuit", () => {
+  // Horizontal half-angle of a vertical picture.
+  const half = (fov) =>
+    Math.atan((Math.tan((fov * Math.PI) / 360) * 9) / 16) * 0.95;
+  let seen = 0;
+  for (let t = CUES.runner; t < CUES.runner + 4.4; t += 1 / 24) {
+    const { camera, street } = samplePov(t);
+    if (!street.passerby) continue;
+    const [x, , z] = RUN.at(t - CUES.runner);
+    const at = Math.atan2(x - camera.path[0], z - camera.path[2]);
+    if (Math.abs(at - camera.yaw) < half(camera.fov)) seen += 1 / 24;
+  }
+  assert.ok(seen > 1.8, `${seen.toFixed(2)} s dans le cadre`);
+});
+
+test("il a vu Adam, puis la rue reste vide avant qu’Adam recule", () => {
+  // Head up and still, sharp, before the lights go.
+  for (let t = CUES.stare + 0.58; t < CUES.dark; t += 1 / 24)
+    assert.ok(samplePov(t).blur < 0.02, `net à ${t.toFixed(2)} s`);
+  assert.ok(CUES.dark - (CUES.stare + 0.58) >= 0.6);
+  const held = samplePov(CUES.recoil).camera;
+  const before = samplePov(CUES.relit + 0.1).camera;
+  assert.ok(CUES.recoil - CUES.relit >= 0.6);
+  assert.ok(Math.abs(held.yaw - before.yaw) < 0.03);
+});
+
+test("derrière la porte, un pied arrive avant l’autre", () => {
+  const { steps } = samplePov(CUES.shadow + 0.7).hall;
+  assert.ok(steps[1] > 0.9 && steps[0] < 0.1);
+  assert.deepEqual(samplePov(CUES.handle).hall.steps, [1, 1]);
+});
+
+test("la respiration ne tourne jamais en boucle", () => {
+  const breaths = breathing([[0, 40, "inquietude"]]);
+  assert.deepEqual(breaths, breathing([[0, 40, "inquietude"]]));
+  const gaps = breaths.slice(1).map(([at], i) => at - breaths[i][0]);
+  assert.ok(Math.max(...gaps) > 1.5 * Math.min(...gaps));
+  assert.ok(breaths.every(([at, length]) => at + length <= 40));
 });

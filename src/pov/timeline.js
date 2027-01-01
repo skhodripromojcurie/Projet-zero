@@ -1,5 +1,5 @@
 import { sampleA01 } from "../animations/a01.js";
-import { limper, runner } from "./passerby.js";
+import { RUN, limper, runner } from "./passerby.js";
 import { createWalker, mixTurn, timeWords } from "./take.js";
 export { STRIDE } from "./take.js";
 import {
@@ -28,7 +28,8 @@ export const CUES = {
   walker: 41,
   stare: 46.9,
   dark: 48.2,
-  recoil: 49.3,
+  relit: 48.95,
+  recoil: 49.65,
   quest: 51.2,
   knock: 58.6,
   push: 62.8,
@@ -58,14 +59,14 @@ export const CAPTIONS = [
     start: 3.1,
     end: 5.1,
     voice: "pensee-1",
-    said: 1.05,
+    said: 1.18,
     text: ["Je me réveille", "chez moi."],
   },
   {
     start: 8.05,
     end: 10.15,
     voice: "pensee-2",
-    said: 1.17,
+    said: 1.27,
     text: ["Quelqu’un a crié", "dehors."],
   },
   {
@@ -137,9 +138,23 @@ const BODY = [
   [16, 6.6],
 ];
 
+// He notices the runner late, and his eyes stay a little behind.
+const WINDOW = [-2.87, 1.57, 0.5];
+function follow(t) {
+  const [x, , z] = RUN.at(Math.max(0, t - CUES.runner - 0.22));
+  const across = x - WINDOW[0];
+  const along = z - WINDOW[2];
+  return {
+    weight: smoother(37.0, 37.6, t) * (1 - smoother(38.6, 39.5, t)),
+    yaw: Math.atan2(across, along),
+    pitch: -Math.atan2(WINDOW[1] + 5.4, Math.hypot(across, along)) + 0.05,
+  };
+}
+
 /** Where he looks. yaw < 0: his right (the window); pitch > 0: up. Radians. */
 export function gazeAt(t) {
-  const yaw = track(
+  const chase = follow(t);
+  const calm = track(
     [
       [1.9, 0.16],
       [3.0, 0],
@@ -163,16 +178,19 @@ export function gazeAt(t) {
       [32.4, -1.42],
       [34.0, -1.84],
       [35.8, -1.82],
-      [36.3, -1.3],
-      [37.0, -1.42],
+      [36.4, -1.22],
+      [37.1, -1.22],
       [39.6, -2.35],
       [41.2, -2.05],
       [42.6, -1.17],
       [44.4, -1.2],
-      [49.3, -1.2],
-      [50.6, -0.95],
+      [49.65, -1.2],
+      [50.8, -0.95],
       [58.6, -0.9],
-      [59.4, 0.86],
+      // A start, too far, then back onto the door.
+      [58.72, -0.95],
+      [59.58, 0.9],
+      [59.95, 0.79],
       [60.4, 0.8],
       [62.3, -0.38],
       [62.8, -0.36],
@@ -184,7 +202,7 @@ export function gazeAt(t) {
     ],
     t,
   );
-  const pitch = track(
+  const tilt = track(
     [
       [2.35, 1.16],
       [3.6, 0.5],
@@ -214,8 +232,8 @@ export function gazeAt(t) {
       [41.2, -0.66],
       [42.6, -0.8],
       [44.4, -0.86],
-      [49.3, -0.86],
-      [50.3, -0.02],
+      [49.65, -0.86],
+      [50.65, -0.02],
       [58.6, -0.08],
       [59.15, 0],
       [61.6, -0.12],
@@ -233,7 +251,10 @@ export function gazeAt(t) {
     ],
     t,
   );
-  return { yaw, pitch };
+  return {
+    yaw: mix(calm, chase.yaw, chase.weight),
+    pitch: mix(tilt, chase.pitch, chase.weight),
+  };
 }
 
 // Where his eyes are once he is out of bed: [x, height, z].
@@ -245,8 +266,8 @@ const PATH = {
     [27.3, -0.75],
     [31.6, -2.7],
     [33, -2.87],
-    [49.35, -2.87],
-    [50.2, -1.85],
+    [49.7, -2.87],
+    [50.5, -1.85],
     [59.6, -1.8],
     [62.2, 0.82],
     [62.9, 0.82],
@@ -260,8 +281,8 @@ const PATH = {
     [26.8, 1.63],
     [31.0, 1.63],
     [32.4, 1.57],
-    [49.3, 1.57],
-    [50.2, 1.62],
+    [49.65, 1.57],
+    [50.5, 1.62],
     [72.0, 1.62],
     [73.8, 1.55],
     [DURATION, 1.55],
@@ -272,8 +293,8 @@ const PATH = {
     [26.7, -0.5],
     [27.3, -0.48],
     [31.6, 0.5],
-    [49.35, 0.5],
-    [50.2, 0.32],
+    [49.7, 0.5],
+    [50.5, 0.32],
     [59.6, 0.34],
     [62.2, 2.61],
     [62.8, 2.63],
@@ -282,7 +303,8 @@ const PATH = {
     [67.4, 4.7],
     [68.4, 4.75],
     [72.2, 6.22],
-    [74.5, 6.26],
+    [73.8, 6.46],
+    [74.45, 6.46],
     [75.4, 6.12],
     [DURATION, 6.1],
   ],
@@ -292,8 +314,8 @@ const pathAt = (t) => ["x", "y", "z"].map((axis) => track(PATH[axis], t));
 const TURNS = [
   [26, -1.0],
   [31, -1.5],
-  [49.6, -1.45],
-  [50.6, -1.0],
+  [49.9, -1.45],
+  [50.9, -1.0],
   [59, -0.9],
   [60.2, 0.75],
   [62.2, 0.05],
@@ -314,8 +336,8 @@ function passerby(t) {
   });
   return {
     pose,
-    torn: true,
-    position: [-8.5 + 0.1 * travelled * 0.25, -drop, 5.9 - travelled],
+    who: "walker",
+    position: [-8.5 + 0.025 * travelled, -drop, 5.1 - travelled],
     yaw: Math.PI - 0.12,
   };
 }
@@ -374,7 +396,6 @@ export function samplePov(time) {
     );
   const jolt =
     pulse(t, CUES.scream, 0.09, 0.5) +
-    0.45 * pulse(t, CUES.stare + 0.5, 0.1, 0.5) +
     0.55 * pulse(t, CUES.knock, 0.08, 0.5) +
     0.5 * pulse(t, CUES.knock2, 0.08, 0.5);
   const rise = pulse(t, 5.6, 0.45, 0.75);
@@ -383,18 +404,29 @@ export function samplePov(time) {
   const body = standing(t, breath);
   const bob = up ? body.gait : 0;
   const gaze = gazeAt(t);
-  const life = 0.35 + 0.65 * smoother(2, 5, t);
+  // Steady when it matters: the head that comes up, the peephole.
+  const steady =
+    1 -
+    0.8 * smooth(46.6, 47.1, t) * (1 - smooth(49.5, 49.8, t)) -
+    0.5 * smooth(71, 71.5, t) * (1 - smooth(74.3, 74.6, t));
+  const life = (0.35 + 0.65 * smoother(2, 5, t)) * steady;
+  // No two steps weigh the same; the head is a little late on the hips.
+  const foot = Math.floor(body.phase / Math.PI);
+  const weight = bob * (1 + 0.3 * noise(foot, 61));
   const shake = life * (1 + 1.6 * panic) + 5 * rise;
   const camera = {
-    yaw: gaze.yaw + 0.008 * shake * noise(t * 1.1, 11),
+    yaw:
+      gaze.yaw +
+      0.008 * shake * noise(t * 1.1, 11) +
+      0.012 * bob * Math.sin(body.phase - 0.7),
     pitch:
       gaze.pitch +
       0.008 * shake * noise(t * 1.3, 12) +
       (0.006 + 0.012 * panic) * breath +
       0.1 * jolt +
-      0.006 * bob * Math.cos(body.phase * 2),
+      0.009 * weight * Math.sin(body.phase) ** 2,
     roll:
-      0.011 * bob * Math.sin(body.phase) +
+      0.014 * bob * Math.sin(body.phase - 0.35) +
       0.012 * shake * noise(t * 0.8, 13) +
       0.12 * (1 - smoother(1.4, 3.2, t)) -
       0.13 * rise +
@@ -406,7 +438,7 @@ export function samplePov(time) {
         ],
         t,
       ),
-    lift: 0.006 * breath + 0.017 * bob * Math.abs(Math.sin(body.phase)),
+    lift: 0.006 * breath + 0.027 * weight * Math.abs(Math.sin(body.phase)),
     fov:
       5 * jolt +
       track(
@@ -416,10 +448,10 @@ export function samplePov(time) {
           [31.5, 76],
           [34, 64],
           [41, 64],
-          [44.6, 38],
-          [46.8, 33],
-          [49.2, 33],
-          [49.9, 76],
+          [44.6, 37],
+          [46.8, 28],
+          [49.6, 28],
+          [50.3, 76],
           [62, 76],
           [67.5, 70],
           [74.2, 56],
@@ -435,13 +467,12 @@ export function samplePov(time) {
   // Eyelids: 1 closed. Heavy at first, then ordinary blinks.
   const opening = track(
     [
-      [0.7, 1],
-      [1.35, 0.66],
-      [1.7, 0.7],
-      [2.0, 1],
-      [2.2, 1],
-      [2.95, 0.12],
-      [3.6, 0],
+      [0.3, 1],
+      [1.0, 0.5],
+      [1.45, 0.34],
+      [1.95, 0.58],
+      [2.6, 0.1],
+      [3.1, 0],
     ],
     t,
   );
@@ -450,10 +481,11 @@ export function samplePov(time) {
     blinks(
       t,
       [
-        5.12, 6.95, 7.95, 10.42, 10.72, 12.35, 15.2, 18.3, 22.4, 25.02, 28.6,
-        31.4, 34.4, 39.9, 43.4, 50.0, 53.1, 57.4, 59.05, 61.7, 64.6, 68.3, 71.0,
-        73.0,
+        5.12, 6.95, 10.5, 12.35, 15.2, 18.3, 22.4, 25.02, 28.6, 31.4, 34.4,
+        39.9, 43.4, 50.0, 53.1, 57.4, 59.05, 61.7, 64.6, 68.3, 71.0, 73.0,
       ],
+      0.06,
+      0.13,
     ),
     // The blink he will regret, a little longer than the others.
     smooth(VANISH - 0.14, VANISH - 0.05, t) *
@@ -463,8 +495,8 @@ export function samplePov(time) {
       [
         [CUES.shut, 0],
         [CUES.shut + 0.22, 1],
-        [CUES.shut + 1.35, 1],
-        [CUES.shut + 1.65, 0],
+        [CUES.shut + 1.4, 1],
+        [CUES.shut + 1.62, 0],
       ],
       t,
     ),
@@ -472,9 +504,10 @@ export function samplePov(time) {
   );
   const blur = clamp(
     1 -
-      0.35 * smoother(0.8, 1.6, t) -
-      0.65 * smoother(2.3, 3.9, t) +
+      0.45 * smoother(0.4, 1.5, t) -
+      0.55 * smoother(1.8, 3.3, t) +
       0.5 * jolt +
+      0.35 * pulse(t, 6.3, 0.3, 1.3) +
       0.5 * pulse(t, CUES.shut + 1.3, 0.1, 0.9) +
       0.3 * pulse(t, 32.2, 0.2, 0.8),
     0,
@@ -496,20 +529,27 @@ export function samplePov(time) {
               : 0;
 
   // Hands, in the frame of his gaze: metres right, up and forward of the eyes.
-  const look = smoother(2.75, 3.75, t) * (1 - smoother(4.95, 5.55, t));
-  const turn = smoother(3.95, 4.75, t);
+  // One hand, then the other, half open as they were in his sleep.
+  const look = (late) =>
+    smoother(2.7 + late, 3.65 + late, t) *
+    (1 - smoother(4.85 + 0.5 * late, 5.5, t));
+  const turn = (late) => 0.72 * smoother(3.75 + late, 4.75 + late, t);
   const reach = smoother(12.55, 13.8, t) * (1 - smoother(14.7, 15.7, t));
-  const grip = smoother(6.1, 6.75, t) * (1 - smoother(7.55, 8.3, t));
+  // Then both push on the mattress while he finishes sitting up.
+  const grip = (late) =>
+    smoother(6.0 + late, 6.55 + late, t) *
+    (1 - smoother(7.7 + late, 8.5 + late, t));
+  const push = smoother(6.5, 8.2, t);
   const guard = pulse(t, 5.62, 0.3, 0.75);
   const tremble = (seed) => 0.004 * noise(t * 5, seed);
   const hands = {
     L: [
       {
-        weight: look,
-        target: [-0.12 + tremble(1), -0.14 + 0.012 * noise(t * 0.7, 21), 0.37],
-        fingers: [0.16, 0.94, 0.3],
-        palm: mixTurn(turn, 1),
-        curl: 0.34 - 0.16 * Math.sin(Math.PI * turn),
+        weight: look(0),
+        target: [-0.1 + tremble(1), -0.15 + 0.014 * noise(t * 0.7, 21), 0.38],
+        fingers: [0.3 + 0.08 * noise(t * 0.8, 41), 0.86, 0.36],
+        palm: mixTurn(turn(0), 1),
+        curl: 0.62 + 0.1 * noise(t * 0.9, 42),
         elbow: [-0.55, -0.8, 0],
       },
       {
@@ -521,8 +561,8 @@ export function samplePov(time) {
         elbow: [-0.7, -0.7, 0],
       },
       {
-        weight: grip,
-        target: [-0.15 + 2 * tremble(4), -0.25 + tremble(5), 0.42],
+        weight: grip(0),
+        target: [-0.17 + 2 * tremble(4), -0.25 - 0.07 * push, 0.41],
         fingers: [0.22, 0.42, 0.9],
         palm: [0.35, -0.85, 0.35],
         curl: 0.5 + 0.12 * noise(t * 3, 31),
@@ -531,7 +571,7 @@ export function samplePov(time) {
       // Left hand flat on the cold window pane.
       {
         world: true,
-        weight: smoother(31.2, 32.2, t) * (1 - smoother(49.2, 49.6, t)),
+        weight: smoother(31.2, 32.2, t) * (1 - smoother(49.5, 49.95, t)),
         target: [-2.955, 1.3 + tremble(8), 0.86],
         fingers: [-0.12, 1, 0.18],
         palm: [-1, -0.1, 0],
@@ -542,21 +582,30 @@ export function samplePov(time) {
       {
         world: true,
         weight:
-          smoother(72.3, 73.7, t) * (1 - smoother(CUES.handle + 0.35, 75.3, t)),
-        target: [1.25 + 2 * tremble(9), 1.13 + 2 * tremble(10), 6.86],
-        fingers: [0.1, 0.35, 0.93],
-        palm: [-0.35, -0.85, 0.3],
-        curl: 0.34 + 0.1 * noise(t * 4, 33),
+          smoother(72.3, 73.7, t) *
+          (1 - smoother(CUES.handle + 0.12, CUES.handle + 0.75, t)),
+        // Almost there, a doubt, a little back, almost there again.
+        target: [
+          1.27 + tremble(9),
+          1.13 + tremble(10),
+          6.93 -
+            0.045 * pulse(t, 73.6, 0.3, 0.4) -
+            0.1 * smooth(CUES.handle + 0.05, CUES.handle + 0.3, t),
+        ],
+        fingers: [0.16, 0.12, 0.97],
+        palm: [-0.3, -0.9, 0.3],
+        curl: 0.42 + 0.05 * noise(t * 2, 33),
+        grasp: 0.25,
         elbow: [0.6, -0.8, 0],
       },
     ],
     R: [
       {
-        weight: look,
-        target: [0.13 + tremble(2), -0.15 + 0.012 * noise(t * 0.6, 22), 0.36],
-        fingers: [-0.16, 0.94, 0.3],
-        palm: mixTurn(turn, -1),
-        curl: 0.36 - 0.16 * Math.sin(Math.PI * turn),
+        weight: look(0.42),
+        target: [0.14 + tremble(2), -0.225 + 0.012 * noise(t * 0.6, 22), 0.35],
+        fingers: [-0.42 + 0.08 * noise(t * 0.7, 43), 0.8, 0.42],
+        palm: mixTurn(0.8 * turn(0.42), -1),
+        curl: 0.74 + 0.1 * noise(t * 0.8, 44),
         elbow: [0.55, -0.8, 0],
       },
       {
@@ -568,8 +617,8 @@ export function samplePov(time) {
         elbow: [0.7, -0.7, 0],
       },
       {
-        weight: grip,
-        target: [0.16 + 2 * tremble(6), -0.27 + tremble(7), 0.4],
+        weight: grip(0.33),
+        target: [0.19 + 2 * tremble(6), -0.28 - 0.06 * push, 0.38],
         fingers: [-0.22, 0.42, 0.9],
         palm: [-0.35, -0.85, 0.35],
         curl: 0.55 + 0.12 * noise(t * 3, 32),
@@ -591,21 +640,24 @@ export function samplePov(time) {
       // Bedroom door: down on the handle, then the leaf goes away from him.
       {
         world: true,
-        weight: smoother(61.5, 62.25, t) * (1 - smoother(63.55, 64.05, t)),
+        weight: smoother(61.4, 62.15, t) * (1 - smoother(63.6, 64.2, t)),
         target: handleAt(t, [0.05, 0.047, -0.078]),
         fingers: [0.05 + Math.sin(leafAt(t)), -0.2, Math.cos(leafAt(t))],
         palm: [0, -1, -0.2],
-        curl: 0.3 + 0.85 * smoother(62.2, 62.45, t),
+        curl:
+          0.3 +
+          0.9 * smoother(62.1, 62.42, t) * (1 - 0.8 * smoother(63.35, 63.6, t)),
+        grasp: smoother(62.1, 62.42, t) * (1 - smoother(63.35, 63.6, t)),
         elbow: [-0.7, -0.6, 0],
       },
-      // Feeling his way along the dark corridor.
+      // Along the corridor the arm stays low, half bent, ready.
       {
-        weight: smoother(64.3, 65.4, t) * (1 - smoother(67.6, 68.6, t)),
-        target: [0.17 + tremble(11), -0.2 + 0.02 * noise(t * 1.2, 23), 0.44],
-        fingers: [-0.12, 0.7, 0.7],
-        palm: [-0.1, -0.7, 0.7],
-        curl: 0.26,
-        elbow: [0.7, -0.7, 0],
+        weight: smoother(64.3, 65.6, t) * (1 - smoother(67.6, 68.8, t)),
+        target: [0.2 + tremble(11), -0.4 + 0.015 * noise(t * 1.2, 23), 0.3],
+        fingers: [-0.2, 0.15, 0.95],
+        palm: [-0.75, -0.6, 0.1],
+        curl: 0.6,
+        elbow: [0.6, -0.8, -0.2],
       },
     ],
   };
@@ -623,9 +675,9 @@ export function samplePov(time) {
   const beam =
     t < CUES.dark
       ? 1 - 0.8 * pulse(t, CUES.dark - 0.35, 0.03, 0.08)
-      : t < CUES.dark + 0.85
+      : t < CUES.relit
         ? 0
-        : t < CUES.dark + 0.93
+        : t < CUES.relit + 0.08
           ? 0.6
           : 1;
   const thud = (at) => Math.max(0, 1 - (t - at) / 0.7) * (t >= at ? 1 : 0);
@@ -633,10 +685,12 @@ export function samplePov(time) {
   return {
     pose: up ? body.pose : sampleA01(track(BODY, t), 8, 1),
     standing: up ? { yaw: body.yaw } : null,
+    // Bent over the sill after the runner, he looks past his own chest.
+    unseen: t > 36.3 && t < 39.9,
     camera,
     lids,
     // Behind closed lids there is nothing left but the System.
-    inner: t > CUES.shut + 0.24 && t < CUES.shut + 1.35,
+    inner: t > CUES.shut + 0.24 && t < CUES.shut + 1.42,
     blur,
     power,
     hands,
@@ -646,7 +700,9 @@ export function samplePov(time) {
       72 * 3600 - Math.floor(Math.max(0, t - CUES.quest - 0.9)),
     ),
     system,
-    pulse: pulse(t, CUES.touch, 0.3, 0.2),
+    pulse: 0.12 * pulse(t, CUES.touch, 0.3, 0.4),
+    // The light gives way around his fingers, then closes again.
+    touch: { amount: pulse(t, CUES.touch - 0.25, 0.4, 1.1), time: t },
     // The panel follows his gaze a fraction of a second late.
     anchor: gazeAt(Math.max(t - 0.14, 0)),
     fear: panic,
@@ -657,9 +713,19 @@ export function samplePov(time) {
     hall: {
       on: t > 58,
       presence: smoother(CUES.shadow, CUES.shadow + 1, t),
-      feet: 0.014 * noise(t * 1.4, 71) * smooth(70.2, 71, t),
+      // One foot, then the other; then the weight goes from one to the other.
+      steps: [
+        smoother(CUES.shadow + 0.65, CUES.shadow + 1.35, t),
+        smoother(CUES.shadow, CUES.shadow + 0.75, t),
+      ],
+      feet: noise(t * 0.9, 71) * smooth(70.4, 71.2, t),
+      // A spring that resists, gives, and shivers when it stops.
       handle:
-        0.34 * smoother(CUES.handle, CUES.handle + 1.5, t) +
+        0.035 * smooth(CUES.handle, CUES.handle + 0.12, t) +
+        0.305 * smoother(CUES.handle + 0.3, CUES.handle + 1.4, t) +
+        0.02 *
+          Math.sin((t - CUES.handle - 1.3) * 70) *
+          pulse(t, CUES.handle + 1.3, 0.04, 0.3) +
         0.42 * smoother(76.4, 77.35, t) +
         0.012 * noise(t * 17, 72) * smooth(CUES.handle, CUES.handle + 0.3, t),
       shock:

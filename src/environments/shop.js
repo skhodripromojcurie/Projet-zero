@@ -14,6 +14,10 @@ const COVERS = [
   ["MÉCANO", "#33373a", "#e0702d"],
   ["ROMANS", "#6d3f63", "#f0dfe8"],
   ["MAISONS", "#c0a878", "#2d2618"],
+  ["VERTICALE", "#7d8f9c", "#14202a"],
+  ["CHATS & Cie", "#c98f74", "#3a1d14"],
+  ["GRILLES N° 212", "#d9d2b0", "#20242a"],
+  ["RÉTRO AUTO", "#7e2026", "#f1e3c0"],
 ];
 
 function coversTexture(seed, columns = 8) {
@@ -37,7 +41,29 @@ function coversTexture(seed, columns = 8) {
       ctx.fillText(title, 7, 28, s - 28);
       ctx.globalAlpha = 0.55;
       ctx.beginPath();
-      ctx.ellipse(s * 0.42, h * 0.55, s * 0.26, h * 0.24, random(), 0, 7);
+      const shape = Math.floor(4 * random());
+      if (shape === 0)
+        ctx.ellipse(s * 0.42, h * 0.55, s * 0.26, h * 0.24, random(), 0, 7);
+      else if (shape === 1) {
+        // A portrait: head and shoulders.
+        ctx.ellipse(s * 0.45, h * 0.44, s * 0.13, h * 0.13, 0, 0, 7);
+        ctx.ellipse(s * 0.45, h * 0.76, s * 0.27, h * 0.17, 0, Math.PI, 0);
+      } else if (shape === 2) {
+        // A landscape.
+        ctx.moveTo(4, h * 0.72);
+        ctx.lineTo(s * 0.3, h * 0.36);
+        ctx.lineTo(s * 0.5, h * 0.56);
+        ctx.lineTo(s * 0.66, h * 0.42);
+        ctx.lineTo(s * 0.84, h * 0.72);
+      } else
+        for (let g = 0; g < 9; g++)
+          if (g !== 4)
+            ctx.rect(
+              s * (0.14 + 0.22 * (g % 3)),
+              h * (0.32 + 0.14 * Math.floor(g / 3)),
+              s * 0.18,
+              h * 0.11,
+            );
       ctx.fill();
       ctx.globalAlpha = 0.8;
       for (let k = 0; k < 3; k++)
@@ -47,8 +73,13 @@ function coversTexture(seed, columns = 8) {
   });
 }
 
-function poster(title, line, back, ink) {
+/** `behind`: the same sheet seen from the back, its print showing through. */
+function poster(title, line, back, ink, behind = false) {
   return canvasTexture(384, 512, (ctx, w, h) => {
+    if (behind) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.fillStyle = back;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = ink;
@@ -58,6 +89,17 @@ function poster(title, line, back, ink) {
     ctx.fillRect(40, 165, w - 80, 7);
     ctx.font = "600 34px Arial, sans-serif";
     line.forEach((text, i) => ctx.fillText(text, w / 2, 250 + i * 52, w - 40));
+    if (!behind) return;
+    ctx.fillStyle = "rgba(196,190,176,0.72)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(230,226,205,0.8)";
+    for (const [x, y] of [
+      [0, 0],
+      [w - 70, 0],
+      [0, h - 26],
+      [w - 70, h - 26],
+    ])
+      ctx.fillRect(x, y, 70, 26);
   });
 }
 
@@ -388,7 +430,10 @@ export function createShop(scene) {
     sheet.name = "Affiche";
     sheet.position.set(x + 0.012, y, z);
     sheet.rotation.y = Math.PI / 2;
-    const reverse = new THREE.Mesh(sheet.geometry, material(ground, 1));
+    const reverse = new THREE.Mesh(
+      sheet.geometry,
+      material("#ffffff", 1, { map: poster(title, text, ground, ink, true) }),
+    );
     reverse.position.set(x - 0.012, y, z);
     reverse.rotation.y = -Math.PI / 2;
     sheet.castShadow = true;
@@ -606,6 +651,8 @@ export function createShop(scene) {
   const gondola = group(root, "Rayon de confiseries", [-16.05, 0, -2.75]);
   box(gondola, "Socle", [1.25, 0.12, 0.5], [0, 0.06, 0], dark);
   box(gondola, "Dos", [1.25, 1.25, 0.03], [0, 0.68, 0], metal);
+  // Dull paint: facing the window, bare metal would blind whoever looks out.
+  const shelf = material("#39424a", 1, { envMapIntensity: 0.3 });
   const goods = [];
   for (const y of [0.14, 0.52, 0.9])
     for (const s of [-1, 1]) {
@@ -614,7 +661,7 @@ export function createShop(scene) {
         "Tablette",
         [1.25, 0.02, 0.23],
         [0, y - 0.01, s * 0.125],
-        metal,
+        shelf,
       );
       for (let i = 0; i < 13; i++)
         for (let k = 0; k < 2; k++) {
@@ -764,8 +811,15 @@ export function createShop(scene) {
     broken,
     "Fournitures",
     Array.from({ length: 16 }, (_, i) => [
-      [0.09, 0.12 + 0.05 * random(), 0.12],
-      [-0.36 + 0.1 * (i % 8), i < 8 ? 0.8 : 0.2, -0.06],
+      // Not two of the same height, a few tipped over, a gap where one went.
+      [5, 11, 12].includes(i)
+        ? [0.11, 0.06 + 0.02 * random(), 0.16]
+        : [0.06 + 0.03 * random(), 0.09 + 0.13 * random(), 0.12],
+      [
+        -0.36 + 0.1 * (i % 8) + (i === 7 ? 0.05 : 0) + 0.02 * random(),
+        (i < 8 ? 0.73 : 0.13) + ([5, 11, 12].includes(i) ? 0.04 : 0.08),
+        -0.1 + 0.09 * random(),
+      ],
       ["#a3a8a8", "#54697d", "#9a8449", "#70423c"][i % 4],
       0.3 * (random() - 0.5),
     ]),
@@ -905,7 +959,7 @@ export function createShop(scene) {
     );
 
   /* Shelving in the storeroom: two that hold, one that does not. */
-  const grey = material("#6f7678", 0.45, { metalness: 0.6 });
+  const grey = material("#666d6f", 0.72, { metalness: 0.4 });
   const holds = (name, at, turn, length, seed) => {
     const plan = { length, depth: 0.42, height: 2.0, tiers: RACK.tiers };
     const unit = shelving(store, name, plan, grey);
