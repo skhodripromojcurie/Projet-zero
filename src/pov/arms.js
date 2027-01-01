@@ -104,7 +104,18 @@ export function createArms(root) {
     /** Every goal is in world space; `weight` blends from the body pose. */
     reach(
       side,
-      { weight, target, fingers, palm, turn, elbow, curl, point = 0, grasp, wide },
+      {
+        weight,
+        target,
+        fingers,
+        palm,
+        turn,
+        elbow,
+        curl,
+        point = 0,
+        grasp,
+        wide,
+      },
     ) {
       if (weight <= 0) return;
       const { upper, lower, hand, restQuaternion } = arms[side];
