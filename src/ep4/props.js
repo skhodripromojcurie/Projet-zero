@@ -100,7 +100,7 @@ export function bagAt(t) {
     0.22 +
     0.55 * smooth(set - 0.02, set + 0.14, t) +
     0.3 * pulse(t, set, 0.08, 0.35) +
-    0.14 * smooth(inside - 0.12, inside + 0.06, t);
+    0.14 * smooth(inside + 0.1, inside + 0.25, t);
   const standing = smooth(set - 0.06, set + 0.1, t);
   at[1] -= 0.012 * standing;
   return {
@@ -135,7 +135,7 @@ export function bottleAt(t) {
   const off = smoother(bottle, bottle + 0.38, t);
   const over = smoother(bottle + 0.2, inside - 0.33, t);
   const into = smoother(inside - 0.45, inside - 0.1, t);
-  const gone = clamp((t - (inside - 0.1)) / 0.12, 0, 1);
+  const gone = clamp((t - (inside - 0.1)) / 0.23, 0, 1);
   const above = [REST[0] + 0.0, REST[1] + 0.07, REST[2] - 0.02];
   const at = lerp(
     [STOOD[0] - 0.04 * off, STOOD[1] + 0.16 * off, STOOD[2] + 0.04 * off],
