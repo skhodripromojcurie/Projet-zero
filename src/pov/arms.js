@@ -11,6 +11,14 @@ const GRASP = [
   [0.85, 0.5, -0.15],
   [0.7, -0.15, -0.7],
 ];
+// The same around something as wide as a bottle: the thumb goes round it.
+const WIDE = [
+  [-0.35, 0.9, 0.3],
+  [-0.05, 1, 0.05],
+  [0.35, 0.95, 0],
+];
+// Around a bottle, the short fingers meet it sooner.
+const LOOSER = { middle: 0.85, ring: 0.6, pinky: 0.3 };
 const v = () => new Vector3();
 
 const basis = (fingers, palm) => {
@@ -71,18 +79,21 @@ export function createArms(root) {
       ? joints.map((bone, i) => {
           const [from, to] = i < 2 ? [i, i + 1] : [1, 2];
           const now = at(joints[to]).sub(at(joints[from])).normalize();
-          const goal = v()
-            .addScaledVector(f, GRASP[i][0])
-            .addScaledVector(p, GRASP[i][1])
-            .addScaledVector(u, GRASP[i][2])
-            .normalize();
+          now.applyQuaternion(toHand);
+          const towards = (aims) =>
+            new Quaternion().setFromUnitVectors(
+              now,
+              v()
+                .addScaledVector(f, aims[i][0])
+                .addScaledVector(p, aims[i][1])
+                .addScaledVector(u, aims[i][2])
+                .normalize(),
+            );
           return {
             bone,
             rest: toHand.clone().multiply(turned(bone)),
-            swing: new Quaternion().setFromUnitVectors(
-              now.applyQuaternion(toHand),
-              goal,
-            ),
+            swing: towards(GRASP),
+            wide: towards(WIDE),
           };
         })
       : [];
@@ -93,7 +104,7 @@ export function createArms(root) {
     /** Every goal is in world space; `weight` blends from the body pose. */
     reach(
       side,
-      { weight, target, fingers, palm, turn, elbow, curl, point = 0, grasp },
+      { weight, target, fingers, palm, turn, elbow, curl, point = 0, grasp, wide },
     ) {
       if (weight <= 0) return;
       const { upper, lower, hand, restQuaternion } = arms[side];
@@ -152,8 +163,8 @@ export function createArms(root) {
           .multiply(turned(lower)),
       );
       setWorld(hand, orientation);
-      if (curl !== undefined) this.curl(side, curl, point);
-      if (grasp) this.grasp(side, grasp);
+      if (curl !== undefined) this.curl(side, curl, point, wide);
+      if (grasp) this.grasp(side, grasp, wide);
     },
     /**
      * Whatever the pose asked for, an arm stops at a wall: hand, fingers and
@@ -197,11 +208,12 @@ export function createArms(root) {
       }
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
-    curl(side, amount, point = 0) {
+    curl(side, amount, point = 0, wide = false) {
       for (const p of arms[side].phalanges) {
         let value = amount;
         if (p.finger === "index") value *= 1 - 0.85 * point;
         else value += 0.4 * point;
+        if (wide) value *= LOOSER[p.finger] ?? 1;
         p.bone.quaternion
           .copy(p.rest)
           .multiply(
@@ -210,12 +222,15 @@ export function createArms(root) {
       }
     },
     /** 0: thumb as it lies; 1: closed over whatever the fingers hold. */
-    grasp(side, amount) {
+    grasp(side, amount, wide = false) {
       const { hand, thumb } = arms[side];
       root.updateMatrixWorld(true);
       const inHand = turned(hand);
-      for (const { bone, rest, swing } of thumb) {
-        const closed = inHand.clone().multiply(swing).multiply(rest);
+      for (const { bone, rest, swing, wide: round } of thumb) {
+        const closed = inHand
+          .clone()
+          .multiply(wide ? round : swing)
+          .multiply(rest);
         setWorld(bone, turned(bone).slerp(closed, amount));
       }
     },

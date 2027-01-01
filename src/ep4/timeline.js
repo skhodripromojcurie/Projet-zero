@@ -435,7 +435,7 @@ export function sampleEpisode(time) {
   const slider = inBag(sliderAt(bag.zip));
   const standsUp = bottleAxis(water.tilt);
   const grip = water.at.map((v, i) => v + BOTTLE.grip * standsUp[i]);
-  const round = fist("L", grip, standsUp, [0.72, -0.1, -0.68], [0.08, 0.058]);
+  const round = fist("L", grip, standsUp, [0.72, -0.1, -0.68], [0.08, 0.077]);
   const letGo = CUES.inside - 0.12;
   const hands = {
     L: [
@@ -526,6 +526,7 @@ export function sampleEpisode(time) {
       },
       {
         ...round,
+        wide: true,
         weight: between(
           CUES.bottle - 0.5,
           CUES.bottle - 0.03,
@@ -534,7 +535,7 @@ export function sampleEpisode(time) {
         ),
         curl:
           0.2 +
-          0.52 *
+          0.48 *
             between(
               CUES.bottle - 0.14,
               CUES.bottle + 0.05,

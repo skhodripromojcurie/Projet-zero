@@ -150,16 +150,21 @@ export function createStaffCorner(parent) {
       fragmentShader: `varying vec2 vP; uniform float uSince;
         void main(){
           float r = length(vP);
-          float edge = 1.0 - smoothstep(0.72 + 0.1 * sin(atan(vP.y, vP.x) * 3.0), 0.97, r);
+          float a = atan(vP.y, vP.x);
+          float rim = 0.76 + 0.09 * sin(a * 2.0 + 0.6) + 0.06 * sin(a * 5.0 + 1.9)
+            + 0.03 * sin(a * 9.0);
+          float edge = 1.0 - smoothstep(rim - 0.05, rim + 0.04, r);
           float ring = 0.0;
           for (int i = 0; i < 3; i++) {
             float at = (uSince - float(i) * 0.09) * 0.85;
             ring += exp(-pow((r - at) * 48.0, 2.0)) * step(0.0, at);
           }
           ring *= exp(-uSince * 2.1);
-          vec3 c = vec3(0.006, 0.009, 0.012) + vec3(0.07, 0.085, 0.1) * ring
-            + vec3(0.09, 0.13, 0.17) * smoothstep(0.35, -0.5, vP.x);
-          gl_FragColor = vec4(c, edge * (0.7 + 0.2 * ring));
+          // Dark water on concrete: a thin gleam of the tube, not a blue lid.
+          float gleam = exp(-pow((vP.x + 0.16 + 0.1 * vP.y) * 7.0, 2.0));
+          vec3 c = vec3(0.004, 0.005, 0.006) + vec3(0.05, 0.06, 0.07) * ring
+            + vec3(0.03, 0.034, 0.036) * gleam;
+          gl_FragColor = vec4(c, edge * (0.5 + 0.2 * gleam + 0.25 * ring));
         }`,
     }),
   );
