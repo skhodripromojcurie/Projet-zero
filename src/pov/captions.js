@@ -8,7 +8,7 @@ const LINE = 0.041;
  * that the System stays the only thing that glows. Kept clear of the bands
  * covered by TikTok and Instagram (bottom fifth, right edge).
  */
-export function drawText(canvas, time, { caption, title, card }) {
+export function drawText(canvas, time, { caption, title, card, note }) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
@@ -66,6 +66,14 @@ export function drawText(canvas, time, { caption, title, card }) {
     const y = title[2] ?? 0.43;
     centred(title[0], y, size, hour, 0.006);
     centred(title[1], y + 0.035, 0.032, hour * 0.8, 0.006);
+  }
+  // Small and plain: where or when, never how he feels about it.
+  if (note) {
+    const shown =
+      smooth(note.start, note.start + 0.35, time) *
+      (1 - smooth(note.end - 0.35, note.end, time));
+    if (shown > 0)
+      centred(note.text, note.y ?? 0.17, 0.036, shown * 0.85, 0.01);
   }
   // Cut to black, nothing, then two words.
   const { text, start, end, size = 0.057 } = card;

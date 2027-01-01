@@ -109,16 +109,16 @@ export function matte(material) {
  * Dark hair drinks the light: whatever a lamp a metre away sends, only part of
  * it comes back. Without this, the top of a head shines like a felt cap.
  */
-export function darkHair(material) {
+export function darkHair(material, grey = false) {
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float back = dot(outgoingLight, vec3(0.3333));
-      outgoingLight *= vec3(1.0, 0.86, 0.74) / (1.0 + 34.0 * back);
+      outgoingLight *= ${grey ? "vec3(0.97, 0.95, 0.92) / (1.0 + 2.4 * back)" : "vec3(1.0, 0.86, 0.74) / (1.0 + 34.0 * back)"};
       #include <opaque_fragment>`,
     );
   };
-  material.customProgramCacheKey = () => "cheveux";
+  material.customProgramCacheKey = () => (grey ? "cheveux-gris" : "cheveux");
   material.needsUpdate = true;
   return material;
 }

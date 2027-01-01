@@ -20,6 +20,7 @@ export function createPlayer(
     pale = 0,
     torn = true,
     strands = 5000,
+    grey = false,
   } = {},
 ) {
   const { root } = character;
@@ -76,7 +77,8 @@ export function createPlayer(
       object.material.needsUpdate = true;
     }
     if (name === "Cheveux" && object.isSkinnedMesh) {
-      darkHair(object.material);
+      darkHair(object.material, grey);
+      if (grey) object.material.color.setRGB(5.2, 5.0, 4.7);
       hair.push(object);
     }
   });

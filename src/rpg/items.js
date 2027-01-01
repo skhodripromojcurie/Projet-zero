@@ -25,8 +25,13 @@ export const REWARDS = {
   rescue: 25,
   infected: 20,
   improvised: 5,
+  precision: 5,
+  shelter: 10,
   pointsPerLevel: 3,
 };
+
+/** What the man by Building B had on him. */
+export const LOOT = { credits: 12, keys: ["cles-batiment-b-24"] };
 
 /** The identification card of any weapon, ready for the panel. */
 export function weaponPage(id) {
