@@ -646,8 +646,8 @@ export function samplePov(time) {
         palm: [0, -1, -0.2],
         curl:
           0.3 +
-          0.9 * smoother(62.1, 62.42, t) * (1 - 0.8 * smoother(63.35, 63.6, t)),
-        grasp: smoother(62.1, 62.42, t) * (1 - smoother(63.35, 63.6, t)),
+          0.9 * smoother(62.1, 62.42, t) * (1 - 0.8 * smoother(63.28, 63.5, t)),
+        grasp: smoother(62.1, 62.42, t) * (1 - smoother(63.28, 63.5, t)),
         elbow: [-0.7, -0.6, 0],
       },
       // Along the corridor the arm stays low, half bent, ready.

@@ -110,6 +110,7 @@ export function createViewer(
       const eye = head.clone().add(place([0, 0.075, 0.085]));
       eye.lerp(new THREE.Vector3(...s.camera.path), s.camera.free);
       eye.y += s.camera.lift;
+      arms?.rest();
       if (arms)
         for (const side of ["L", "R"]) {
           arms.curl(side, 0.3);
@@ -119,6 +120,7 @@ export function createViewer(
             const target = turn(goal.target);
             arms.reach(side, {
               ...goal,
+              stretch: goal.world ? 0.1 : 0,
               target: goal.world ? target : target.add(eye),
               fingers: turn(goal.fingers),
               palm: turn(goal.palm),

@@ -141,7 +141,16 @@ export function createArms(root) {
           };
         })
       : [];
-    arms[side] = { upper, lower, hand, restQuaternion, phalanges, thumb };
+    const shoulder = upper.position.clone();
+    arms[side] = {
+      shoulder,
+      upper,
+      lower,
+      hand,
+      restQuaternion,
+      phalanges,
+      thumb,
+    };
   }
 
   return {
@@ -160,18 +169,34 @@ export function createArms(root) {
         grasp,
         wide,
         pinch = 0,
+        stretch = 0,
       },
     ) {
       if (weight <= 0) return;
-      const { upper, lower, hand, restQuaternion } = arms[side];
+      const { shoulder, upper, lower, hand, restQuaternion } = arms[side];
       root.updateMatrixWorld(true);
-      const a = at(upper);
+      const before = at(upper);
+      const a = stretch
+        ? upper.parent.localToWorld(shoulder.clone())
+        : before.clone();
       const b = at(lower);
       const c = at(hand);
       const handBefore = turned(hand);
       const goal = c.clone().lerp(target, weight);
       const l1 = a.distanceTo(b);
       const l2 = b.distanceTo(c);
+      if (stretch) {
+        // Too far for the arm alone: the shoulder goes with it.
+        const missing = a.distanceTo(goal) - (l1 + l2) * 0.985;
+        if (missing > 0)
+          a.addScaledVector(
+            goal.clone().sub(a).normalize(),
+            Math.min(missing, stretch),
+          );
+        b.add(a).sub(before);
+        upper.parent.worldToLocal(upper.position.copy(a));
+        root.updateMatrixWorld(true);
+      }
       const line = goal.clone().sub(a);
       const d = Math.min(line.length(), (l1 + l2) * 0.995);
       line.normalize();
@@ -262,6 +287,11 @@ export function createArms(root) {
           elbow: pole,
         });
       }
+    },
+    /** Shoulders back where the body has them, before the goals of an image. */
+    rest() {
+      for (const { upper, shoulder } of Object.values(arms))
+        upper.position.copy(shoulder);
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
     curl(side, amount, point = 0, wide = false, grasp = 0, pinch = 0) {
