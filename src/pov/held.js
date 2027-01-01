@@ -35,15 +35,23 @@ export function gazeFrame({ yaw, pitch }, eye) {
 /**
  * Wrist, fingers and palm of a hand closed around a bar at `at`, the bar
  * leaving on the thumb's side along `along`; `palm`: where it would rather face.
+ * The bar lies along the knuckles, which are not square with the hand (TILT);
+ * with a `reach` of its own (something wide), it is held square.
  */
-export function fist(side, at, along, palm, reach = [0.078, 0.036]) {
+const TILT = (13 * Math.PI) / 180;
+export function fist(side, at, along, palm, reach) {
   const b = unit(along);
   const p = unit(palm.map((v, i) => v - dot(palm, b) * b[i]));
-  const f = side === "R" ? cross(p, b) : cross(b, p);
+  const square = side === "R" ? cross(p, b) : cross(b, p);
+  const tilt = reach ? 0 : TILT;
+  const f = square.map((v, i) => v * Math.cos(tilt) + b[i] * Math.sin(tilt));
+  const [ahead, out] = reach ?? [0.094, 0.0385];
   return {
     world: true,
-    target: at.map((v, i) => v - reach[0] * f[i] - reach[1] * p[i]),
+    target: at.map((v, i) => v - ahead * f[i] - out * p[i]),
     fingers: f,
     palm: p,
+    // Across the bar, in the plane of the palm.
+    across: square,
   };
 }

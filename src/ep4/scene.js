@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createAvenue } from "../environments/avenue.js";
 import { ageShopFront, strewStreet } from "../environments/aftermath.js";
-import { createIronBar } from "../environments/iron-bar.js";
+import { createIronBar, layBar } from "../environments/iron-bar.js";
 import { createShop } from "../environments/shop.js";
 import { createStaffCorner } from "../environments/staff-corner.js";
 import { createStreet } from "../environments/street.js";
@@ -88,8 +88,6 @@ export function createSystemShot(canvas, config, cast) {
   const { bulb, bounce } = parts.lights;
   const power = { bulb: bulb.intensity, bounce: bounce.intensity };
   const tube = parts.tubes.store.color.clone();
-  const up = new THREE.Vector3(0, 1, 0);
-  const along = new THREE.Vector3();
   const local = ([x, y, z]) => [x, y - floor, z];
 
   return {
@@ -120,8 +118,7 @@ export function createSystemShot(canvas, config, cast) {
         bottle: { ...s.bottle, at: local(s.bottle.at) },
       });
       pane.position.x = paneAt + s.glass;
-      bar.position.set(...s.bar.at);
-      bar.quaternion.setFromUnitVectors(up, along.set(...s.bar.dir));
+      layBar(bar, s.bar);
       people.worker.apply(DEAD, config, BEFORE.end);
       people.woman.apply(s.woman, config, time);
       people.man.apply(s.man, config, time);

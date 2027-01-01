@@ -438,6 +438,7 @@ export function sampleEpisode(time) {
   const standsUp = bottleAxis(water.tilt);
   const grip = water.at.map((v, i) => v + BOTTLE.grip * standsUp[i]);
   const round = fist("L", grip, standsUp, [0.72, -0.1, -0.68], [0.08, 0.077]);
+  const gripped = fist("R", bar.at, bar.dir, frame.vector([-1, -0.25, 0.25]));
   const letGo = CUES.inside - 0.12;
   const hands = {
     L: [
@@ -590,7 +591,7 @@ export function sampleEpisode(time) {
         weight: goal.weight * (1 - smoother(0, 0.5, t)),
       })),
       {
-        ...fist("R", bar.at, bar.dir, frame.vector([-1, -0.25, 0.25])),
+        ...gripped,
         weight: 1,
         curl: 1.15 + 0.06 * smooth(CUES.clink, CUES.clink + 1, t),
         grasp: 1,
@@ -619,7 +620,7 @@ export function sampleEpisode(time) {
     sheet: menu && { ...menu, at: paneAt(t), facing: PANE },
     fear,
     adapt: LAST.adapt * (1 + 0.1 * acute),
-    bar,
+    bar: { ...bar, across: gripped.across },
     bag,
     bottle: water,
     small: smallAt(t),

@@ -4,12 +4,25 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 // First-person arms for rigs with MPFB "game engine" bone names: two-bone IK
 // for the arm, palm orientation measured from the knuckles, curled fingers.
 const FINGERS = { index: 0.75, middle: 0.95, ring: 1.08, pinky: 1.2 };
+// Closed around something, they all go as far, side by side: [knuckle, middle, tip].
+const GRIP = {
+  index: [0.68, 0.6, 1.22],
+  middle: [0.9, 0.6, 1.38],
+  ring: [0.89, 0.42, 1.4],
+  pinky: [0.6, 0.5, 0.45],
+};
 // Thumb closed around something held across the palm: where each phalanx points,
 // along the fingers, out of the palm, towards the index finger.
 const GRASP = [
-  [0.5, 0.8, 0.35],
-  [0.85, 0.5, -0.15],
-  [0.7, -0.15, -0.7],
+  [0.04, 0.82, 0.56],
+  [0.74, 0.67, 0.07],
+  [0.97, 0.08, -0.12],
+];
+// At ease: beside the index finger, a little in front of the palm.
+const EASY = [
+  [0.55, 0.6, 0.58],
+  [0.86, 0.47, 0.2],
+  [0.95, 0.28, -0.1],
 ];
 // The same around something as wide as a bottle: the thumb goes round it.
 const WIDE = [
@@ -19,6 +32,8 @@ const WIDE = [
 ];
 // Around a bottle, the short fingers meet it sooner.
 const LOOSER = { middle: 0.85, ring: 0.6, pinky: 0.3 };
+// Their direction across the bar, which lies along the knuckles (held.js).
+const SLANT = (13 * Math.PI) / 180;
 const v = () => new Vector3();
 
 const basis = (fingers, palm) => {
@@ -54,7 +69,24 @@ export function createArms(root) {
     const restQuaternion = new Quaternion().setFromRotationMatrix(rest);
     const curlAxis = v().setFromMatrixColumn(rest, 2);
     const phalanges = [];
-    for (const [finger, amount] of Object.entries({ ...FINGERS, thumb: 0.4 }))
+    const inRest = (axis, bone) =>
+      axis
+        .clone()
+        .applyQuaternion(turned(hand))
+        .applyQuaternion(turned(bone).invert());
+    const [ahead, out] = [0, 1].map((i) => v().setFromMatrixColumn(rest, i));
+    const pinkyward = across.clone().applyQuaternion(toHand).negate();
+    const slant = SLANT * Math.sign(out.clone().cross(ahead).dot(pinkyward));
+    for (const [finger, amount] of Object.entries({ ...FINGERS, thumb: 0.4 })) {
+      // How far the finger lies from straight ahead, and the hinge it folds on.
+      const from = find(`${finger}_01_${s}`);
+      const to = find(`${finger}_02_${s}`);
+      let spread = 0;
+      if (from && to && finger !== "thumb") {
+        const d = at(to).sub(at(from)).applyQuaternion(toHand);
+        spread = -Math.atan2(-d.dot(curlAxis), d.dot(ahead));
+      }
+      const hinge = curlAxis.clone().applyAxisAngle(out, -spread);
       for (let i = 1; i <= 3; i++) {
         const bone = find(`${finger}_0${i}_${s}`);
         if (!bone) continue;
@@ -62,13 +94,15 @@ export function createArms(root) {
           bone,
           finger,
           amount: amount * [0.8, 1.1, 0.8][i - 1],
+          grip: GRIP[finger]?.[i - 1],
           rest: bone.quaternion.clone(),
-          axis: curlAxis
-            .clone()
-            .applyQuaternion(turned(hand))
-            .applyQuaternion(turned(bone).invert()),
+          axis: inRest(hinge, bone),
+          spread: i === 1 ? spread : 0,
+          slant: i === 1 && finger !== "thumb" ? slant : 0,
+          out: inRest(out, bone),
         });
       }
+    }
     // The thumb opposes: its phalanges are aimed one by one, in the hand.
     const joints = [1, 2, 3].map((i) => find(`thumb_0${i}_${s}`));
     const toIndex = across.clone().applyQuaternion(toHand);
@@ -94,6 +128,7 @@ export function createArms(root) {
             rest: toHand.clone().multiply(turned(bone)),
             swing: towards(GRASP),
             wide: towards(WIDE),
+            easy: towards(EASY),
           };
         })
       : [];
@@ -174,7 +209,7 @@ export function createArms(root) {
           .multiply(turned(lower)),
       );
       setWorld(hand, orientation);
-      if (curl !== undefined) this.curl(side, curl, point, wide);
+      if (curl !== undefined) this.curl(side, curl, point, wide, grasp);
       if (grasp) this.grasp(side, grasp, wide);
     },
     /**
@@ -219,18 +254,37 @@ export function createArms(root) {
       }
     },
     /** 0: flat hand; 1: fist. `point` keeps the index finger straight. */
-    curl(side, amount, point = 0, wide = false) {
+    curl(side, amount, point = 0, wide = false, grasp = 0) {
+      const held = wide ? 0 : grasp;
       for (const p of arms[side].phalanges) {
         let value = amount;
         if (p.finger === "index") value *= 1 - 0.85 * point;
         else value += 0.4 * point;
         if (wide) value *= LOOSER[p.finger] ?? 1;
+        let angle = value * p.amount;
+        if (p.grip) angle += (Math.min(amount, 1) * p.grip - angle) * held;
+        // A closing hand also brings its fingers together.
+        const together = p.spread * clamp(0.85 * amount, 0, 1) + p.slant * held;
         p.bone.quaternion
           .copy(p.rest)
-          .multiply(
-            new Quaternion().setFromAxisAngle(p.axis, value * p.amount),
-          );
+          .multiply(new Quaternion().setFromAxisAngle(p.out, together))
+          .multiply(new Quaternion().setFromAxisAngle(p.axis, angle));
       }
+      if (!wide) this.ease(side, clamp(1.6 * amount, 0, 0.85));
+    },
+    /** The thumb of a hand that closes on nothing: it follows the fingers. */
+    ease(side, amount) {
+      const { hand, thumb } = arms[side];
+      root.updateMatrixWorld(true);
+      const inHand = turned(hand);
+      for (const { bone, rest, easy } of thumb)
+        setWorld(
+          bone,
+          turned(bone).slerp(
+            inHand.clone().multiply(easy).multiply(rest),
+            amount,
+          ),
+        );
     },
     /** 0: thumb as it lies; 1: closed over whatever the fingers hold. */
     grasp(side, amount, wide = false) {

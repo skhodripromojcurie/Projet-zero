@@ -6,6 +6,23 @@ import { seeded } from "../characters/adam-parts.js";
 // along +y; the origin is where the right hand holds it.
 export const BAR = { length: 0.84, below: 0.13, width: 0.03, depth: 0.021 };
 
+const up = new THREE.Vector3(0, 1, 0);
+const axis = new THREE.Vector3();
+const side = new THREE.Vector3();
+const inHand = new THREE.Quaternion();
+const frame = new THREE.Matrix4();
+
+/** Lays the bar at `at` along `dir`; `held` 1: its wide face against the palm. */
+export function layBar(bar, { at, dir, across, held = 1 }) {
+  bar.position.set(...at);
+  bar.quaternion.setFromUnitVectors(up, axis.set(...dir));
+  if (!across || !held) return;
+  side.set(...across);
+  side.addScaledVector(axis, -side.dot(axis)).normalize();
+  frame.makeBasis(side, axis, side.clone().cross(axis));
+  bar.quaternion.slerp(inHand.setFromRotationMatrix(frame), held);
+}
+
 function rustTexture() {
   const random = seeded(207);
   return canvasTexture(128, 1024, (ctx, w, h) => {

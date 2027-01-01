@@ -723,6 +723,7 @@ export function sampleEpisode(time) {
     palm: lerp(right.palm, flat.palm, pushing),
     fingers: lerp(right.fingers, flat.fingers, pushing),
     target: lerp(right.target, flat.target, pushing),
+    across: lerp(right.across, flat.across, pushing),
   };
   const raised = between(66.5, 67.2, 68.6, 69.4);
   const hands = {
@@ -941,7 +942,11 @@ export function sampleEpisode(time) {
       ],
       t,
     ),
-    bar,
+    bar: {
+      ...bar,
+      across: gripped.across,
+      held: smoother(CUES.take - 0.02, CUES.take + 0.6, t),
+    },
     streetDoor: street,
     shopDoor: shop,
     bolt: boltAt(t),
