@@ -5,8 +5,8 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 ## Épisodes
 
 - [ ] Mains, dans les quatre épisodes : doigts serrés autour de ce qu'ils tiennent, pouce
-      opposé, pouce détendu quand la main est libre. Épisodes 1 et 4 refilmés ;
-      l'épisode 3 puis l'épisode 2 sont en cours de tournage.
+      opposé, pouce détendu quand la main est libre. Les quatre
+      épisodes sont refilmés et envoyés.
   - [ ] Épisode 1 : réveil (4 à 8 s), porte de la chambre (62 s), verrou (74 s).
   - [ ] Épisode 2 : chaînette (25 s), poignée (28 s), chariot (49 s).
   - [ ] Épisode 3 : verrou du magasin (26 s), barre ramassée (40 s), combat (55 s).
