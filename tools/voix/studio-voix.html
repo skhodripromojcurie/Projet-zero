@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Studio voix d’Adam</title>
+    <title>Studio voix</title>
     <meta
       name="claude:search"
-      content="Studio d’enregistrement de voix pour une série animée. Les répliques d’Adam s’affichent une par une, avec une indication de jeu ; on appuie, on parle, on réécoute, on passe à la suivante. Écran bleu nuit avec un gros bouton orange. Aussi appelé cabine de doublage ou enregistreur de répliques."
+      content="Studio d’enregistrement de voix pour une série animée. Les répliques des personnages s’affichent une par une, avec une indication de jeu ; on appuie, on parle, on réécoute, on passe à la suivante. Écran bleu nuit avec un gros bouton orange. Aussi appelé cabine de doublage ou enregistreur de répliques."
     />
     <link
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap"
@@ -170,7 +170,7 @@
   </head>
   <body>
     <header>
-      <h1>Studio voix d’Adam</h1>
+      <h1>Studio voix</h1>
       <nav id="nav" aria-label="Épisodes"></nav>
     </header>
     <main>
@@ -455,11 +455,60 @@
           ],
           ["adam-61", 7, "En une journée…", "Sous le choc, presque sans voix."],
           ["adam-62", 7, "Identification.", "Un murmure tendu, à la fenêtre."],
+          [
+            "voisin-1",
+            "Voisin",
+            "Adam ! Putain, ouvre-moi !",
+            "Paniqué, derrière la porte. Voix plus grave que celle d’Adam, 40 ans.",
+          ],
+          [
+            "voisin-2",
+            "Voisin",
+            "T’aurais pas vu mon fils ?",
+            "Père mort d’inquiétude, tu parles vite.",
+          ],
+          [
+            "voisin-3",
+            "Voisin",
+            "Je le trouve plus !",
+            "La voix qui tremble, proche des larmes.",
+          ],
+          [
+            "voisin-4",
+            "Voisin",
+            "J’en sais rien, y a des gens qui…",
+            "Tu cherches tes mots, puis tu t’arrêtes net.",
+          ],
+          [
+            "voisin-5",
+            "Voisin",
+            "C’est lui !",
+            "Tu viens de reconnaître sa voix. Un élan d’espoir.",
+          ],
+          [
+            "voisin-6",
+            "Voisin",
+            "Viens ! Vite !",
+            "Tu appelles ton fils, ferme, sans crier trop fort.",
+          ],
+          [
+            "voisin-7",
+            "Voisin",
+            "Merci !",
+            "Essoufflé, sincère, en refermant la porte.",
+          ],
+          [
+            "enfant-1",
+            "Fils",
+            "Papa !",
+            "Un enfant de 7 ans qui appelle au secours. Voix aiguë, effrayée.",
+          ],
         ];
         const ESSAI = ["adam-9", "adam-40", "adam-6", "adam-45"];
         const $ = (i) => document.getElementById(i),
           KB = 170000,
-          GROUPS = ["Essai", 1, 2, 3, 4, 5, 6, 7];
+          GROUPS = ["Essai", 1, 2, 3, 4, 5, 6, 7, "Voisin", "Fils"];
+        const nom = (x) => (typeof x === "number" ? "Épisode " + x : x);
         let g = "Essai",
           i = 0,
           db = null,
@@ -489,12 +538,7 @@
                 : L.filter((l) => l[1] === x);
             const b = document.createElement("button");
             const n = ls.filter((l) => done[num(l[0])]).length;
-            b.textContent =
-              (x === "Essai" ? "Essai" : "Épisode " + x) +
-              " " +
-              n +
-              "/" +
-              ls.length;
+            b.textContent = nom(x) + " " + n + "/" + ls.length;
             b.setAttribute("aria-pressed", x === g);
             b.onclick = () => {
               if (rec || busy) return;
@@ -527,11 +571,7 @@
           const ls = list(),
             l = ls[i];
           $("pos").textContent =
-            (g === "Essai" ? "Essai" : "Épisode " + g) +
-            ", phrase " +
-            (i + 1) +
-            " sur " +
-            ls.length;
+            nom(g) + ", phrase " + (i + 1) + " sur " + ls.length;
           $("txt").textContent = l[2];
           $("jeu").textContent = l[3];
           if (ready)

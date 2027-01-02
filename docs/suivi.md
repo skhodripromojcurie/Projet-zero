@@ -56,6 +56,7 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 - [x] La barre d'expérience est autorisée (le script des épisodes 5 à 7 l'interdisait) ; à ajouter dans les épisodes 3 et 6.
 - [x] Les points d'expérience des épisodes 2, 3 et 6 ne changent pas.
 - [x] Adam regarde son téléphone dans l'épisode 1 : « Aucun réseau » (à faire).
+- [x] Voix du voisin et de son fils : jouées aussi par l'utilisateur, puis transformées vers d'autres timbres.
 - [x] Voix d'Adam : la version B, jouée par l'utilisateur puis changée en voix d'Adam.
 - [x] Pas de musique, 80 secondes, format vertical, vue par les yeux d'Adam.
 - [x] Contrôle des collisions avant chaque tournage (`docs/avant-tournage.md`).
