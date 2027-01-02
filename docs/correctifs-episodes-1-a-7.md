@@ -66,6 +66,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
    **Décidé : on garde les points comme ils sont.**
 3. **La barre d'expérience de l'épisode 2.** Les règles écrites ensuite disent de ne jamais en montrer.
    Proposition : la retirer, et garder « +25 XP ».
+   **Décidé : la règle change. La barre d'expérience est autorisée, et celle de l'épisode 2 reste.**
 4. **Le saut entre les épisodes 5 et 6.** « Plusieurs heures plus tard », sans rien savoir de ces heures.
    Proposition : une phrase d'Adam, ou un indice comme une blessure ou un vêtement sale.
 5. **Le voisin et son fils.** On ne sait plus rien d'eux après l'épisode 2.
