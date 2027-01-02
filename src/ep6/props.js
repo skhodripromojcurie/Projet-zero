@@ -101,8 +101,8 @@ export function keysAt(t, gaze) {
   const lockAt1 = leafPoint(flatDoorAt(t), LEAF - 0.07, 0.94, 0.038);
   const near = smoother(C.key - 0.55, C.key - 0.12, t);
   const inside = smoother(C.key - 0.08, C.key + 0.2, t);
-  const out = smoother(C.ajar + 0.0, C.ajar + 0.25, t);
-  const away = smoother(C.ajar + 0.22, C.ajar + 0.75, t);
+  const out = smoother(C.ajar - 0.14, C.ajar + 0.1, t);
+  const away = smoother(C.ajar + 0.06, C.ajar + 0.5, t);
   const gap = mix(0.1, 0.033, inside) + 0.07 * out;
   const before = [lockAt1[0], lockAt1[1], lockAt1[2] + gap];
   const k = near * (1 - away);

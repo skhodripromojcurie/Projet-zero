@@ -338,7 +338,7 @@ export async function renderSoundtrack(rate = 44100) {
       [0, 1],
       [0.17 - 0.04 * fear, 0.6],
     ])
-      thump(t + offset, 78, 38, 0.2, level * 0.42 * Math.max(0, fear - 0.3));
+      thump(t + offset, 78, 38, 0.2, level * 0.3 * Math.max(0, fear - 0.3));
     t += 0.95 - 0.42 * fear;
   }
   for (const { voice: name, start } of CAPTIONS)

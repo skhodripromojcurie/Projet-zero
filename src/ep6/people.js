@@ -39,7 +39,15 @@ export const onStreet = (state) => {
 };
 
 /* ---- Far away ---------------------------------------------------------------- */
-export const wanderer = ({ points, pace, seed, lame, hang = 1, hunt = 0.1, act }) =>
+export const wanderer = ({
+  points,
+  pace,
+  seed,
+  lame,
+  hang = 1,
+  hunt = 0.1,
+  act,
+}) =>
   createActor({
     points,
     pace,
