@@ -226,12 +226,25 @@ function falls(t) {
       elbow: [across[0] * s, 0.75, across[1] * s],
     };
   };
+  // The sweets are right beside her: that arm goes straight ahead.
+  const thrown = {
+    weight: smooth(B - 0.1, B + 0.12, t) * (1 - smoother(B + 0.6, B + 0.95, t)),
+    target: [
+      shoulder[0] + dir[0] * 0.42 - across[0] * 0.02,
+      shoulder[1] + FLOOR - 0.06,
+      shoulder[2] + dir[1] * 0.42 - across[1] * 0.02,
+    ],
+    fingers: [dir[0], 0.1, dir[1]],
+    palm: [0, -1, 0],
+    curl: 0.3,
+    elbow: [-0.2 * across[0], -1, -0.2 * across[1]],
+  };
   return {
     pose,
     position: [x, FLOOR + y, z],
     yaw,
     tilt: [tip, 0.08 * wild],
-    hands: { L: [hand(1, 0.05)], R: [hand(-1, 0)] },
+    hands: { L: [hand(1, 0.05)], R: [thrown, hand(-1, 0)] },
     curl: { L: 0.3, R: 0.3 },
   };
 }
@@ -411,8 +424,8 @@ const manAfter = later(
     (({ position: [x, , z] }) => [x, z])(manRuns.at(CUES.burst)),
     [-20.1, -1.1],
     [-20.5, -2.25],
-    [-22.3, -2.8],
-    [-23.4, -2.4],
+    [-22.3, -2.35],
+    [-23.3, -1.95],
   ],
   [
     [CUES.burst + 0.15, 0],

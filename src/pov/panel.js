@@ -57,6 +57,18 @@ export const PAGES = {
     tall: 470,
     dense: 0.6,
   },
+  variant: {
+    head: "IDENTIFICATION",
+    title: "INFECTÉ",
+    lines: [
+      "Variante inconnue",
+      "",
+      "Informations supplémentaires",
+      "inaccessibles.",
+    ],
+    tall: 720,
+    dense: 0.62,
+  },
   loot: { head: "BUTIN", title: "BUTIN DISPONIBLE", tall: 340, dense: 0.6 },
   effects: {
     head: "BUTIN",

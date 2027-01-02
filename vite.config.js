@@ -14,6 +14,7 @@ export default defineConfig({
         "episode-4.html",
         "episode-5.html",
         "episode-6.html",
+        "episode-7.html",
         "modeles.html",
       ],
     },

@@ -17,6 +17,8 @@ export const ITEMS = {
     level: 1,
     damage: [4, 7],
     durability: [34, 40],
+    // Two blows in the street cost it five points.
+    wornAfterEpisode6: [29, 40],
   },
 };
 

@@ -19,7 +19,7 @@ const kerb = (x) =>
   (smooth(ROAD.left + 0.06, ROAD.left - 0.16, x) +
     smooth(ROAD.right - 0.06, ROAD.right + 0.16, x));
 /** Actors walk on a flat ground: the pavements lift their feet, then them. */
-const onStreet = (state) => {
+export const onStreet = (state) => {
   if (!state) return state;
   const feet = Object.fromEntries(
     Object.entries(state.feet ?? {}).map(([side, foot]) => [
@@ -39,7 +39,7 @@ const onStreet = (state) => {
 };
 
 /* ---- Far away ---------------------------------------------------------------- */
-const wanderer = ({ points, pace, seed, lame, hang = 1, hunt = 0.1, act }) =>
+export const wanderer = ({ points, pace, seed, lame, hang = 1, hunt = 0.1, act }) =>
   createActor({
     points,
     pace,
@@ -59,7 +59,7 @@ const wanderer = ({ points, pace, seed, lame, hang = 1, hunt = 0.1, act }) =>
   });
 // Out of the side street, a few steps, nothing, then away from him.
 /** The same walk, `dx` further: the plan of the stairwell starts at x = 2.6. */
-const moved = (state, dx) => ({
+export const moved = (state, dx) => ({
   ...state,
   position: [state.position[0] + dx, ...state.position.slice(1)],
   feet: {

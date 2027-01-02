@@ -641,6 +641,95 @@ function createHall(root) {
   };
 }
 
+/** A family in a frame: a beach, four shapes, nobody one could name. */
+export const PHOTO = { width: 0.135, height: 0.175, at: [0.22, 0.408, -0.17] };
+function createPhoto(parent) {
+  const { width, height, at } = PHOTO;
+  const root = group(parent, "Photo de famille", at);
+  const wood = material("#6b4a30", 0.5);
+  const edge = 0.013;
+  for (const s of [-1, 1]) {
+    box(
+      root,
+      "Montant",
+      [edge, height, 0.012],
+      [s * (width / 2 - edge / 2), height / 2, 0],
+      wood,
+    );
+    box(
+      root,
+      "Traverse",
+      [width - 2 * edge, edge, 0.012],
+      [0, height / 2 + s * (height / 2 - edge / 2), 0],
+      wood,
+    );
+  }
+  box(
+    root,
+    "Dos",
+    [width - 0.004, height - 0.004, 0.003],
+    [0, height / 2, 0.006],
+    material("#3b3128", 0.9),
+  );
+  const print = new THREE.Mesh(
+    new THREE.PlaneGeometry(width - 2 * edge, height - 2 * edge).rotateY(
+      Math.PI,
+    ),
+    material("#ffffff", 0.32, {
+      map: canvasTexture(440, 600, (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, "#9fb9c6");
+        sky.addColorStop(0.42, "#d9d3bd");
+        sky.addColorStop(0.44, "#7d9ba1");
+        sky.addColorStop(0.56, "#93a59d");
+        sky.addColorStop(0.6, "#cbb488");
+        sky.addColorStop(1, "#b0976d");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+        ctx.filter = "blur(4px)";
+        const person = (x, foot, tall, shirt, legs, hair, skin = "#c39a7c") => {
+          const u = tall / 7.4;
+          const part = (colour, cx, cy, rx, ry) => {
+            ctx.fillStyle = colour;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, 7);
+            ctx.fill();
+          };
+          for (const s of [-1, 1]) {
+            part(legs, x + s * u * 0.5, foot - u * 2.1, u * 0.5, u * 2.1);
+            part(shirt, x + s * u * 1.05, foot - u * 4.6, u * 0.34, u * 1.5);
+          }
+          part(shirt, x, foot - u * 4.8, u * 1.02, u * 1.65);
+          part(skin, x, foot - u * 6.72, u * 0.52, u * 0.68);
+          part(hair, x, foot - u * 7.0, u * 0.58, u * 0.5);
+        };
+        person(138, 560, 375, "#47606f", "#39424b", "#3a2c22");
+        person(286, 556, 345, "#b0594b", "#d8cdb8", "#5d4130");
+        person(212, 572, 215, "#d8b65a", "#4b6478", "#4a3324");
+        person(352, 574, 250, "#8fa98c", "#4d4a48", "#3c2b20");
+        ctx.filter = "none";
+        // Years in the sun.
+        ctx.fillStyle = "rgba(226,196,150,0.2)";
+        ctx.fillRect(0, 0, w, h);
+      }),
+    }),
+  );
+  print.name = "Tirage";
+  print.position.set(0, height / 2, 0.003);
+  root.add(print);
+  // Its foot, behind.
+  const foot = box(
+    root,
+    "Chevalet",
+    [0.03, 0.12, 0.004],
+    [0, 0.062, 0.032],
+    material("#3b3128", 0.9),
+  );
+  foot.rotation.x = -0.42;
+  root.rotation.x = 0.2;
+  return root;
+}
+
 /** A curtain: folds, and a hem that follows; `set(k)`: 0 closed, 1 drawn. */
 function createCurtain(parent, x, z0, z1, top, drop, seed, colour) {
   const wide = Math.abs(z1 - z0);
@@ -956,6 +1045,8 @@ function createFlat(root) {
     [-0.24, 0.412, 0.03],
     material("#7f8c94", 0.5),
   ).rotation.y = 0.4;
+  // Somebody else's family, kept indistinct on purpose.
+  const photo = createPhoto(table);
   const media = group(room, "Meuble télé", [-12.5, 0, near - 0.24]);
   box(media, "Caisson", [1.5, 0.42, 0.38], [0, 0.25, 0], wood);
   box(
@@ -1109,7 +1200,7 @@ function createFlat(root) {
     for (const z of [-0.16, 0.16])
       box(chest, "Pied", [0.045, 0.07, 0.045], [x, 0.035, z], wood);
   chest.position.x = -15.55;
-  return { room, curtains, chest, mug, glass };
+  return { room, curtains, chest, mug, glass, table, photo };
 }
 
 /** Everything of Building B. */
@@ -1132,6 +1223,7 @@ export function createResidenceB(scene) {
       chest = -15.55,
       curtain = 0,
       stir = 0,
+      parted = 0, // The half his left hand holds aside.
     }) {
       way.entrance.rotation.y = -entrance;
       way.leaf.rotation.y = door;
@@ -1140,7 +1232,7 @@ export function createResidenceB(scene) {
       way.lock.rotation.z = lock;
       way.thumb.rotation.z = bolt;
       flat.chest.position.x = chest;
-      for (const c of flat.curtains) c.set(curtain, stir);
+      flat.curtains.forEach((c, i) => c.set(curtain + i * parted, stir));
     },
   };
 }
