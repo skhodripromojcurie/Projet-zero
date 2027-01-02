@@ -89,15 +89,16 @@ const PATH = [
   [C.effects, -8.42, 1.02, -24.7],
   [46, -8.42, 1.0, -24.74],
   [48.6, -8.42, 0.98, -24.78],
-  [C.take, -8.5, 0.88, -25.16],
-  [49.9, -8.42, 1.0, -25.05],
+  [C.take - 0.1, -8.66, 0.79, -25.36],
+  [C.take + 0.12, -8.66, 0.79, -25.36],
+  [49.9, -8.44, 1.0, -25.08],
   [52.2, -8.42, 1.01, -25.06],
   [C.rise, -8.44, 1.08, -25.1],
   [53.5, -8.5, 1.56, -25.5],
   [54.5, -8.6, 1.6, -26.4],
-  [55.1, -8.95, 1.6, -27.0],
-  [C.push, -9.3, 1.58, -27.12],
-  [56.3, -9.85, 1.59, -27.14],
+  [55.1, -9.05, 1.6, -26.98],
+  [C.push, -9.58, 1.56, -27.12],
+  [56.2, -9.98, 1.58, -27.16],
   [57.0, -11.1, 1.6, -27.15],
   [C.stairs, -12.2, 1.6, -27.12],
   [59, -14.1, 1.59, -27.08],
@@ -105,18 +106,19 @@ const PATH = [
   [C.listen, -16.85, 1.58, -27.22],
   [61.3, -17.0, 1.55, -27.56],
   [61.9, -17.0, 1.55, -27.55],
-  [C.key - 0.1, -16.92, 1.5, -27.5],
-  [C.lever, -16.9, 1.5, -27.5],
-  [C.ajar, -16.92, 1.53, -27.52],
-  [64.1, -16.92, 1.56, -27.58],
+  [C.key - 0.2, -16.72, 1.44, -27.66],
+  [C.lever, -16.72, 1.44, -27.66],
+  [C.ajar + 0.2, -16.74, 1.47, -27.66],
+  [64.1, -16.82, 1.55, -27.72],
   [C.inside, -16.72, 1.59, -28.9],
   [65.6, -16.35, 1.6, -29.7],
   [66.3, -16.2, 1.6, -29.8],
-  [66.9, -16.42, 1.58, -29.35],
-  [C.shut - 0.3, -16.62, 1.57, -29.0],
-  [C.shut, -16.72, 1.56, -28.86],
-  [C.bolt, -16.72, 1.55, -28.84],
-  [69.0, -16.5, 1.57, -28.95],
+  [66.85, -16.84, 1.55, -29.26],
+  [67.15, -16.82, 1.54, -29.18],
+  [C.shut - 0.2, -16.78, 1.54, -28.9],
+  [C.shut, -16.76, 1.54, -28.8],
+  [C.bolt, -16.76, 1.54, -28.8],
+  [C.bolt + 0.3, -16.7, 1.56, -28.88],
   [C.lay - 0.1, -15.62, 1.46, -29.12],
   [C.lay + 0.2, -15.5, 1.46, -29.1],
   [C.heave - 0.1, -14.72, 1.3, -28.52],
@@ -194,12 +196,13 @@ const LOOKS = [
   [64.5, 0.45, [-13.4, UPPER + 1.15, -31.2]],
   [65.35, 0.5, [-16.8, UPPER + 1.0, -32.6]],
   [66.1, 0.42, [-17.8, UPPER + 1.2, -30.4]],
-  [66.7, 0.45, [-16.9, UPPER + 1.15, -28.3]],
+  [66.5, 0.4, (t) => leafPoint(flatDoorAt(t), 0.68, 1.2, 0)],
   [C.bolt - 0.35, 0.35, [-16.66, UPPER + 1.15, -28.25]],
   [69.0, 0.4, [-15.62, UPPER + 0.8, -28.4]],
   [C.lay + 0.45, 0.45, [-16.2, UPPER + 0.85, -28.5]],
-  [72.35, 0.5, [-16.95, UPPER + 1.05, -28.35]],
-  [73.45, 0.9, [-12.9, UPPER + 1.35, -31.0]],
+  [72.2, 0.5, [-16.95, UPPER + 1.05, -28.35]],
+  [73.0, 0.55, [-16.2, UPPER + 1.2, -32.5]],
+  [73.65, 0.8, [-12.9, UPPER + 1.35, -31.0]],
   [C.level + 0.9, 0.8, [-11.2, UPPER + 1.3, -30.7]],
 ];
 const { look, facing } = createGaze({
@@ -489,7 +492,7 @@ export function sampleEpisode(time) {
   const far = bar.at.map((v, i) => v + 0.5 * (BAR.length / 0.84) * bar.dir[i]);
   const entrance = entranceAt(t);
   const leaf = flatDoorAt(t);
-  const shut = leafPoint(leaf, LEAF - 0.3, 1.2, -0.03);
+  const shut = leafPoint(leaf, LEAF - 0.1, 1.2, -0.03);
   const chest = [chestAt(t) + 0.445, UPPER + 0.66, CHEST.z];
   const shoveHand = (side) => {
     const out = side === "L" ? 1 : -1;
@@ -536,16 +539,6 @@ export function sampleEpisode(time) {
 
   const hands = {
     L: [
-      // Out for balance as he crouches, fingers on the bonnet.
-      {
-        world: true,
-        weight: between(12.0, 12.45, 16.2, 16.7),
-        target: [-6.72, 0.76, -11.76],
-        fingers: [0.35, -0.12, -0.93],
-        palm: [0, -1, 0.12],
-        curl: 0.12,
-        elbow: [-0.8, -0.5, 0.3],
-      },
       {
         weight: 0.85 * between(C.surge + 0.05, C.surge + 0.35, 20.2, 20.6),
         target: [-0.22, -0.18, 0.42],
@@ -595,10 +588,10 @@ export function sampleEpisode(time) {
         weight: between(
           C.push - 0.4,
           C.push - 0.04,
-          C.push + 0.55,
-          C.push + 0.9,
+          C.push + 0.42,
+          C.push + 0.7,
         ),
-        target: entrancePoint(entrance, 0.72, 1.12, 0.075),
+        target: entrancePoint(entrance, 0.62, 1.14, 0.075),
         fingers: [-0.35, 0.9, 0.1],
         palm: [-Math.cos(entrance), 0, Math.sin(entrance)],
         curl: 0.5,
@@ -619,9 +612,23 @@ export function sampleEpisode(time) {
         curl: 0.15,
         elbow: [-0.6, -0.75, 0.2],
       },
+      // Caught by its edge, then pushed home with a flat hand.
+      {
+        ...fist(
+          "L",
+          leafPoint(leaf, LEAF, 1.18, 0),
+          [0, 1, 0],
+          [-Math.cos(leaf), 0, Math.sin(leaf)],
+        ),
+        weight: between(66.7, 67.02, C.shut - 0.4, C.shut - 0.2),
+        curl: 0.9,
+        elbow: [0.5, -0.75, 0.2],
+      },
       {
         world: true,
-        weight: between(66.75, 67.1, C.shut + 0.25, C.shut + 0.5),
+        weight:
+          smooth(0.85, 0.5, leaf) *
+          between(C.shut - 0.5, C.shut - 0.25, C.shut + 0.25, C.shut + 0.5),
         target: [
           shut[0] - 0.045 * Math.sin(leaf),
           shut[1],

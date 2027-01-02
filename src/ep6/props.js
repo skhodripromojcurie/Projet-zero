@@ -1,4 +1,4 @@
-import { clamp, mix, smooth, smoother, track } from "../animations/curves.js";
+import { mix, smooth, smoother, track } from "../animations/curves.js";
 import { flow } from "../actors/route.js";
 import {
   FLAT,
@@ -87,7 +87,7 @@ export function entrancePoint(angle, r, y, out) {
 
 /* The dead man and his keys. */
 export const MAN = { x: -9.66, z: -25.05, hip: 0.19 };
-export const KEYS_AT = [-9.05, KERB + 0.02, -25.62];
+export const KEYS_AT = [-8.98, KERB + 0.02, -25.7];
 export const KEY_VIEW = [0.02, -0.075, 0.37]; // In his gaze, label readable.
 /** Where the ring is, which way the key points, how far the tag faces him. */
 export function keysAt(t, gaze) {
@@ -117,4 +117,3 @@ export function keysAt(t, gaze) {
     gone: t > 65.4,
   };
 }
-export const clampTurn = (v) => clamp(v, 0, 1);

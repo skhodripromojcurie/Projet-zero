@@ -1047,13 +1047,42 @@ function createFlat(root) {
   sphere(bedroom, "Bouton", [0.026, 0.026, 0.026], [0.05, 1.0, 0.32], steel);
   const coat = group(room, "Patère", [back + 0.02, 1.68, -29.15]);
   box(coat, "Planche", [0.025, 0.08, 0.5], [0, 0, 0], wood);
-  sphere(
-    coat,
-    "Veste pendue",
-    [0.08, 0.44, 0.16],
-    [0.09, -0.48, 0.05],
-    material("#454b40", 1),
+  // A jacket by its collar: shoulders, sleeves that hang, folds to the hem.
+  const jacket = new THREE.PlaneGeometry(1, 1, 48, 40);
+  const cut = jacket.attributes.position;
+  for (let i = 0; i < cut.count; i++) {
+    const u = cut.getX(i) * 2;
+    const v = 0.5 - cut.getY(i);
+    const wide = 0.07 + 0.15 * Math.min(1, v / 0.16) ** 0.6 + 0.035 * v;
+    const fold = Math.sin(u * 9 + 2 * v) + 0.5 * Math.sin(u * 17 - 3 * v);
+    cut.setXYZ(
+      i,
+      0.012 + 0.085 * (1 - u * u) ** 0.5 + 0.011 * fold * Math.min(1, v * 2),
+      -0.02 - 0.84 * v - 0.03 * (1 - u * u) * (v > 0.9 ? 1 : 0),
+      u * wide,
+    );
+  }
+  jacket.computeVertexNormals();
+  const hung = new THREE.Mesh(
+    jacket,
+    material("#454b40", 1, { side: THREE.DoubleSide }),
   );
+  hung.name = "Veste pendue";
+  hung.castShadow = hung.receiveShadow = true;
+  coat.add(hung);
+  for (const s of [-1, 1]) {
+    const sleeve = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.043, 0.5, 8, 16),
+      hung.material,
+    );
+    sleeve.name = "Manche de veste";
+    sleeve.position.set(0.06, -0.4, s * 0.235);
+    sleeve.rotation.x = -s * 0.07;
+    sleeve.castShadow = true;
+    coat.add(sleeve);
+  }
+  for (const z of [-0.18, 0, 0.18])
+    sphere(coat, "Crochet", [0.022, 0.012, 0.012], [0.03, 0, z], steel);
 
   /* The chest he pushes against the door: pushed along x, `set(x)`. */
   const chest = group(room, "Petite commode", [0, 0, near - 0.27]);
