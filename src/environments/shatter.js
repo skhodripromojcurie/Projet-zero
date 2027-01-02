@@ -204,8 +204,8 @@ export function createShatter(parent, plan) {
       const [cx, cy] = at(pane.hit);
       const r = ((0.16 + 0.5 * amount) * W) / (z0 - z1);
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      g.addColorStop(0, `rgba(226,234,236,${0.62 * amount})`);
-      g.addColorStop(0.35, `rgba(214,226,230,${0.34 * amount})`);
+      g.addColorStop(0, `rgba(226,234,236,${0.26 * amount})`);
+      g.addColorStop(0.35, `rgba(214,226,230,${0.13 * amount})`);
       g.addColorStop(1, "rgba(205,220,226,0)");
       ctx.fillStyle = g;
       const [xa] = at([pane.to, low]);

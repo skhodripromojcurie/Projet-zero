@@ -73,6 +73,14 @@ export function createEscapeShot(canvas, config, cast) {
   const parts = createShop(scene);
   ageShopFront(parts.root, parts.door);
   const reserve = parts.root.getObjectByName("Réserve");
+  // Seen against the window, every glossy top would answer with a white glare.
+  const dull = new Set();
+  parts.root.traverse((o) => {
+    if (o.isMesh) for (const m of [o.material].flat()) dull.add(m);
+  });
+  for (const m of dull)
+    if (m.roughness > 0.3 && !m.transparent)
+      m.roughness = m.metalness > 0.3 ? Math.max(0.8, m.roughness) : 1;
   const corner = createStaffCorner(reserve);
   const back = createBackExit(parts.root);
   const pane = parts.root.getObjectByName("Vitrine");

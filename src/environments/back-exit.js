@@ -134,11 +134,11 @@ export function createBackExit(shop) {
       const b = (a * 977) % 1;
       const c = (a * 389) % 1;
       ctx.fillStyle = `rgba(${c > 0.5 ? "210,208,196" : "26,24,20"},${0.03 + 0.07 * b})`;
-      ctx.fillRect(a * w, b * h, 2 + 22 * c, 1 + 5 * a);
+      ctx.fillRect(a * w, b * h, 2 + 5 * c, 1 + 4 * a);
     }
     for (let i = 0; i < 14; i++) {
-      ctx.strokeStyle = "rgba(28,26,22,0.4)";
-      ctx.lineWidth = 2 + (i % 3) * 2;
+      ctx.strokeStyle = `rgba(28,26,22,${0.1 + 0.05 * (i % 3)})`;
+      ctx.lineWidth = 1 + (i % 2);
       ctx.beginPath();
       const y = h * (0.62 + 0.025 * (i % 9));
       ctx.moveTo((i * 131) % w, y);

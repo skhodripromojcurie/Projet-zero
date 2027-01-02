@@ -56,7 +56,7 @@ function presser({ z, hands, seed, lame, mine, sway = 0.03 }) {
           (pulse(t, at, 0.03, 0.3) - 0.9 * pulse(t, at - 0.34, 0.26, 0.1)),
       0,
     );
-    const x = WALL + 0.5 - 0.05 * pressed + 0.02 * noise(t * 0.9, seed);
+    const x = WALL + 0.5 + 0.03 * pressed + 0.02 * noise(t * 0.9, seed);
     const side = z + sway * noise(t * 0.5, seed + 2);
     j.spine[0] += 0.14 + 0.16 * blow + 0.1 * pressed;
     j.neck[0] += 0.06 + 0.1 * blow;
