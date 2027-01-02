@@ -66,6 +66,6 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 
 - Réservé pour la suite : niveau 4, donjon, profession d'Armurier, Chevalier déchu, arbalète.
 - La variante de l'épisode 7 n'est pas expliquée : son rôle reste à décider avec toi.
-- Voix d'Adam : enregistrer l'essai de 4 phrases (`tools/voix/studio-voix.html`), changer le timbre (`tools/voix/transformer.py`, Chatterbox, licence MIT, filigrane inaudible), puis faire valider à l'écoute avant les 71 phrases. Les enregistrements bruts ne vont jamais dans le dépôt.
+- [ ] Voix d'Adam : 63 phrases sur 71 prêtes, à valider à l'écoute ; 8 à réenregistrer en articulant (onglet « À refaire » du studio voix), plus 7 du voisin et 1 de son fils. Mise en place avec les corrections, un seul tournage.
 - Le voisin et son fils (épisode 2) : à faire revenir plus tard dans la saison.
 - L'infecté qui bloque la porte, écarté de l'épisode 2, pourra resservir.
