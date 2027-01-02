@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Studio voix d’Adam</title>
+    <meta
+      name="claude:search"
+      content="Studio d’enregistrement de voix pour une série animée. Les répliques d’Adam s’affichent une par une, avec une indication de jeu ; on appuie, on parle, on réécoute, on passe à la suivante. Écran bleu nuit avec un gros bouton orange. Aussi appelé cabine de doublage ou enregistreur de répliques."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #16303f;
+        --deep: #0d212d;
+        --ink: #eef5f7;
+        --soft: #a9c2cc;
+        --rec: #ff7a3d;
+        --ok: #8fe0c0;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        color-scheme: dark;
+        font:
+          17px/1.5 Barlow,
+          system-ui,
+          sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      button,
+      label.b {
+        font:
+          600 17px Barlow,
+          system-ui,
+          sans-serif;
+        color: inherit;
+        background: #27485a;
+        border: 0;
+        border-radius: 12px;
+        min-height: 48px;
+        padding: 0 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      button:focus-visible,
+      label:focus-within {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      header {
+        background: var(--deep);
+        padding: 14px 16px 12px;
+      }
+      h1 {
+        font:
+          700 24px/1.05 "Barlow Condensed",
+          sans-serif;
+        margin: 0 0 10px;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 3px;
+      }
+      nav button {
+        flex: none;
+        min-height: 44px;
+        padding: 0 14px;
+      }
+      nav [aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--deep);
+      }
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 720px;
+        margin: auto;
+        padding: 24px 16px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+      }
+      #pos {
+        color: var(--soft);
+      }
+      #txt {
+        font:
+          700 clamp(34px, 9vw, 52px)/1.08 "Barlow Condensed",
+          sans-serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      #jeu {
+        margin: 0 auto;
+        color: var(--soft);
+        font-size: 19px;
+        max-width: 32em;
+      }
+      #rec {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background: var(--rec);
+        color: #2b0f02;
+        font-size: 20px;
+        margin: 6px auto;
+        padding: 0;
+        box-shadow: 0 0 0 calc(var(--l, 0) * 34px) #ff7a3d55;
+      }
+      #rec.on {
+        border-radius: 34px;
+        background: #fff;
+        color: #8b2500;
+      }
+      #msg {
+        min-height: 52px;
+        margin: 0;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      #suiv {
+        background: var(--ok);
+        color: #06281c;
+      }
+      footer {
+        background: var(--deep);
+        padding: 14px 16px;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      footer > div {
+        max-width: 720px;
+        margin: auto;
+      }
+      footer p {
+        margin: 0 0 10px;
+      }
+      input[type="file"] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Studio voix d’Adam</h1>
+      <nav id="nav" aria-label="Épisodes"></nav>
+    </header>
+    <main>
+      <div id="pos"></div>
+      <p id="txt"></p>
+      <p id="jeu"></p>
+      <button id="rec">Parler</button>
+      <p id="msg" role="status">Chargement…</p>
+      <div class="row">
+        <button id="prec">Précédente</button
+        ><button id="ecoute" disabled>Réécouter</button
+        ><button id="suiv">Suivante</button>
+      </div>
+    </main>
+    <footer>
+      <div>
+        <p>
+          Joue la phrase, ne la lis pas. Téléphone à une main de la bouche,
+          pièce calme. Tu peux recommencer autant que tu veux : seule la
+          dernière prise est gardée.
+        </p>
+        <p>
+          Le micro ne marche pas ? Enregistre les phrases avec le dictaphone du
+          téléphone, toutes à la suite, puis envoie le fichier ici.
+        </p>
+        <label class="b"
+          >Envoyer un enregistrement<input
+            type="file"
+            id="fic"
+            accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac"
+        /></label>
+        <span id="fmsg" role="status"></span>
+      </div>
+    </footer>
+    <script>
+      {
+        /* [identifiant du son, épisode, réplique, indication de jeu] */
+        const L = [
+          [
+            "pensee-1",
+            1,
+            "Je me réveille chez moi.",
+            "Encore endormi, voix pâteuse.",
+          ],
+          [
+            "pensee-2",
+            1,
+            "Quelqu’un a crié dehors.",
+            "Inquiet, tout bas. Tu viens d’entendre un cri.",
+          ],
+          [
+            "pensee-3",
+            1,
+            "J’ai trop joué hier soir.",
+            "Tu te rassures, avec un petit rire.",
+          ],
+          [
+            "pensee-4",
+            1,
+            "Même les yeux fermés.",
+            "Troublé : l’écran reste là, même les yeux fermés.",
+          ],
+          [
+            "pensee-5",
+            1,
+            "Toute la rue est dans le noir.",
+            "À la fenêtre, tout bas, pas tranquille.",
+          ],
+          [
+            "pensee-6",
+            1,
+            "Il est blessé ?",
+            "Tu plisses les yeux. Un homme marche bizarrement en bas.",
+          ],
+          ["pensee-7", 1, "Soixante-douze heures…", "Tu lis, sans comprendre."],
+          ["pensee-8", 1, "De quoi ?", "Sec, un peu agacé."],
+          [
+            "pensee-9",
+            1,
+            "Je n’attends personne.",
+            "Tu murmures. Quelqu’un frappe à ta porte.",
+          ],
+          ["adam-1", 2, "C’est le voisin d’en face…", "Soulagé, mais méfiant."],
+          [
+            "adam-2",
+            2,
+            "Qu’est-ce qui se passe dehors ?",
+            "À travers la porte, pressé de comprendre.",
+          ],
+          ["adam-3", 2, "Et merde…", "Tu soupires : tu vas devoir y aller."],
+          [
+            "adam-4",
+            2,
+            "C’est quoi, ce truc ?",
+            "Tu découvres un mot du Système. Étonné.",
+          ],
+          ["adam-5", 2, "Identification.", "Tu essaies, pas sûr de toi."],
+          [
+            "adam-6",
+            2,
+            "De rien, surtout…",
+            "Ironique : on t’a claqué la porte au nez.",
+          ],
+          [
+            "adam-7",
+            2,
+            "Oh merde…",
+            "Un souffle. Toute une horde descend l’escalier.",
+          ],
+          [
+            "adam-8",
+            3,
+            "Allez, allez, allez…",
+            "Essoufflé, tu cours. Tu te parles à toi-même.",
+          ],
+          [
+            "adam-9",
+            3,
+            "Faut que je me planque…",
+            "Tu chuchotes, à bout de souffle, caché.",
+          ],
+          ["adam-10", 3, "Super…", "Ironique. Évidemment, ça empire."],
+          ["adam-11", 3, "Il me faut une arme.", "Décidé, à voix basse."],
+          [
+            "adam-12",
+            3,
+            "Même les objets ont des stats…",
+            "Surpris, presque amusé.",
+          ],
+          [
+            "adam-13",
+            3,
+            "Y a quelqu’un ?",
+            "Prudent, à voix basse, dans une pièce noire.",
+          ],
+          ["adam-14", 3, "Putain !", "Un cri de peur. Il te saute dessus."],
+          ["adam-15", 3, "C’est bon… ?", "Haletant, tu n’oses pas y croire."],
+          [
+            "adam-16",
+            3,
+            "Un bonus pour une étagère…",
+            "Tu reprends ton souffle. Tu n’en reviens pas.",
+          ],
+          ["adam-18", 3, "Sérieusement ?", "Presque un rire nerveux."],
+          [
+            "adam-17",
+            3,
+            "J’ai pris un niveau ?",
+            "Étonné, avec un petit sourire dans la voix.",
+          ],
+          [
+            "adam-19",
+            4,
+            "Attends… Niveau deux ?",
+            "Tu réfléchis, puis tu comprends.",
+          ],
+          [
+            "adam-20",
+            4,
+            "Si ça marche comme dans un RPG…",
+            "Curieux, comme un joueur qui teste.",
+          ],
+          ["adam-21", 4, "Statut.", "Un ordre simple, posé."],
+          ["adam-22", 4, "Toutes mes stats ont augmenté…", "Impressionné."],
+          [
+            "adam-23",
+            4,
+            "Et j’ai trois points à répartir.",
+            "Tu comptes, concentré.",
+          ],
+          ["adam-24", 4, "La force…", "Tu hésites, tentant."],
+          [
+            "adam-25",
+            4,
+            "Ouais, enfin… faudrait déjà que j’arrive à les toucher.",
+            "Ironique, tu te moques de toi.",
+          ],
+          [
+            "adam-26",
+            4,
+            "Si je les repère avant qu’ils me tombent dessus…",
+            "Tu réfléchis à voix haute, sérieux.",
+          ],
+          ["adam-27", 4, "C’est déjà mieux.", "Convaincu."],
+          ["adam-28", 4, "Deux en perception…", "Tu choisis, posé."],
+          ["adam-29", 4, "Et un en agilité.", "Tu termines ton choix."],
+          ["adam-30", 4, "Allez.", "Tu valides. Court et net."],
+          ["adam-31", 4, "Oh…", "Stupéfait : d’un coup, tu entends tout."],
+          ["adam-32", 4, "Je l’entendais pas, ça.", "Émerveillé, tout bas."],
+          [
+            "adam-33",
+            4,
+            "Bon. Un sac. De l’eau. Et de quoi manger.",
+            "Pratique, tu fais ta liste.",
+          ],
+          ["adam-34", 4, "Attends…", "Tu te figes. Un bruit dehors."],
+          ["adam-35", 4, "Ah… merde.", "Tout bas. Ils t’ont vu."],
+          ["adam-36", 5, "Ça va pas tenir…", "Inquiet. La vitre craque."],
+          [
+            "adam-37",
+            5,
+            "De quoi tenir jusqu’à ce soir…",
+            "Pratique, pressé, tout bas.",
+          ],
+          ["adam-38", 5, "C’est toujours ça.", "Petit soulagement."],
+          ["adam-39", 5, "Bon. On se tire.", "Décidé, tu prends tes affaires."],
+          ["adam-40", 5, "Putain !", "Un cri. La vitrine explose."],
+          [
+            "adam-41",
+            5,
+            "Allez… allez…",
+            "Paniqué, entre les dents. La porte résiste.",
+          ],
+          ["adam-42", 5, "Identification.", "Ferme, un peu tendu."],
+          ["adam-43", 5, "C’est tout ?", "Déçu, presque vexé."],
+          [
+            "adam-44",
+            5,
+            "Maintenant… faut que je trouve où passer la nuit.",
+            "Essoufflé, tu regardes autour de toi.",
+          ],
+          [
+            "adam-45",
+            6,
+            "J’aurais jamais cru qu’une journée pouvait être aussi longue.",
+            "Épuisé. Un long soupir dans la voix.",
+          ],
+          ["adam-46", 6, "Doucement…", "Tu chuchotes pour toi-même."],
+          [
+            "adam-47",
+            6,
+            "La tête… évidemment.",
+            "Haletant, après le combat. Amer.",
+          ],
+          ["adam-48", 6, "Attends… je peux le fouiller ?", "Gêné, surpris."],
+          ["adam-49", 6, "Des crédits…", "Intrigué."],
+          [
+            "adam-50",
+            6,
+            "Désolé… je vais en avoir besoin.",
+            "Sincère, tout bas. Il est mort.",
+          ],
+          ["adam-51", 6, "Ça fera l’affaire.", "Fatigué, soulagé."],
+          ["adam-52", 6, "Niveau trois…", "À bout de forces, un demi-sourire."],
+          [
+            "adam-53",
+            7,
+            "Super, le dîner…",
+            "Ironique, devant une barre chocolatée.",
+          ],
+          [
+            "adam-54",
+            7,
+            "J’espère qu’ils vont bien…",
+            "Ému. Tu penses à ta famille.",
+          ],
+          [
+            "adam-55",
+            7,
+            "Bon. Voyons un peu comment ça fonctionne, ce truc.",
+            "Tu te motives, curieux.",
+          ],
+          [
+            "adam-56",
+            7,
+            "Je vais les garder pour l’instant.",
+            "Prudent, raisonnable.",
+          ],
+          [
+            "adam-57",
+            7,
+            "Donc plus je l’utilise, plus elle s’améliore…",
+            "Tu comprends peu à peu.",
+          ],
+          ["adam-58", 7, "Et ça s’use, en plus…", "Agacé, un peu drôle."],
+          ["adam-59", 7, "Rapport mondial ?", "Étonné, méfiant."],
+          [
+            "adam-60",
+            7,
+            "Huit cent vingt millions…",
+            "Abasourdi. Tu lis lentement.",
+          ],
+          ["adam-61", 7, "En une journée…", "Sous le choc, presque sans voix."],
+          ["adam-62", 7, "Identification.", "Un murmure tendu, à la fenêtre."],
+        ];
+        const ESSAI = ["adam-9", "adam-40", "adam-6", "adam-45"];
+        const $ = (i) => document.getElementById(i),
+          KB = 170000,
+          GROUPS = ["Essai", 1, 2, 3, 4, 5, 6, 7];
+        let g = "Essai",
+          i = 0,
+          db = null,
+          ready = false,
+          done = {},
+          local = {},
+          stream = null,
+          rec = null,
+          ctx = null,
+          an = null,
+          idle = 0,
+          busy = false,
+          player = null,
+          stopT = 0;
+        const list = () =>
+          g === "Essai"
+            ? ESSAI.map((v) => L.find((l) => l[0] === v))
+            : L.filter((l) => l[1] === g);
+        const num = (v) => "l" + L.findIndex((l) => l[0] === v);
+        const say = (t) => ($("msg").textContent = t);
+        function nav() {
+          $("nav").innerHTML = "";
+          for (const x of GROUPS) {
+            const ls =
+              x === "Essai"
+                ? ESSAI.map((v) => L.find((l) => l[0] === v))
+                : L.filter((l) => l[1] === x);
+            const b = document.createElement("button");
+            const n = ls.filter((l) => done[num(l[0])]).length;
+            b.textContent =
+              (x === "Essai" ? "Essai" : "Épisode " + x) +
+              " " +
+              n +
+              "/" +
+              ls.length;
+            b.setAttribute("aria-pressed", x === g);
+            b.onclick = () => {
+              if (rec || busy) return;
+              g = x;
+              i = 0;
+              show();
+              nav();
+            };
+            $("nav").append(b);
+          }
+        }
+        function buttons() {
+          const on = !!rec,
+            ls = list();
+          $("prec").disabled = on || busy || i === 0;
+          $("suiv").disabled = on || busy;
+          $("suiv").textContent = i === ls.length - 1 ? "Terminer" : "Suivante";
+          $("ecoute").disabled =
+            on || busy || !(done[num(ls[i][0])] || local[num(ls[i][0])]);
+          $("rec").disabled = busy || !ready;
+          $("rec").textContent = on
+            ? "Arrêter"
+            : done[num(ls[i][0])]
+              ? "Refaire"
+              : "Parler";
+          $("rec").classList.toggle("on", on);
+        }
+        function show() {
+          player?.pause();
+          const ls = list(),
+            l = ls[i];
+          $("pos").textContent =
+            (g === "Essai" ? "Essai" : "Épisode " + g) +
+            ", phrase " +
+            (i + 1) +
+            " sur " +
+            ls.length;
+          $("txt").textContent = l[2];
+          $("jeu").textContent = l[3];
+          if (ready)
+            say(
+              done[num(l[0])]
+                ? "Prise enregistrée."
+                : "Appuie, joue la phrase, puis appuie encore pour arrêter.",
+            );
+          buttons();
+        }
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        async function put(ref, d) {
+          try {
+            await ref.set(d);
+          } catch (e) {
+            if (e?.code !== "unavailable" && e?.code !== "resource_exhausted")
+              throw e;
+            await wait(1500 + Math.random() * 1000);
+            await ref.set(d);
+          }
+        }
+        function b64(u) {
+          let s = "";
+          for (let k = 0; k < u.length; k += 8192)
+            s += String.fromCharCode(...u.subarray(k, k + 8192));
+          return btoa(s);
+        }
+        async function save(col, id, blob, meta, step) {
+          const u = new Uint8Array(await blob.arrayBuffer()),
+            n = Math.ceil(u.length / KB);
+          for (let k = 0; k < n; k++) {
+            step?.(k, n);
+            await put(db.doc(col + "/" + id + "/sons/p" + k), {
+              k,
+              b64: b64(u.subarray(k * KB, (k + 1) * KB)),
+            });
+          }
+          const m = {
+            ...meta,
+            parts: n,
+            size: u.length,
+            type: blob.type || "",
+            at: new Date().toISOString(),
+          };
+          await put(db.doc(col + "/" + id), m);
+          return m;
+        }
+        async function load(id) {
+          const m = done[id],
+            out = [];
+          for (let k = 0; k < m.parts; k++) {
+            const s = await db.doc("prises/" + id + "/sons/p" + k).get();
+            out.push(
+              Uint8Array.from(atob(s.data().b64), (c) => c.charCodeAt(0)),
+            );
+          }
+          return new Blob(out, { type: m.type });
+        }
+        function release() {
+          clearTimeout(idle);
+          if (rec) return;
+          stream?.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (rec) rec.stop();
+            else release();
+          }
+        });
+        $("rec").onclick = async () => {
+          if (rec) {
+            rec.stop();
+            return;
+          }
+          player?.pause();
+          clearTimeout(idle);
+          const type = [
+            "audio/webm;codecs=opus",
+            "audio/mp4",
+            "audio/webm",
+          ].find((t) => window.MediaRecorder?.isTypeSupported(t));
+          busy = true;
+          buttons();
+          try {
+            if (!navigator.mediaDevices || !window.MediaRecorder)
+              throw new Error("absent");
+            if (!stream || !stream.active)
+              stream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                  echoCancellation: false,
+                  noiseSuppression: false,
+                  autoGainControl: false,
+                },
+              });
+            ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+            await ctx.resume();
+            an = ctx.createAnalyser();
+            an.fftSize = 1024;
+            const src = ctx.createMediaStreamSource(stream);
+            src.connect(an);
+            const r = new MediaRecorder(stream, {
+              ...(type ? { mimeType: type } : {}),
+              audioBitsPerSecond: 128000,
+            });
+            const parts = [];
+            let peak = 0;
+            const t0 = performance.now();
+            const voice = list()[i][0],
+              id = num(voice);
+            r.ondataavailable = (e) => e.data.size && parts.push(e.data);
+            r.onstop = async () => {
+              clearTimeout(stopT);
+              src.disconnect();
+              rec = null;
+              $("rec").style.setProperty("--l", 0);
+              busy = true;
+              buttons();
+              const dur = (performance.now() - t0) / 1000,
+                blob = new Blob(parts, { type: r.mimeType || type || "" });
+              if (dur < 0.4 || !blob.size) {
+                busy = false;
+                say("Trop court. Appuie, parle, puis appuie pour arrêter.");
+                buttons();
+                return;
+              }
+              local[id] = blob;
+              say("Sauvegarde…");
+              try {
+                done[id] = await save("prises", id, blob, {
+                  voix: voice,
+                  dur: +dur.toFixed(2),
+                  peak: +peak.toFixed(3),
+                });
+                say(
+                  peak > 0.985
+                    ? "Enregistré, mais ça sature : éloigne un peu le téléphone et refais-la."
+                    : peak < 0.04
+                      ? "Enregistré, mais c’est très faible : rapproche-toi et refais-la."
+                      : "C’est enregistré. Réécoute, ou passe à la suivante.",
+                );
+              } catch (e) {
+                say(
+                  "La prise n’a pas pu être sauvegardée. Vérifie le réseau et recommence.",
+                );
+              }
+              busy = false;
+              nav();
+              buttons();
+              idle = setTimeout(release, 60000);
+            };
+            r.start(250);
+            rec = r;
+            busy = false;
+            say("Je t’écoute…");
+            buttons();
+            stopT = setTimeout(() => rec === r && r.stop(), 20000);
+            const buf = new Float32Array(1024);
+            (function tick() {
+              if (rec !== r) return;
+              an.getFloatTimeDomainData(buf);
+              let p = 0;
+              for (const x of buf) p = Math.max(p, Math.abs(x));
+              peak = Math.max(peak, p);
+              $("rec").style.setProperty(
+                "--l",
+                Math.min(1, p * 1.6).toFixed(2),
+              );
+              requestAnimationFrame(tick);
+            })();
+          } catch (e) {
+            rec = null;
+            busy = false;
+            say(
+              "Le micro n’est pas disponible ici. Ouvre cette page dans le navigateur (Safari ou Chrome) et autorise le micro, ou envoie un enregistrement plus bas.",
+            );
+            buttons();
+          }
+        };
+        $("ecoute").onclick = async () => {
+          const id = num(list()[i][0]);
+          try {
+            busy = true;
+            buttons();
+            local[id] ??= await load(id);
+            busy = false;
+            buttons();
+            player?.pause();
+            player = new Audio(URL.createObjectURL(local[id]));
+            await player.play();
+          } catch (e) {
+            busy = false;
+            buttons();
+            say("La lecture n’a pas démarré. Appuie encore une fois.");
+          }
+        };
+        $("prec").onclick = () => {
+          if (i > 0) {
+            i--;
+            show();
+          }
+        };
+        $("suiv").onclick = () => {
+          if (i < list().length - 1) {
+            i++;
+            show();
+            return;
+          }
+          release();
+          const ls = list(),
+            n = ls.filter((l) => done[num(l[0])]).length;
+          say(
+            n === ls.length
+              ? "Tout est enregistré. Retourne voir Claude et dis-lui que c’est fait."
+              : "Il manque encore " +
+                  (ls.length - n) +
+                  " phrase" +
+                  (ls.length - n > 1 ? "s" : "") +
+                  " ici.",
+          );
+        };
+        $("fic").onchange = async (e) => {
+          const f = e.target.files[0];
+          e.target.value = "";
+          if (!f) return;
+          const m = $("fmsg");
+          if (!ready) {
+            m.textContent = "La sauvegarde n’est pas prête.";
+            return;
+          }
+          if (f.size > 25e6) {
+            m.textContent = "Fichier trop gros (25 Mo au plus).";
+            return;
+          }
+          try {
+            await save(
+              "fichiers",
+              "f" + Date.now(),
+              f,
+              {},
+              (k, n) =>
+                (m.textContent = "Envoi " + Math.round((k / n) * 100) + " %"),
+            );
+            m.textContent = "Fichier reçu. Dis-le à Claude.";
+          } catch (x) {
+            m.textContent = "L’envoi a échoué. Réessaie.";
+          }
+        };
+        nav();
+        show();
+        const late = setTimeout(
+          () =>
+            say(
+              "La sauvegarde met du temps à répondre. Vérifie que tu es connecté à Claude.",
+            ),
+          12000,
+        );
+        (async () => {
+          db = await (window.claude?.use("db") ?? null);
+          if (!db) {
+            clearTimeout(late);
+            say(
+              "La sauvegarde n’est pas disponible. Ouvre cette page en étant connecté à ton compte Claude.",
+            );
+            return;
+          }
+          db.collection("prises").onSnapshot(
+            (s) => {
+              for (const d of s.docs) {
+                const o = done[d.id],
+                  n = d.data();
+                if (o && n.at > o.at) delete local[d.id];
+                if (!o || n.at >= o.at) done[d.id] = n;
+              }
+              if (!s.metadata.fromCache && !ready) {
+                ready = true;
+                clearTimeout(late);
+                show();
+              }
+              nav();
+              if (!rec) buttons();
+            },
+            () => {
+              clearTimeout(late);
+              say("La sauvegarde ne répond plus. Recharge la page.");
+            },
+          );
+        })();
+      }
+    </script>
+  </body>
+</html>
