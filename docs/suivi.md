@@ -5,7 +5,8 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 ## Épisodes
 
 - [ ] Mains, dans les quatre épisodes : doigts serrés autour de ce qu'ils tiennent, pouce
-      opposé, pouce détendu quand la main est libre. Passages refilmés.
+      opposé, pouce détendu quand la main est libre. Épisodes 1 et 4 refilmés ;
+      l'épisode 3 puis l'épisode 2 sont en cours de tournage.
   - [ ] Épisode 1 : réveil (4 à 8 s), porte de la chambre (62 s), verrou (74 s).
   - [ ] Épisode 2 : chaînette (25 s), poignée (28 s), chariot (49 s).
   - [ ] Épisode 3 : verrou du magasin (26 s), barre ramassée (40 s), combat (55 s).
@@ -22,15 +23,15 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
   - [ ] Les visages des infectés se voient derrière la vitre (76 à 78 s).
   - [ ] La main du mort est posée à plat.
   - [ ] Nouveau film avec ces corrections : 80 s, relu en entier.
-- [ ] Épisode 5 « La sortie de secours » : nouveau.
+- [ ] Épisode 5 « La sortie de secours » : nouveau, filmé et envoyé.
   - [ ] La vitrine qui se fend puis cède, l'infectée qui tombe (36 à 40 s).
   - [ ] La trousse, la lampe, le sac (14 à 35 s).
   - [ ] La course et l'infecté rampant, puis la sortie (44 à 72 s).
-- [ ] Épisode 6 « Un toit pour la nuit » : nouveau.
+- [ ] Épisode 6 « Un toit pour la nuit » : nouveau, filmé et envoyé.
   - [ ] Le combat dans la rue (19 à 29 s).
   - [ ] Le mort, le butin, les clés (34 à 52 s).
   - [ ] Appartement 24, la commode, le niveau 3 (56 à 80 s).
-- [ ] Épisode 7 « État du monde » : nouveau.
+- [ ] Épisode 7 « État du monde » : nouveau, filmé et envoyé.
   - [ ] Le dîner et la photo de famille (0 à 18 s).
   - [ ] Les pages du Système et le rapport mondial (18 à 65 s).
   - [ ] L'infecté immobile qui tourne la tête (72 à 79 s).
