@@ -60,6 +60,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
 
 1. **Le téléphone.** Adam est technicien informatique, mais il ne regarde jamais son téléphone en sept épisodes. Or il s'inquiète pour sa famille dans le 7.
    Proposition : deux secondes dans l'épisode 1 avec « Aucun réseau », puis un nouvel essai dans le 7.
+   **Décidé : oui, Adam regarde son téléphone dans l'épisode 1 et voit « Aucun réseau ».**
 2. **Les points d'expérience.** Niveau 2 après 50 XP (25 dans l'épisode 2, 25 dans le 3), puis niveau 3 après seulement 35 XP (épisode 6).
    Proposition : augmenter les gains de l'épisode 6, ou ajouter un exploit plus important.
 3. **La barre d'expérience de l'épisode 2.** Les règles écrites ensuite disent de ne jamais en montrer.
