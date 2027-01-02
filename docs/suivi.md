@@ -42,7 +42,7 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 - [ ] Photo de profil : poignet redressé, à revoir.
 - [x] Images choisies pour les couvertures 1, 2 et 3.
 - [ ] Couvertures 2 et 3 : refaites sans flou.
-- [ ] Couvertures 4 à 7.
+- [ ] Couvertures 4 à 7 : faites, à revoir.
 - [ ] Légendes des épisodes 5 à 7.
 - [ ] Étiquette « contenu généré par IA » : règle à vérifier dans chaque application.
 - [ ] Comptes TikTok et Instagram : à créer par toi.
