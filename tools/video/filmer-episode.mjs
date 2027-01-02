@@ -81,7 +81,9 @@ async function open(browser) {
             w,
             h,
           );
-          shot.pipeline.refreshShadows(i % (n > 4 ? 3 : 2) === 0);
+          // Shadows move less than a pixel within one exposure, unless he spins.
+          shot.pipeline.refreshShadows(i % (n > 4 ? 5 : 4) === 0);
+          shot.pipeline.refreshContact?.(i % 2 === 0 || speed / n > 0.002);
           shot.render(t + (exposure * i) / n);
           ctx.globalAlpha = 1 / (i + 1);
           ctx.drawImage(scene, 0, 0, w, h);

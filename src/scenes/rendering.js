@@ -67,6 +67,19 @@ function keepLightOut(ao) {
   };
 }
 
+// Between two exposures of one image nothing moves enough to draw them again.
+function allowReuse(ao) {
+  const pass = ao._renderPass.bind(ao);
+  const normals = ao._renderOverride.bind(ao);
+  ao._renderOverride = (...args) => {
+    if (!ao.reuse) normals(...args);
+  };
+  ao._renderPass = (renderer, material, target, ...rest) => {
+    const kept = target === ao.gtaoRenderTarget || target === ao.pdRenderTarget;
+    if (!(ao.reuse && kept)) pass(renderer, material, target, ...rest);
+  };
+}
+
 export function createRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -123,6 +136,7 @@ export function createPipeline(renderer, scene, camera, effects = []) {
       });
       ao.updatePdMaterial({ radius: 5, samples: 12 });
       keepLightOut(ao);
+      allowReuse(ao);
       if (preset.averaged) {
         // Contact shadows are soft: half the size is enough, at a third the time.
         const full = ao.setSize.bind(ao);
@@ -139,6 +153,10 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     composer.addPass(grade);
   };
   return {
+    /** For measurements only. */
+    get composer() {
+      return composer;
+    },
     setQuality(next) {
       if (next === quality) return;
       quality = QUALITY_PRESETS[next] ? next : "standard";
@@ -153,6 +171,10 @@ export function createPipeline(renderer, scene, camera, effects = []) {
     /** false: the shadow maps of the previous image serve once more. */
     refreshShadows(on) {
       renderer.shadowMap.autoUpdate = on;
+    },
+    /** false: the contact shadows of the previous image serve once more. */
+    refreshContact(on) {
+      if (ao) ao.reuse = !on;
     },
     /** `contact`: how much the contact shadows count at this instant. */
     render(time, contact = 1) {
