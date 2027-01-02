@@ -53,7 +53,7 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
 - [x] Six caractéristiques : Force, Agilité, Vitalité, Intelligence, Perception, Volonté.
 - [x] « Volonté » reste, à la place de l'Endurance écrite dans le script des épisodes 5 à 7.
 - [x] Adam a 29 ans (le script des épisodes 5 à 7 dit 25 à 28).
-- [x] La barre d'expérience est autorisée (le script des épisodes 5 à 7 l'interdisait).
+- [x] La barre d'expérience est autorisée (le script des épisodes 5 à 7 l'interdisait) ; à ajouter dans les épisodes 3 et 6.
 - [x] Les points d'expérience des épisodes 2, 3 et 6 ne changent pas.
 - [x] Adam regarde son téléphone dans l'épisode 1 : « Aucun réseau » (à faire).
 - [x] Pas de musique, 80 secondes, format vertical, vue par les yeux d'Adam.
