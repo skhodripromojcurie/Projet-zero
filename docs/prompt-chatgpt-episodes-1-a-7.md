@@ -2,7 +2,7 @@
 
 Je t'envoie les sept épisodes de la série, dans leur dernière version. Je prépare une grosse correction avec Claude. Je ne veux **que les défauts** : pas de notes, pas de compliments, pas de résumé, pas de nouvelles idées de scénario.
 
-Je t'envoie les vidéos une par une. À chaque vidéo, réponds seulement pour cet épisode. Quand je t'écris « BILAN », fais la synthèse demandée à la fin.
+Je t'envoie les sept vidéos en même temps. Analyse-les une par une, dans l'ordre, sans en sauter et sans les mélanger. Si tu ne peux pas tout faire en une réponse, arrête-toi à la fin d'un épisode et attends que j'écrive « SUITE ». Si une vidéo manque ou ne s'ouvre pas, dis-moi laquelle. Après le septième épisode, fais le bilan demandé à la fin.
 
 Regarde chaque vidéo en entier, avec le son, puis reviens image par image sur les gestes et les déplacements. Si tu ne peux pas lire toute la vidéo ou écouter le son, dis-le clairement, et ne juge pas ce que tu n'as pas vu ou entendu.
 
@@ -46,7 +46,7 @@ Commence par le numéro et le titre de l'épisode, puis une liste numérotée, d
 
 N'invente aucun défaut pour remplir la liste : si tu n'es pas sûr, écris « à vérifier ».
 
-## Quand j'écris « BILAN »
+## Le bilan, après l'épisode 7
 
 Donne un seul texte, prêt à copier pour Claude :
 
