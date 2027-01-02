@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { canvasTexture } from "../environments/objects.js";
-import { REWARDS, weaponPage } from "../rpg/items.js";
+import { LOOT, REWARDS, weaponPage } from "../rpg/items.js";
+import { ADAM_AFTER_EPISODE_6 } from "../rpg/progress.js";
 
 // The System, seen by Adam: a pane of light at arm's length. The XP needed for
 // the next level is never shown: the bible keeps thresholds hidden.
@@ -32,6 +33,12 @@ export const PAGES = {
     ],
     countdown: true,
   },
+  aid: {
+    head: "QUÊTE PRINCIPALE",
+    title: "LES 72 PREMIÈRES HEURES",
+    dense: 0.62,
+    lines: ["Objectif accompli :", "Trouver des objets de", "premiers secours"],
+  },
   rescue: {
     head: "QUÊTE SECONDAIRE",
     title: "UN ENFANT EN DANGER",
@@ -43,6 +50,44 @@ export const PAGES = {
     dense: 0.66,
   },
   infected: { head: "IDENTIFICATION", title: "Infecté", tall: 340 },
+  human: {
+    head: "IDENTIFICATION",
+    title: "HUMAIN",
+    lines: ["Décédé"],
+    tall: 470,
+    dense: 0.6,
+  },
+  variant: {
+    head: "IDENTIFICATION",
+    title: "INFECTÉ",
+    lines: [
+      "Variante inconnue",
+      "",
+      "Informations supplémentaires",
+      "inaccessibles.",
+    ],
+    tall: 720,
+    dense: 0.62,
+  },
+  loot: { head: "BUTIN", title: "BUTIN DISPONIBLE", tall: 340, dense: 0.6 },
+  effects: {
+    head: "BUTIN",
+    title: "EFFETS PERSONNELS",
+    dense: 0.66,
+    tall: 830,
+    rows: [
+      ["Crédits", String(LOOT.credits)],
+      ["Clés de résidence", "1"],
+      ["Porte-clés", "avec adresse"],
+    ],
+  },
+  wallet: {
+    head: "PORTEFEUILLE",
+    title: `+${LOOT.credits} CRÉDITS`,
+    rows: [["Solde", `${ADAM_AFTER_EPISODE_6.wallet} crédits`]],
+    tall: 530,
+    dense: 0.64,
+  },
   bar: weaponPage("barre-de-fer"),
   optional: {
     head: "72 PREMIÈRES HEURES",
@@ -66,6 +111,36 @@ export const PAGES = {
     tall: 660,
     dense: 0.6,
     lineSize: 64,
+  },
+  precision: {
+    head: "COMBAT",
+    title: "BONUS DE PRÉCISION",
+    gain: `+${REWARDS.precision} XP`,
+    tall: 540,
+    dense: 0.6,
+  },
+  feat: {
+    head: "EXPLOIT ACCOMPLI",
+    title: "À L’ABRI",
+    lines: [
+      "Trouver et sécuriser un refuge",
+      "après avoir échappé à une",
+      "zone envahie.",
+    ],
+    gain: `+${REWARDS.shelter} XP`,
+    tall: 830,
+    dense: 0.66,
+    lineSize: 54,
+  },
+  level3: {
+    head: "ADAM MOREL",
+    title: "NIVEAU SUPÉRIEUR",
+    level: "3",
+    dense: 0.72,
+    foot: [
+      "Toutes les caractéristiques ont augmenté.",
+      `+${REWARDS.pointsPerLevel} points disponibles`,
+    ],
   },
   level: {
     head: "ADAM MOREL",

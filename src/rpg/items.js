@@ -17,6 +17,8 @@ export const ITEMS = {
     level: 1,
     damage: [4, 7],
     durability: [34, 40],
+    // Two blows in the street cost it five points.
+    wornAfterEpisode6: [29, 40],
   },
 };
 
@@ -25,8 +27,13 @@ export const REWARDS = {
   rescue: 25,
   infected: 20,
   improvised: 5,
+  precision: 5,
+  shelter: 10,
   pointsPerLevel: 3,
 };
+
+/** What the man by Building B had on him. */
+export const LOOT = { credits: 12, keys: ["cles-batiment-b-24"] };
 
 /** The identification card of any weapon, ready for the panel. */
 export function weaponPage(id) {

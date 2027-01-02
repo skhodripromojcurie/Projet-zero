@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Épisode 5 — La sortie de secours</title>
+    <link rel="stylesheet" href="/src/pov/style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="frame">
+        <canvas
+          id="scene"
+          aria-label="L’épisode 5 vu par les yeux d’Adam"
+        ></canvas>
+        <canvas id="captions" aria-hidden="true"></canvas>
+        <p id="status" role="status">Chargement du commerce…</p>
+      </div>
+      <div class="controls">
+        <button id="play" disabled>Lire</button>
+        <input
+          id="position"
+          type="range"
+          min="0"
+          step="0.01"
+          value="0"
+          disabled
+          aria-label="Instant du plan, en secondes"
+        />
+      </div>
+      <nav class="episodes" aria-label="Épisodes">
+        <a href="./episode-1.html">Épisode 1 — 06 H 42</a>
+        <a href="./episode-2.html">Épisode 2 — Derrière la porte</a>
+        <a href="./episode-3.html">Épisode 3 — Premier sang</a>
+        <a href="./episode-4.html">Épisode 4 — Le Système</a>
+        <a href="./episode-5.html" aria-current="page"
+          >Épisode 5 — La sortie de secours</a
+        >
+        <a href="./episode-6.html">Épisode 6 — Un toit pour la nuit</a>
+        <a href="./episode-7.html">Épisode 7 — État du monde</a>
+        <a href="./modeles.html">Modèles</a>
+        <a href="./index.html">Studio</a>
+      </nav>
+    </main>
+    <script type="module" src="/src/ep5/main.js"></script>
+  </body>
+</html>

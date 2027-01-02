@@ -43,7 +43,7 @@ function hanging(width, height, folds, seed) {
   for (let i = 0; i < p.count; i++) {
     const v = 0.5 - p.getY(i) / height;
     const u = p.getX(i) / width;
-    const narrow = 0.28 + 0.72 * Math.min(1, v * 2.6) ** 0.8;
+    const narrow = 0.28 + 0.72 * Math.max(0, Math.min(1, v * 2.6)) ** 0.8;
     p.setX(i, u * width * narrow);
     p.setZ(
       i,

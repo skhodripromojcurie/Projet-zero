@@ -52,6 +52,24 @@ maximum : les trois premiers sont les plus importants si Instagram n'en accepte 
 > Force, Agilité, Perception : tu mets tes points où ? 👇
 > #ProjetZero #litrpg #zombie #rpg #animation3d
 
+### Épisode 5 · La sortie de secours
+
+> La vitrine va céder. Il lui reste un sac, une lampe et une porte au fond.
+> Tu prends quoi avant de courir ? 👇
+> #ProjetZero #zombie #litrpg #animation3d #survie
+
+### Épisode 6 · Un toit pour la nuit
+
+> Un mort, un trousseau de clés, un numéro d'appartement.
+> Tu entrerais chez lui ? 👇
+> #ProjetZero #zombie #litrpg #animation3d #survie
+
+### Épisode 7 · État du monde
+
+> Jour 1. Huit cent vingt millions de morts. Et dehors, l'un d'eux ne marche pas comme les autres.
+> Tu regardes encore par la fenêtre ? 👇
+> #ProjetZero #zombie #litrpg #animation3d #horreur
+
 ## À chaque publication
 
 - Exporter sans filigrane, et envoyer le fichier d'origine sur chaque application : ne pas

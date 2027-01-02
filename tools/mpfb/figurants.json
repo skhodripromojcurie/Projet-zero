@@ -351,6 +351,224 @@
         "motif": "chine"
       },
       "chaussures": [0.03, 0.03, 0.03]
+    },
+    "Resident": {
+      "taille_m": 1.71,
+      "macros": {
+        "gender": 1.0,
+        "age": 0.8,
+        "muscle": 0.42,
+        "weight": 0.58,
+        "proportions": 0.38,
+        "height": 0.46,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.0,
+          "caucasian": 1.0,
+          "african": 0.0
+        }
+      },
+      "visage": {
+        "head-round": 0.1,
+        "chin-width": 0.1,
+        "nose-scale-horiz": 0.15,
+        "nose-hump": 0.6,
+        "nose-point-width": 0.35,
+        "lr-eye-bag": 0.75,
+        "lr-cheek-volume": -0.3,
+        "mouth-scale-horiz": 0.05,
+        "forehead-scale-vert": 0.45,
+        "lr-eye-height2": -0.15,
+        "chin-height": 0.2,
+        "head-rectangular": 0.35
+      },
+      "peau": {
+        "teinte": [0.9, 0.87, 0.85],
+        "saturation": 0.72,
+        "cernes": 0.45
+      },
+      "barbe": {
+        "couleur": [0.36, 0.35, 0.34],
+        "opacite": 0.5
+      },
+      "yeux": "bruns",
+      "cheveux": {
+        "couleur": [0.95, 0.94, 0.92],
+        "gris": 0.9,
+        "gonfle": 0.95,
+        "desordre": 0.006,
+        "graine": 31
+      },
+      "sourcils": [1.1, 1.08, 1.05],
+      "haut": {
+        "manches": 1.0,
+        "motif": "uni",
+        "couleur": [0.24, 0.2, 0.16]
+      },
+      "bas": {
+        "couleur": [0.16, 0.17, 0.19],
+        "motif": "chine"
+      },
+      "chaussures": [0.07, 0.05, 0.04]
+    },
+    "Infecte_E": {
+      "taille_m": 1.74,
+      "macros": {
+        "gender": 1.0,
+        "age": 0.48,
+        "muscle": 0.56,
+        "weight": 0.52,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.15,
+          "caucasian": 0.7,
+          "african": 0.15
+        }
+      },
+      "visage": {
+        "head-rectangular": 0.0,
+        "lr-cheek-volume": -0.35,
+        "lr-cheek-bones": 0.2,
+        "lr-eye-bag": 0.7,
+        "nose-scale-vert": 0.0,
+        "chin-height": -0.1,
+        "forehead-temple": -0.1,
+        "head-round": 0.25,
+        "nose-scale-horiz": 0.3
+      },
+      "infecte": 1.0,
+      "peau": {
+        "teinte": [0.6, 0.6, 0.55],
+        "saturation": 0.4,
+        "cernes": 0.9
+      },
+      "yeux": "vitreux",
+      "cheveux": {
+        "couleur": [0.75, 0.6, 0.42],
+        "gris": 0.0,
+        "gonfle": 0.99,
+        "desordre": 0.013,
+        "graine": 37
+      },
+      "sourcils": [0.7, 0.62, 0.55],
+      "haut": {
+        "manches": 1.0,
+        "motif": "uni",
+        "couleur": [0.2, 0.25, 0.17]
+      },
+      "bas": {
+        "couleur": [0.2, 0.21, 0.23],
+        "motif": "jean"
+      },
+      "chaussures": [0.3, 0.3, 0.31]
+    },
+    "Infecte_F": {
+      "taille_m": 1.88,
+      "macros": {
+        "gender": 1.0,
+        "age": 0.55,
+        "muscle": 0.6,
+        "weight": 0.3,
+        "proportions": 0.62,
+        "height": 0.66,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.0,
+          "caucasian": 0.9,
+          "african": 0.1
+        }
+      },
+      "visage": {
+        "head-rectangular": 0.3,
+        "lr-cheek-volume": -0.9,
+        "lr-cheek-bones": 0.7,
+        "lr-eye-bag": 0.7,
+        "nose-scale-vert": 0.1,
+        "chin-height": 0.35,
+        "forehead-temple": -0.55
+      },
+      "infecte": 1.0,
+      "peau": {
+        "teinte": [0.55, 0.58, 0.6],
+        "saturation": 0.22,
+        "cernes": 1.0
+      },
+      "yeux": "vitreux",
+      "cheveux": {
+        "couleur": [0.25, 0.22, 0.2],
+        "gris": 0.0,
+        "gonfle": 0.93,
+        "desordre": 0.004,
+        "graine": 41
+      },
+      "sourcils": [0.7, 0.62, 0.55],
+      "haut": {
+        "manches": 1.0,
+        "motif": "uni",
+        "couleur": [0.12, 0.12, 0.13]
+      },
+      "bas": {
+        "couleur": [0.1, 0.1, 0.11],
+        "motif": "chine"
+      },
+      "chaussures": [0.03, 0.03, 0.03]
+    },
+    "Infecte_G": {
+      "taille_m": 1.84,
+      "macros": {
+        "gender": 1.0,
+        "age": 0.42,
+        "muscle": 0.55,
+        "weight": 0.4,
+        "proportions": 0.62,
+        "height": 0.62,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.1,
+          "caucasian": 0.85,
+          "african": 0.05
+        }
+      },
+      "visage": {
+        "head-rectangular": 0.1,
+        "lr-cheek-volume": -0.55,
+        "lr-cheek-bones": 0.5,
+        "lr-eye-bag": 0.4,
+        "nose-scale-vert": 0.0,
+        "chin-height": 0.15,
+        "forehead-temple": -0.2
+      },
+      "infecte": 0.45,
+      "peau": {
+        "teinte": [0.74, 0.76, 0.78],
+        "saturation": 0.4,
+        "cernes": 0.9
+      },
+      "yeux": "vitreux",
+      "cheveux": {
+        "couleur": [0.55, 0.42, 0.3],
+        "gris": 0.0,
+        "gonfle": 0.95,
+        "desordre": 0.003,
+        "graine": 53
+      },
+      "sourcils": [0.7, 0.62, 0.55],
+      "haut": {
+        "manches": 1.0,
+        "motif": "uni",
+        "couleur": [0.52, 0.5, 0.45]
+      },
+      "bas": {
+        "couleur": [0.13, 0.14, 0.16],
+        "motif": "jean"
+      },
+      "chaussures": [0.5, 0.49, 0.47]
     }
   }
 }
