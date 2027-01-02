@@ -2,7 +2,7 @@
 
 Ébauche de Claude, à compléter par ChatGPT. Elle vient des sept vidéos finales : une image regardée par seconde, des gros plans, et des mesures de lumière, de mouvement et de volume. Je n'ai pas pu juger la voix et les bruits à l'oreille.
 
-**Pour ChatGPT :** confirme, corrige ou complète chaque point en regardant les vidéos, avec la seconde exacte. Dis-le si un point te paraît faux. Ne change pas l'histoire : les questions d'histoire sont à part, et c'est moi qui décide.
+**Pour ChatGPT :** confirme, corrige ou complète chaque point en regardant les vidéos, avec la seconde exacte. Dis-le si un point te paraît faux. Ne change pas l'histoire : les questions d'histoire sont déjà décidées, à la fin.
 
 Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
 
@@ -56,7 +56,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
 1. **A — Le volume change d'un épisode à l'autre** : l'épisode 5 est le plus fort, le 4 le plus faible, avec 3,5 décibels d'écart. À corriger : le même niveau partout.
 2. **B — À juger à l'oreille par ChatGPT et par moi** : la voix trop robotique ou trop calme, les cris, le verre qui casse, le choc de la barre, les pas.
 
-## 7. Questions d'histoire, à décider par moi
+## 7. Questions d'histoire, décidées
 
 1. **Le téléphone.** Adam est technicien informatique, mais il ne regarde jamais son téléphone en sept épisodes. Or il s'inquiète pour sa famille dans le 7.
    Proposition : deux secondes dans l'épisode 1 avec « Aucun réseau », puis un nouvel essai dans le 7.
@@ -72,6 +72,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
    **Décidé : on garde comme ça.**
 5. **Le voisin et son fils.** On ne sait plus rien d'eux après l'épisode 2.
    Proposition : une simple pensée d'Adam, ou un retour plus tard dans la saison.
+   **Décidé : on les garde pour un retour plus tard dans la saison. Les épisodes déjà faits ne changent pas.**
 
 ## À garder tel quel
 
