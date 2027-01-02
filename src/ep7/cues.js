@@ -63,8 +63,9 @@ export const CAPTIONS = [
     18.4,
     "adam-55",
     2.72,
-    "Bon. Voyons un peu comment",
-    "ça fonctionne, ce truc.",
+    "Bon. Voyons un peu",
+    "comment ça fonctionne,",
+    "ce truc.",
   ),
   line(24.3, 26.4, "adam-56", 1.21, "Je vais les garder", "pour l’instant."),
   line(

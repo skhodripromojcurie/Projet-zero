@@ -111,7 +111,7 @@ export const CAPTIONS = [
     78.2,
     "adam-44",
     2.32,
-    "Maintenant… faut que je trouve",
-    "où passer la nuit.",
+    "Maintenant… faut que je",
+    "trouve où passer la nuit.",
   ),
 ];

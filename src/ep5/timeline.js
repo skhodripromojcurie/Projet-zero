@@ -731,7 +731,7 @@ export function sampleEpisode(time) {
       {
         world: true,
         weight: between(18.15, 18.6, C.shut + 0.35, C.shut + 0.75),
-        target: kitPoint([-0.05, -0.052, 0.1]),
+        target: kitPoint([-0.05, -0.074, 0.1]),
         fingers: kitWay([0.32, 0, -1]),
         palm: kitWay([0, 1, 0]),
         curl: 0.04,
