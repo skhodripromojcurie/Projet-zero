@@ -39,30 +39,30 @@ const C = CUES;
 const PATH = [
   [0, -12.1, 1.25, -32.7],
   [C.grab - 0.5, -12.1, 1.25, -32.7],
-  [C.grab, -12.09, 1.16, -32.53],
+  [C.grab, -12.06, 1.1, -32.47],
   [C.grab + 0.6, -12.1, 1.25, -32.7],
   [C.stand - 0.5, -12.1, 1.25, -32.7],
-  [C.stand, -12.09, 1.16, -32.53],
+  [C.stand, -12.06, 1.1, -32.47],
   [C.stand + 0.6, -12.1, 1.23, -32.67],
-  [C.drop, -12.12, 1.15, -32.53],
-  [C.photo, -12.14, 1.14, -32.52],
+  [C.drop, -12.14, 1.06, -32.42],
+  [C.photo, -12.17, 0.97, -32.27],
   [C.photo + 0.9, -12.11, 1.24, -32.7],
   [C.laid - 0.8, -12.11, 1.24, -32.7],
-  [C.laid, -12.14, 1.14, -32.52],
+  [C.laid, -12.17, 0.97, -32.27],
   [17.4, -12.1, 1.26, -32.73],
   [30, -12.1, 1.26, -32.74],
   [50, -12.1, 1.25, -32.73],
   [C.shut, -12.1, 1.24, -32.72],
   [C.metal, -12.08, 1.25, -32.71],
   [C.rise, -12.06, 1.25, -32.66],
-  [C.bar, -12.06, 1.13, -32.4],
-  [C.bar + 0.4, -12.05, 1.28, -32.36],
-  [C.dark, -12.28, 1.15, -32.1],
+  [C.bar, -12.28, 0.98, -32.14],
+  [C.bar + 0.4, -12.26, 1.14, -32.16],
+  [C.dark, -12.44, 1.07, -32.02],
   [C.dark + 0.75, -11.85, 1.54, -32.3],
   [69.5, -11.25, 1.57, -31.95],
   [70.1, -10.95, 1.56, -31.5],
-  [C.window, -10.8, 1.54, -31.25],
-  [C.part, -10.77, 1.53, -31.22],
+  [C.window, -10.76, 1.53, -31.12],
+  [C.part, -10.68, 1.5, -31.02],
   [C.parted, -10.69, 1.52, -31.26],
   [C.identify, -10.66, 1.52, -31.27],
   [C.hide, -10.66, 1.52, -31.27],
@@ -123,12 +123,23 @@ function bodyAt(t, breath) {
   const sat = seatedAt(t);
   if (sat > 0) {
     const j = body.pose.joints;
+    // Leaning lowers all of him: his knees give, his feet stay down.
+    const low = Math.max(0, 1.25 - along[1](t));
+    const bent = Math.asin(Math.min(0.9, low / 0.42));
     for (const [side, s] of [
       ["L", 1],
       ["R", -1],
     ]) {
-      j[`thigh${side}`] = lerp(j[`thigh${side}`], [-1.5, 0, s * 0.12], sat);
-      j[`shin${side}`] = lerp(j[`shin${side}`], [1.52, 0, 0], sat);
+      j[`thigh${side}`] = lerp(
+        j[`thigh${side}`],
+        [
+          -1.5 - bent,
+          0,
+          s * (0.12 + 0.95 * bent + 0.5 * smoother(C.rise, C.bar, t)),
+        ],
+        sat,
+      );
+      j[`shin${side}`] = lerp(j[`shin${side}`], [1.52 + bent, 0, 0], sat);
       j[`foot${side}`] = lerp(j[`foot${side}`], [-0.02, 0, 0], sat);
     }
     body.gait *= 1 - sat;
@@ -327,7 +338,7 @@ export function sampleEpisode(time) {
   ]);
   // `right` of the picture as he sees it.
   const corner = photo.at.map(
-    (v, i) => v + 0.05 * photo.up[i] + 0.072 * right[i] - 0.036 * photo.face[i],
+    (v, i) => v + 0.05 * photo.up[i] + 0.072 * right[i] - 0.048 * photo.face[i],
   );
   const photoHand = pinch(
     "R",
