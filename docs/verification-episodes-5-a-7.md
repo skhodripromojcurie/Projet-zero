@@ -5,11 +5,11 @@ contrôlé sur un vrai téléphone : c'est à faire par toi.
 
 | Contrôle                              | Épisode 5           | Épisode 6           | Épisode 7           |
 | ------------------------------------- | ------------------- | ------------------- | ------------------- |
-| Durée et nombre d'images              | 80 s, 2400          | 80 s, 2400          | voir plus bas       |
-| Fichier relu en entier                | sans erreur         | sans erreur         | voir plus bas       |
-| Images regardées                      | toutes les 0,7 s    | toutes les 0,7 s    | voir plus bas       |
-| Images figées                         | aucune              | aucune              | voir plus bas       |
-| Son, niveau maximal                   | −1,5 dB, pas saturé | −1,6 dB, pas saturé | voir plus bas       |
+| Durée et nombre d'images              | 80 s, 2400          | 80 s, 2400          | 80 s, 2400          |
+| Fichier relu en entier                | sans erreur         | sans erreur         | sans erreur         |
+| Images regardées                      | toutes les 0,7 s    | toutes les 0,7 s    | toutes les 0,7 s    |
+| Images figées                         | aucune              | aucune              | aucune              |
+| Son, niveau maximal                   | −1,5 dB, pas saturé | −1,6 dB, pas saturé | −1,3 dB, pas saturé |
 | Collisions (`docs/avant-tournage.md`) | corrigées           | pieds au sol ≤ 5 cm | pieds au sol ≤ 5 cm |
 | Tests automatiques                    | 8 passent           | passent             | 7 passent           |
 

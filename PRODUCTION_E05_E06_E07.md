@@ -19,9 +19,9 @@ Journal de la nuit du 1er au 2 janvier 2027. Le script complet est dans
 | Voix        | 27 répliques d’Adam (adam-36 à adam-62)     | fait                        |
 | A           | Épisode 5 : sources, son, tests, contrôles  | filmé, exporté, contrôlé    |
 | B           | Épisode 6 : sources, son, tests             | filmé, exporté, contrôlé    |
-| C           | Épisode 7 : sources, son, tests, collisions | fait, tournage en cours     |
+| C           | Épisode 7 : sources, son, tests, collisions | filmé, exporté, contrôlé    |
 | D           | Contrôles de continuité                     | `tests/ep5` à `ep7` passent |
-| E           | Exports définitifs                          | après chaque tournage       |
+| E           | Exports définitifs                          | trois fichiers MP4 prêts    |
 
 ## Reprendre
 
