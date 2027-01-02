@@ -69,6 +69,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
    **Décidé : la règle change. La barre d'expérience est autorisée, celle de l'épisode 2 reste, et on l'ajoute aux gains des épisodes 3 et 6.**
 4. **Le saut entre les épisodes 5 et 6.** « Plusieurs heures plus tard », sans rien savoir de ces heures.
    Proposition : une phrase d'Adam, ou un indice comme une blessure ou un vêtement sale.
+   **Décidé : on garde comme ça.**
 5. **Le voisin et son fils.** On ne sait plus rien d'eux après l'épisode 2.
    Proposition : une simple pensée d'Adam, ou un retour plus tard dans la saison.
 
