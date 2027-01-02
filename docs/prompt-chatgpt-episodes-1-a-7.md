@@ -2,6 +2,8 @@
 
 Je t'envoie les sept épisodes de la série, dans leur dernière version. Je prépare une grosse correction avec Claude. Je ne veux **que les défauts** : pas de notes, pas de compliments, pas de résumé, pas de nouvelles idées de scénario.
 
+**Important :** je ne referai le tournage qu'une seule fois. Il me faut donc tout maintenant. Un premier relevé, fait par Claude, est à la fin de ce message : sers-t'en, mais vérifie-le et cherche surtout ce qu'il a raté.
+
 Je t'envoie les sept vidéos en même temps. Analyse-les une par une, dans l'ordre, sans en sauter et sans les mélanger. Si tu ne peux pas tout faire en une réponse, arrête-toi à la fin d'un épisode et attends que j'écrive « SUITE ». Si une vidéo manque ou ne s'ouvre pas, dis-moi laquelle. Après le septième épisode, fais le bilan demandé à la fin.
 
 Regarde chaque vidéo en entier, avec le son, puis reviens image par image sur les gestes et les déplacements. Si tu ne peux pas lire toute la vidéo ou écouter le son, dis-le clairement, et ne juge pas ce que tu n'as pas vu ou entendu.
@@ -15,7 +17,7 @@ Regarde chaque vidéo en entier, avec le son, puis reviens image par image sur l
 - Une image trop sombre, trop claire, floue ou difficile à comprendre.
 - Un décor, un visage ou un vêtement nettement moins réussi que le reste.
 - Un texte ou un sous-titre illisible, coupé, ou décalé par rapport à la voix.
-- Une voix robotique, un bruit trop fort, trop faible ou peu crédible.
+- Un bruit trop fort, trop faible ou peu crédible.
 - Une longueur : dis-moi à quelle seconde tu décroches.
 
 ## Passages à regarder en priorité
@@ -32,6 +34,9 @@ Regarde chaque vidéo en entier, avec le son, puis reviens image par image sur l
 
 - 80 secondes par épisode, format vertical, vue par les yeux d'Adam, aucune musique.
 - L'histoire, les répliques et les règles du Système ne changent pas.
+- Les voix vont toutes être remplacées : je joue moi-même Adam, le voisin et son fils. Ne commente pas leur timbre. Dis-moi seulement si une réplique arrive trop tôt, trop tard, ou si un moment manque de souffle ou de réaction.
+- Les points d'expérience et le saut « Plusieurs heures plus tard » ne changent pas.
+- Seront ajoutés : le téléphone « Aucun réseau » dans l'épisode 1, et la barre d'expérience dans les épisodes 3 et 6.
 - Adam a 29 ans. Les six caractéristiques sont Force, Agilité, Vitalité, Intelligence, Perception et Volonté.
 - Le style est semi-réaliste, en 3D : ne demande pas un rendu photoréaliste.
 
@@ -52,4 +57,6 @@ Donne un seul texte, prêt à copier pour Claude :
 
 1. les défauts qui reviennent dans plusieurs épisodes, à corriger une seule fois pour toute la série ;
 2. puis les défauts propres à chaque épisode, dans l'ordre des épisodes, avec les secondes ;
-3. les incohérences d'un épisode à l'autre : objets, tenue, blessures, lumière, heure, décor, voix.
+3. les incohérences d'un épisode à l'autre : objets, tenue, blessures, lumière, heure, décor ;
+4. les points du relevé de Claude que tu confirmes, ceux que tu contestes, et pourquoi ;
+5. les dix corrections qui amélioreraient le plus la série, dans l'ordre.
