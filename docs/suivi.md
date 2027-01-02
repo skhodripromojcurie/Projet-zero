@@ -21,26 +21,43 @@ Liste tenue à jour à chaque étape. Case cochée = validé par toi. Case vide 
   - [ ] Plus de mur sombre avant la vitrine (vers 74 s).
   - [ ] Les visages des infectés se voient derrière la vitre (76 à 78 s).
   - [ ] La main du mort est posée à plat.
-- [ ] Épisode 5 : script attendu.
+  - [ ] Nouveau film avec ces corrections : 80 s, relu en entier.
+- [ ] Épisode 5 « La sortie de secours » : nouveau.
+  - [ ] La vitrine qui se fend puis cède, l'infectée qui tombe (36 à 40 s).
+  - [ ] La trousse, la lampe, le sac (14 à 35 s).
+  - [ ] La course et l'infecté rampant, puis la sortie (44 à 72 s).
+- [ ] Épisode 6 « Un toit pour la nuit » : nouveau.
+  - [ ] Le combat dans la rue (19 à 29 s).
+  - [ ] Le mort, le butin, les clés (34 à 52 s).
+  - [ ] Appartement 24, la commode, le niveau 3 (56 à 80 s).
+- [ ] Épisode 7 « État du monde » : nouveau.
+  - [ ] Le dîner et la photo de famille (0 à 18 s).
+  - [ ] Les pages du Système et le rapport mondial (18 à 65 s).
+  - [ ] L'infecté immobile qui tourne la tête (72 à 79 s).
 
 ## Publication
 
 - [ ] Légendes et hashtags des épisodes 1 à 4 (`docs/publication.md`).
 - [ ] Biographie : « Série zombie LitRPG en 3D 🧟 Nouvel épisode chaque jour. »
-- [ ] Photo de profil : refaite, visage éclairé, barre vraiment tenue.
+- [ ] Photo de profil : poignet redressé, à revoir.
 - [x] Images choisies pour les couvertures 1, 2 et 3.
 - [ ] Couvertures 2 et 3 : refaites sans flou.
-- [ ] Couverture de l'épisode 4 : à faire après le tournage.
+- [ ] Couvertures 4 à 7.
+- [ ] Légendes des épisodes 5 à 7.
 - [ ] Étiquette « contenu généré par IA » : règle à vérifier dans chaque application.
 - [ ] Comptes TikTok et Instagram : à créer par toi.
 
 ## Règles décidées
 
 - [x] Six caractéristiques : Force, Agilité, Vitalité, Intelligence, Perception, Volonté.
+- [x] « Volonté » reste, à la place de l'Endurance écrite dans le script des épisodes 5 à 7.
+- [x] Adam a 29 ans (le script des épisodes 5 à 7 dit 25 à 28).
 - [x] Pas de musique, 80 secondes, format vertical, vue par les yeux d'Adam.
 - [x] Contrôle des collisions avant chaque tournage (`docs/avant-tournage.md`).
 - [x] Rien n'est fusionné ni publié sans ton accord.
 
 ## À garder en tête
 
+- Réservé pour la suite : niveau 4, donjon, profession d'Armurier, Chevalier déchu, arbalète.
+- La variante de l'épisode 7 n'est pas expliquée : son rôle reste à décider avec toi.
 - L'infecté qui bloque la porte, écarté de l'épisode 2, pourra resservir.
