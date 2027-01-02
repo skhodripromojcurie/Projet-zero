@@ -63,6 +63,7 @@ Priorité : **A** à corriger d'abord, **B** utile, **C** finition.
    **Décidé : oui, Adam regarde son téléphone dans l'épisode 1 et voit « Aucun réseau ».**
 2. **Les points d'expérience.** Niveau 2 après 50 XP (25 dans l'épisode 2, 25 dans le 3), puis niveau 3 après seulement 35 XP (épisode 6).
    Proposition : augmenter les gains de l'épisode 6, ou ajouter un exploit plus important.
+   **Décidé : on garde les points comme ils sont.**
 3. **La barre d'expérience de l'épisode 2.** Les règles écrites ensuite disent de ne jamais en montrer.
    Proposition : la retirer, et garder « +25 XP ».
 4. **Le saut entre les épisodes 5 et 6.** « Plusieurs heures plus tard », sans rien savoir de ces heures.
