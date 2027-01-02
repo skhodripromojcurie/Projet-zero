@@ -780,6 +780,42 @@
             m.textContent = "L’envoi a échoué. Réessaie.";
           }
         };
+        // Recopie les prises terminées dans une seule liste, pour les relire d'un coup.
+        let pret = false;
+        async function regroupe() {
+          if (pret || L.some((l) => !done[num(l[0])])) return;
+          pret = true;
+          try {
+            const deja = {};
+            for (const d of (await db.collection("tout").get()).docs)
+              deja[d.id] = d.data().at;
+            let n = 0;
+            for (const l of L) {
+              const id = num(l[0]);
+              const m = done[id];
+              n++;
+              say(
+                "Je prépare tes phrases pour Claude : " +
+                  n +
+                  " sur " +
+                  L.length +
+                  ". Laisse la page ouverte.",
+              );
+              if (deja[id] === m.at || m.parts !== 1) continue;
+              const s = await db.doc("prises/" + id + "/sons/p0").get();
+              await put(db.doc("tout/" + id), {
+                voix: l[0],
+                at: m.at,
+                type: m.type,
+                b64: s.data().b64,
+              });
+            }
+            say("Tout est prêt. Tu peux le dire à Claude.");
+          } catch (e) {
+            pret = false;
+            say("Le regroupement s’est arrêté. Recharge la page.");
+          }
+        }
         nav();
         show();
         const late = setTimeout(
@@ -813,6 +849,7 @@
               }
               nav();
               if (!rec) buttons();
+              if (ready) regroupe();
             },
             () => {
               clearTimeout(late);
