@@ -15,7 +15,7 @@ export const BOTTLE_AT = onTable([0.425, 0, -0.16]);
 export const PHOTO_AT = onTable([0.22, 0, -0.17]);
 export const SNACK_AT = onTable([0.33, 0.009, -0.13]);
 export const TORCH_AT = onTable([0.06, 0.05, 0.16]);
-export const BAR_AT = onTable([0.18, 0.011, -0.01]);
+export const BAR_AT = onTable([0.0, 0.011, -0.01]);
 export const MOUTH = [0, -0.17, 0.11];
 
 const between = (a, b, c, d, t) => smoother(a, b, t) * (1 - smoother(c, d, t));
@@ -91,7 +91,7 @@ export const torchAt = (t) =>
 /* The curtain: a gap to begin with, then the half he draws. */
 export const GAP = 0.06;
 export const partedAt = (t) =>
-  0.27 *
+  0.42 *
   smoother(C.part, C.parted, t) *
   (1 - smoother(C.hide, C.hide + 0.35, t));
 const WIDE = Math.abs(

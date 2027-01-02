@@ -57,18 +57,18 @@ const PATH = [
   [C.rise, -12.06, 1.25, -32.66],
   [C.bar, -12.06, 1.13, -32.4],
   [C.bar + 0.4, -12.05, 1.28, -32.36],
-  [C.dark, -12.1, 1.3, -32.37],
-  [C.dark + 0.7, -11.85, 1.54, -32.34],
+  [C.dark, -12.28, 1.15, -32.1],
+  [C.dark + 0.75, -11.85, 1.54, -32.3],
   [69.5, -11.25, 1.57, -31.95],
-  [70.1, -10.92, 1.56, -31.35],
-  [C.window, -10.78, 1.54, -30.99],
-  [C.part, -10.76, 1.53, -30.93],
-  [C.parted, -10.7, 1.52, -30.92],
-  [C.identify, -10.67, 1.52, -30.92],
-  [C.hide, -10.67, 1.52, -30.92],
-  [C.hide + 0.3, -10.92, 1.47, -31.14],
-  [C.hide + 0.65, -11.08, 1.43, -31.42],
-  [C.end, -11.1, 1.42, -31.46],
+  [70.1, -10.95, 1.56, -31.5],
+  [C.window, -10.8, 1.54, -31.25],
+  [C.part, -10.77, 1.53, -31.22],
+  [C.parted, -10.69, 1.52, -31.26],
+  [C.identify, -10.66, 1.52, -31.27],
+  [C.hide, -10.66, 1.52, -31.27],
+  [C.hide + 0.3, -10.88, 1.48, -31.5],
+  [C.hide + 0.65, -10.98, 1.44, -31.78],
+  [C.end, -11.0, 1.43, -31.82],
 ];
 const along = [1, 2, 3].map((i) => flow(PATH.map((key) => [key[0], key[i]])));
 export const pathAt = (t) => [along[0](t), UPPER + along[1](t), along[2](t)];
@@ -268,7 +268,7 @@ export function sampleEpisode(time) {
     blinks(
       t,
       [
-        2.2, 4.6, 6.2, 8.0, 10.8, 13.9, 14.25, 17.2, 19.9, 22.6, 27.3, 30.4,
+        3.4, 4.6, 6.2, 8.0, 10.8, 13.9, 14.25, 17.2, 19.9, 22.6, 27.3, 30.4,
         33.2, 35.6, 38.9, 41.9, 44.8, 47.9, 51.9, 57.6, 61.1, 61.5, 64.5, 66.4,
         68.9, 70.9, 73.1, 75.9,
       ],
@@ -327,13 +327,13 @@ export function sampleEpisode(time) {
   ]);
   // `right` of the picture as he sees it.
   const corner = photo.at.map(
-    (v, i) => v + 0.055 * photo.up[i] + 0.058 * -right[i],
+    (v, i) => v + 0.05 * photo.up[i] + 0.072 * right[i] - 0.036 * photo.face[i],
   );
   const photoHand = pinch(
     "R",
     corner,
-    [0, 1, 2].map((i) => 0.62 * right[i] + 0.72 * photo.up[i]),
-    [0, 1, 2].map((i) => 0.9 * photo.face[i] + 0.35 * right[i]),
+    [0, 1, 2].map((i) => -0.62 * right[i] + 0.72 * photo.up[i]),
+    [0, 1, 2].map((i) => 0.9 * photo.face[i] - 0.35 * right[i]),
   );
   const torchGrip = TORCH_AT.map((v, i) => v + 0.02 * (i === 1));
   const edge = edgeAt(t);
@@ -468,7 +468,7 @@ export function sampleEpisode(time) {
     countdown: 0,
     system: shown,
     pulse: 0.7 * pulse(t, C.label + 0.06, 0.08, 0.5),
-    panel: { at: labelAt(path), size: 0.47 },
+    panel: { at: labelAt(path), size: 0.19 },
     anchor: { yaw: camera.yaw, pitch: camera.pitch },
     ...pages,
     pane: { at: paneAt(t), facing: PANE },
@@ -491,9 +491,9 @@ export function sampleEpisode(time) {
 }
 /** What Identification says, in the air between the two of them. */
 function labelAt([x, y, z]) {
-  const aim = [variantHead[0], variantHead[1] + 1.35, variantHead[2] + 0.35];
+  const aim = [variantHead[0], variantHead[1] + 1.1, variantHead[2] + 0.35];
   const way = unit(aim.map((v, i) => v - [x, y, z][i]));
-  return [x, y, z].map((v, i) => v + 1.25 * way[i]);
+  return [x, y, z].map((v, i) => v + 0.5 * way[i]);
 }
 /** Even at rest his eyes jump from one detail to the next. */
 function dart(seed, t) {

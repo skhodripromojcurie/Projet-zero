@@ -166,3 +166,9 @@ function content(t, page, from, moves) {
     );
   return { book };
 }
+/** Every page that opens and every line his eyes move to, for the sound. */
+export const pageTurns = () =>
+  STAGES.flatMap(([from, page, moves]) => [
+    { t: from, page },
+    ...(moves ?? []).slice(1).map(([after]) => ({ t: from + after, moved: 1 })),
+  ]).filter(({ t, moved }, i, all) => !moved || t !== all[i - 1].t);

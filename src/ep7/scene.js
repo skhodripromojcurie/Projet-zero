@@ -60,7 +60,7 @@ export function createNightShot(canvas, config, cast) {
   const keys = createKeys(scene);
   keys.set(
     {
-      at: [-12.93, UPPER + 0.42, -31.92],
+      at: [-12.93, UPPER + 0.42, -32.02],
       dir: [0.5, 0, 0.8],
       face: 0,
       turn: 0,
@@ -87,11 +87,13 @@ export function createNightShot(canvas, config, cast) {
   cold.target.position.set(-12.6, UPPER + 0.1, -30.9);
   cold.castShadow = true;
   cold.shadow.mapSize.set(1024, 1024);
-  cold.shadow.bias = -0.0008;
+  cold.shadow.bias = -0.0001;
   const hush = new THREE.PointLight("#5d7fb4", 0, 6, 1.1);
   hush.name = "Pénombre";
   hush.position.set(-11.6, UPPER + 1.9, -30.9);
-  scene.add(beam, beam.target, bounce, spill, cold, cold.target, hush);
+  const lap = new THREE.PointLight("#ffdcb0", 0, 2, 1.4);
+  lap.name = "Mur du canapé";
+  scene.add(lap, beam, beam.target, bounce, spill, cold, cold.target, hush);
 
   const sheet = createSheet(scene);
   const book = createBook(scene);
@@ -131,7 +133,10 @@ export function createNightShot(canvas, config, cast) {
       bounce.intensity = 3.4 * s.torch;
       spill.intensity = 0.16 * s.torch;
       const dark = smooth(68.1, 70.5, time);
-      cold.intensity = mix(16, 30, dark);
+      cold.intensity = mix(16, 30, dark) * (1 - 0.97 * smooth(71, 71.8, time));
+      // The wall behind the sofa gives back enough to see a face by.
+      lap.intensity = 0.5 * s.photo.lifted;
+      lap.position.set(...s.camera.path).add(v.set(0.25, 0.3, -0.05));
       hush.intensity = mix(0.25, 0.55, dark);
       // The world grows dim while he reads what became of it.
       const read = smooth(50, 52, time) * (1 - smooth(64.2, 65.2, time));
